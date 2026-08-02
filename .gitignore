@@ -1,0 +1,15 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vscode/
+.vs/
+.idea/
+*.sln
+*.suo
+
+# Игнорируем тяжелые покупные ассеты:
+Content/Characters/
+Content/Megascans/
+Content/StarterContent/
+Content/MetaHumans/
