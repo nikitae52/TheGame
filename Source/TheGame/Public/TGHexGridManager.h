@@ -5,7 +5,17 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TGHexGridManager.generated.h"
-
+UENUM(BlueprintType)
+enum class EHexSurfaceType : uint8
+{
+	Normal UMETA(DisplayName = "Normal"),
+	Poison UMETA(DisplayName = "Poison"),
+	Fire   UMETA(DisplayName = "Fire"),
+	Water  UMETA(DisplayName = "Water"),
+	Ice    UMETA(DisplayName = "Ice"),
+	Oil    UMETA(DisplayName = "Oil"),
+	ToxicCloud UMETA(DisplayName = "Toxic Cloud") // <== ДОБАВЛЕНО: Зеленое дымное пламя
+};
 USTRUCT(BlueprintType)
 struct FHexTileData
 {
@@ -22,6 +32,26 @@ struct FHexTileData
 	
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
 	class ATGUnit* OccupyingUnit = nullptr;
+
+	// === ДАНІ ДЛЯ РЕЛЬЄФУ ===
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
+	FVector WorldLocation = FVector::ZeroVector;
+
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
+	FVector SurfaceNormal = FVector::UpVector;
+	
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
+	TArray<FVector> CornerPoints;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	EHexSurfaceType SurfaceType = EHexSurfaceType::Normal;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	int32 SurfaceDuration = 0; // Сколько ходов живет лужа
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	TSubclassOf<class UTGEffect> SurfaceEffectClass;
+	
 };
 UCLASS()
 class THEGAME_API ATGHexGridManager : public AActor
@@ -50,17 +80,66 @@ public:
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly, Category="Hex Grid")
 	class UInstancedStaticMeshComponent* HexMeshComponent;
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly, Category="Hex Grid")
-	class UStaticMeshComponent* HighlightMeshComponent;
+	class UInstancedStaticMeshComponent* GridLinesMeshComponent;
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly, Category="Hex Grid")
-	class UInstancedStaticMeshComponent	* ObstacleMeshComponent;
+	class UInstancedStaticMeshComponent* HighlightLinesComponent;
+	
+	void DrawHexOutline(int32 HexIndex, UInstancedStaticMeshComponent* TargetComp, float ZOffset, float Thickness);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Decals")
+	class UMaterialInterface* HoverDecalMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Decals")
+	class UMaterialInterface* WalkableDecalMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Decals")
+	class UMaterialInterface* SpellDecalMaterial;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Decals")
+	class UMaterialInterface* ObstacleDecalMaterial;
+	// === МАССИВЫ АКТИВНЫХ ДЕКАЛЕЙ ===
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Surfaces")
+	TMap<EHexSurfaceType, class UMaterialInterface*> SurfaceMaterials;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Surfaces")
+	TMap<EHexSurfaceType, class UNiagaraSystem*> SurfaceVFX;
+
+	UPROPERTY()
+	TMap<int32, class UDecalComponent*> SurfaceDecals;
+	
+	UPROPERTY()
+    TMap<int32, class UNiagaraComponent*> ActiveSurfaceVFX;
+
+	// Функции управления поверхностями
+	UFUNCTION(BlueprintCallable, Category = "Hex Grid | Surfaces")
+	void SetHexSurface(int32 HexIndex, EHexSurfaceType NewSurface, int32 Duration, TSubclassOf<class UTGEffect> EffectClass);
+
+	void UpdateSurfaces();
+	UPROPERTY()
+	TArray<class UDecalComponent*> ActiveHoverDecals;
+
+	UPROPERTY()
+	TArray<class UDecalComponent*> ActiveWalkableDecals;
+
+	UPROPERTY()
+	TArray<class UDecalComponent*> ActiveSpellDecals;
+	
+	UPROPERTY()
+	TArray<class UDecalComponent*> ActiveObstacleDecals;
+
+	// === ФУНКЦИИ ПРОЕКЦИИ ===
+	void SpawnHexDecal(int32 HexIndex, TArray<class UDecalComponent*>& DecalArray, class UMaterialInterface* DecalMat);
+	void ClearDecals(TArray<class UDecalComponent*>& DecalArray);
+	
+	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly, Category="Hex Grid")
+	//class UInstancedStaticMeshComponent	* ObstacleMeshComponent;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid")
 	float ObstacleChance = 0.15f;
 	TSet<int32> CurrentReachableHexes;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Hex Grid")
 	TArray<FHexTileData> HexGridData;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hex Grid")
-	class UInstancedStaticMeshComponent* WalkableHighlightMeshComponent;
+	// UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hex Grid")
+	// class UInstancedStaticMeshComponent* WalkableHighlightMeshComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hex Grid")
 	class UInstancedStaticMeshComponent* PathMeshComponent;
@@ -81,8 +160,8 @@ public:
 	void ShowWalkableHexes(int32 CenterIndex, int32 Range);
 	void ClearWalkableHexes();
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	class UInstancedStaticMeshComponent* SpellTargetMesh;
+	// UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	// class UInstancedStaticMeshComponent* SpellTargetMesh;
 
 	// Функции управления магической подсветкой
 	void HighlightSpellTargets(const TArray<int32>& TargetIndices);

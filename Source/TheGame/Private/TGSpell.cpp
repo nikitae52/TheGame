@@ -31,7 +31,23 @@ TArray<int32> UTGSpell::GetValidTargets(ATGUnit* Caster, ATGHexGridManager* Grid
 			case ESpellTargetType::Any:
 				if (TargetUnit) ValidHexes.Add(i);
 				break;
+				// === ДОБАВЛЕНО: Новый тип для системных луж и АоЕ заклинаний ===
+			case ESpellTargetType::AnyNonAlly:
+				// Разрешаем пустые проходимые гексы ИЛИ гексы, где стоят враги
+				if ((!TargetUnit && Grid->HexGridData[i].bIsWalkable) || (TargetUnit && TargetUnit->TeamID != Caster->TeamID))
+				{
+					ValidHexes.Add(i);
+				}
+				break;
+				case ESpellTargetType::AnyHex:
+					// Разрешаем, если гекс проходим (пустая земля) ИЛИ если там кто-то стоит (враг/союзник)
+					if (Grid->HexGridData[i].bIsWalkable || TargetUnit)
+					{
+						ValidHexes.Add(i);
+					}
+				break;
 			}
+			
 		}
 	}
 

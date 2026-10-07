@@ -4,6 +4,9 @@
 
 #include "Components/WidgetComponent.h"
 #include "Engine/Engine.h"
+#include "TGHexGridManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "TGEffect.h"
 #include "TGProjectile.h"
 
@@ -113,6 +116,8 @@ ATGUnit::ATGUnit()
 	BackpackMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BackpackMesh"));
 	BackpackMesh->SetupAttachment(UnitMesh, TEXT("Backpack_Socket")); 
 	BackpackMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	
+	
 }
 
 // Called when the game starts or when spawned
@@ -171,18 +176,49 @@ void ATGUnit::Tick(float DeltaTime)
 		// САМОЕ ВАЖНОЕ ПРАВИЛО: Идем только если мы уже смотрим на гекс! (погрешность 2 градуса)
 		if (FMath::IsNearlyEqual(CurrentRot.Yaw, TargetRotation.Yaw, 2.0f))
 		{
-			// Двигаем локацию
 			FVector NewLoc = FMath::VInterpConstantTo(CurrentLoc, TargetLoc, DeltaTime, MoveSpeed);
 			SetActorLocation(NewLoc);
 
-			// Если дошли до центра гекса — берем следующую точку
+			// Если дошли до центра промежуточного гекса
 			if (FVector::Dist(CurrentLoc, TargetLoc) < 5.0f)
 			{
+				// === ИСПРАВЛЕНИЕ БАГА 3: ПРОВЕРКА ЛУЖИ ПРИ ТРАНЗИТЕ ===
+				AActor* GridActor = UGameplayStatics::GetActorOfClass(GetWorld(), ATGHexGridManager::StaticClass());
+				if (ATGHexGridManager* Grid = Cast<ATGHexGridManager>(GridActor))
+				{
+					FHitResult Hit;
+					FVector RayStart = GetActorLocation() + FVector(0, 0, 50.0f);
+					FVector RayEnd = RayStart - FVector(0, 0, 500.0f);
+					FCollisionQueryParams Params;
+					Params.AddIgnoredActor(this);
+					
+					// Стреляем лучом вниз, чтобы узнать индекс гекса прямо под ногами в данный момент
+					if (GetWorld()->LineTraceSingleByChannel(Hit, RayStart, RayEnd, ECC_Visibility, Params))
+					{
+						if (Cast<UInstancedStaticMeshComponent>(Hit.GetComponent()))
+						{
+							int32 HitHexIndex = Hit.Item;
+							if (HitHexIndex != -1 && HitHexIndex < Grid->HexGridData.Num())
+							{
+								FHexTileData& Tile = Grid->HexGridData[HitHexIndex];
+								
+								// Если наступили в лужу с эффектом — немедленно применяем его!
+								if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClass)
+								{
+									ApplyEffect(Tile.SurfaceEffectClass);
+								}
+							}
+						}
+					}
+				}
+				// =======================================================
+
 				CurrentPointIndex++; 
 				if (CurrentPointIndex >= CurrentPath.Num())
 				{
 					bIsMoving = false;
 					CurrentPath.Empty();
+					CheckSurfaceEffect(); // Финальная проверка на всякий случай
 				}
 			}
 		}
@@ -218,31 +254,28 @@ void ATGUnit::Tick(float DeltaTime)
 
 void ATGUnit::ResetMovementPoints()
 {
-	CurrentMovementPoints = Speed; // Базовое восстановление
+	CurrentMovementPoints = Speed; 
 	CurrentRetaliations = MaxRetaliations;
 	bHasWaited = false;
 	
-	// Проходим по массиву эффектов (с конца, чтобы можно было удалять)
+	// === ИСПРАВЛЕНИЕ БАГА 2: Сначала обрабатываем активные эффекты ===
 	for (int32 i = ActiveEffects.Num() - 1; i >= 0; i--)
 	{
 		UTGEffect* Effect = ActiveEffects[i];
-
-		// Эффект сам решает, что делать (лечить, калечить, давать ОД)
 		Effect->OnTurnStart(this);
 
-		// Если эффект убил юнита (например, ядом), прекращаем цикл
 		if (Health <= 0) return;
 
-		// Уменьшаем длительность
 		Effect->CurrentDuration--;
-		
-		// Если время вышло - эффект снимается
 		if (Effect->CurrentDuration <= 0)
 		{
 			Effect->OnRemoved(this);
 			ActiveEffects.RemoveAt(i);
 		}
 	}
+
+	// А только ПОТОМ проверяем, не стоим ли мы в луже (чтобы не получить двойной урон)
+	CheckSurfaceEffect();
 }
 
 void ATGUnit::GetPredictedDamageRange(ATGUnit* Target, int32& OutMinDamage, int32& OutMaxDamage)
@@ -445,6 +478,22 @@ bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* 
 
 void ATGUnit::PlayDeath()
 {
+	// === ДОБАВЛЕНО: Освобождаем клетку на логической сетке! ===
+	if (CurrentHexIndex != -1)
+	{
+		// Ищем менеджер сетки на уровне
+		AActor* GridActor = UGameplayStatics::GetActorOfClass(GetWorld(), ATGHexGridManager::StaticClass());
+		if (ATGHexGridManager* Grid = Cast<ATGHexGridManager>(GridActor))
+		{
+			// Сообщаем сетке, что теперь на этом гексе никого нет
+			if (CurrentHexIndex < Grid->HexGridData.Num())
+			{
+				Grid->HexGridData[CurrentHexIndex].OccupyingUnit = nullptr;
+			}
+		}
+	}
+	// ==========================================================
+
 	// Отключаем коллизии меша или капсулы, чтобы труп не мешал ходить другим юнитам
 	/*
 	if (GetCapsuleComponent())
@@ -474,16 +523,22 @@ void ATGUnit::ApplyEffect(TSubclassOf<UTGEffect> EffectClass)
 {
 	if (!EffectClass) return;
 
-	// Создаем уникальный экземпляр эффекта для этого юнита
+	// === УМНОЕ ОБНОВЛЕНИЕ ===
+	// Если эффект уже висит на юните, просто сбрасываем ему таймер!
+	for (UTGEffect* ExistingEffect : ActiveEffects)
+	{
+		if (ExistingEffect->GetClass() == EffectClass)
+		{
+			ExistingEffect->CurrentDuration = ExistingEffect->BaseDurationRounds; 
+			return; // Выходим, новый не создаем
+		}
+	}
+
+	// Если эффекта не было - создаем
 	UTGEffect* NewEffect = NewObject<UTGEffect>(this, EffectClass);
 	NewEffect->CurrentDuration = NewEffect->BaseDurationRounds;
-	
 	ActiveEffects.Add(NewEffect);
-
-	// Вызываем логику первичного наложения
 	NewEffect->OnApplied(this);
-
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Green, FString::Printf(TEXT("Накладено ефект: %s"), *NewEffect->EffectName.ToString()));
 }
 
 // Метод, который срабатывает прямо в редакторе UE
@@ -665,4 +720,23 @@ bool ATGUnit::IsFacingTargetRotation() const
 void ATGUnit::CompleteAction()
 {
 	bIsActionInProgress = false; // Снимаем блокировку, ход может идти дальше
+}
+void ATGUnit::CheckSurfaceEffect()
+{
+	if (Health <= 0) return;
+
+	AActor* GridActor = UGameplayStatics::GetActorOfClass(GetWorld(), ATGHexGridManager::StaticClass());
+	if (ATGHexGridManager* Grid = Cast<ATGHexGridManager>(GridActor))
+	{
+		if (CurrentHexIndex != -1 && CurrentHexIndex < Grid->HexGridData.Num())
+		{
+			FHexTileData& Tile = Grid->HexGridData[CurrentHexIndex];
+			
+			// Если мы в луже (и она имеет эффект)
+			if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClass)
+			{
+				ApplyEffect(Tile.SurfaceEffectClass);
+			}
+		}
+	}
 }

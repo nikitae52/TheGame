@@ -87,10 +87,10 @@ public:
 
     // -- МАНА ГЕРОЯ --
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hero Stats")
-    int32 MaxMana = 50;
+    int32 MaxMana = 100;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Hero Stats")
-    int32 CurrentMana = 20;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hero Stats")
+    int32 CurrentMana = 1;
 
     // -- ПОТОЧНИЙ СТАН --
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Game State")

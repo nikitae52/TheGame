@@ -222,6 +222,9 @@ public:
 	UPROPERTY()
 	class UTGCombatAction_Base* ActiveCombatAction;
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Status")
+	bool bIsRooted = false;
+	
 	
 	void PrepareToDefend(ATGUnit* Attacker);
 
@@ -413,6 +416,7 @@ public:
 
 	// Эту функцию будет вызывать стрела при попадании (или сам юнит при мили-атаке)
 	void CompleteAction();
+	void CheckSurfaceEffect();
 
 private:
 	// Массив координат (в мире), по которым пойдет юнит

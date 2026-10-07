@@ -5,6 +5,9 @@
 #include "DrawDebugHelpers.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/DecalComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 #include "TGUnit.h"
 
 // Sets default values
@@ -20,17 +23,25 @@ ATGHexGridManager::ATGHexGridManager()
 	HexMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("HexMeshComponent"));
 	HexMeshComponent -> SetupAttachment(RootComponent);
 	
-	HighlightMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HighlightMeshComponent"));
-	HighlightMeshComponent->SetupAttachment(RootComponent);
+	GridLinesMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("GridLinesMeshComponent"));
+	GridLinesMeshComponent->SetupAttachment(RootComponent);
+	GridLinesMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Линии не должны перехватывать клики мыши!
 	
-	WalkableHighlightMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("WalkableHighlightMeshComponent"));
-	WalkableHighlightMeshComponent->SetupAttachment(RootComponent);
+	GridLinesMeshComponent->SetCastShadow(false);
+	
+	//HighlightLinesComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("HighlightMeshComponent"));
+	//HighlightLinesComponent->SetupAttachment(RootComponent);
+	
+	//WalkableHighlightMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("WalkableHighlightMeshComponent"));
+	//WalkableHighlightMeshComponent->SetupAttachment(RootComponent);
 	// Вимикаємо колізію, щоб ці гекси не заважали мишці
-	WalkableHighlightMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	//WalkableHighlightMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	
-	ObstacleMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ObstacleMeshComponent"));
-	ObstacleMeshComponent->SetupAttachment(RootComponent);
-	ObstacleMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// ObstacleMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ObstacleMeshComponent"));
+	// ObstacleMeshComponent->SetupAttachment(RootComponent);
+	// ObstacleMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	//
+	// ObstacleMeshComponent->SetReceivesDecals(false);
 	
 	PathMeshComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("PathMeshComponent"));
 	PathMeshComponent->SetupAttachment(RootComponent);
@@ -39,9 +50,9 @@ ATGHexGridManager::ATGHexGridManager()
 	PathArrowComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PathArrowComponent"));
 	PathArrowComponent->SetupAttachment(RootComponent);
 	
-	SpellTargetMesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("SpellTargetMesh"));
-	SpellTargetMesh->SetupAttachment(RootComponent);
-	SpellTargetMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Чтобы мышка не цеплялась за подсветку
+	//SpellTargetMesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("SpellTargetMesh"));
+	//SpellTargetMesh->SetupAttachment(RootComponent);
+	//SpellTargetMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Чтобы мышка не цеплялась за подсветку
 }
 
 void ATGHexGridManager::OnConstruction(const FTransform& Transform)
@@ -59,13 +70,13 @@ void ATGHexGridManager::OnConstruction(const FTransform& Transform)
 void ATGHexGridManager::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// Безопасное применение настроек
-	if (HighlightMeshComponent)
+	if (HexMeshComponent)
 	{
-		HighlightMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		HighlightMeshComponent->SetVisibility(false);
+		HexMeshComponent->SetHiddenInGame(true); 
 	}
+	
+	// Безопасное применение настроек
+
 	if (PathArrowComponent)
 	{
 		PathArrowComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -98,6 +109,9 @@ void ATGHexGridManager::BeginPlay()
 			// Шукаємо найближчий до юніта гекс
 			for (int32 i = 0; i < HexGridData.Num(); ++i)
 			{
+				// ДОБАВЛЕНО: Игнорируем пропасти И гексы, которые УЖЕ заняты другими юнитами!
+				if (!HexGridData[i].bIsWalkable || HexGridData[i].OccupyingUnit != nullptr) continue;
+
 				FTransform HexTransform;
 				HexMeshComponent->GetInstanceTransform(i, HexTransform, true);
 				
@@ -129,32 +143,24 @@ void ATGHexGridManager::BeginPlay()
 
 FVector ATGHexGridManager::GetHexCorner(const FVector& Center, float Size, int32 CornerIndex)
 {
-	float AngleDeg = 60.0f * CornerIndex;
+	// Добавлено +30.0f градусов. Именно это делает гекс направленным УГЛОМ ВВЕРХ (Pointy-topped)
+	float AngleDeg = 60.0f * CornerIndex + 30.0f;
 	float AngleRad = FMath::DegreesToRadians(AngleDeg);
 	
 	return FVector(
-			Center.X + Size * FMath::Cos(AngleRad),
-				Center.Y + Size * FMath::Sin(AngleRad),
-				Center.Z
+		Center.X + Size * FMath::Cos(AngleRad),
+		Center.Y + Size * FMath::Sin(AngleRad),
+		Center.Z
 	);
 }
 
+
 void ATGHexGridManager::HighlightHex(int32 Index)
 {
-	if (!HighlightMeshComponent) return;	
-	if (Index<0)
+	ClearDecals(ActiveHoverDecals); // Очищаем старую подсветку мыши
+	if (Index >= 0)
 	{
-		HighlightMeshComponent->SetVisibility(false);
-		return;
-	}
-	if (HexMeshComponent && Index< HexMeshComponent->GetInstanceCount())
-	{
-		FTransform InstanceTransform;
-		
-		HexMeshComponent->GetInstanceTransform(Index, InstanceTransform, true);
-		
-		HighlightMeshComponent->SetWorldLocation(InstanceTransform.GetLocation()+FVector(0.0f, 0.0f, 5.0f), false, nullptr, ETeleportType::TeleportPhysics);
-		HighlightMeshComponent->SetVisibility(true);
+		SpawnHexDecal(Index, ActiveHoverDecals, HoverDecalMaterial);
 	}
 }
 
@@ -191,10 +197,7 @@ int32 ATGHexGridManager::GetHexDistance(int32 IndexA, int32 IndexB)
 
 void ATGHexGridManager::ClearWalkableHexes()
 {
-	if (WalkableHighlightMeshComponent)
-	{
-		WalkableHighlightMeshComponent->ClearInstances();
-	}
+	ClearDecals(ActiveWalkableDecals);
 	CurrentReachableHexes.Empty();
 }
 
@@ -202,7 +205,7 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 {
 	ClearWalkableHexes();
 	
-	if (!WalkableHighlightMeshComponent || !HexMeshComponent) return;
+	if (!HexMeshComponent) return;
 	if (CenterIndex < 0 || CenterIndex >= HexGridData.Num()) return;
 
 	// 6 аксиальных направлений для flat-topped гексов
@@ -249,13 +252,19 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 									   (HexGridData[NeighborIndex].OccupyingUnit == nullptr);
 
 				// Если клетка проходима и мы её еще не посещали
-				if (bIsTileWalkable && !Visited.Contains(NeighborIndex))
+				if (bIsTileWalkable)
 				{
-					Visited.Add(NeighborIndex, CurrentDist + 1);
-					Queue.Add(NeighborIndex);
-					
-					// ЗАПОМИНАЕМ, ЧТО СЮДА МОЖНО ДОЙТИ
-					CurrentReachableHexes.Add(NeighborIndex);
+					// Считаем цену входа на этот гекс
+					int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+					int32 NewDist = CurrentDist + MoveCost;
+
+					// Если нам хватает ОД, И (мы тут еще не были ИЛИ нашли путь дешевле)
+					if (NewDist <= Range && (!Visited.Contains(NeighborIndex) || NewDist < Visited[NeighborIndex]))
+					{
+						Visited.Add(NeighborIndex, NewDist);
+						Queue.Add(NeighborIndex);
+						CurrentReachableHexes.Add(NeighborIndex);
+					}
 				}
 			}
 		}
@@ -267,11 +276,8 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 		int32 TileIndex = Elem.Key;
 		if (TileIndex == CenterIndex) continue;
 
-		FTransform InstanceTransform;
-		HexMeshComponent->GetInstanceTransform(TileIndex, InstanceTransform, false);
-		
-		InstanceTransform.SetLocation(InstanceTransform.GetLocation() + FVector(0.0f, 0.0f, 2.0f));
-		WalkableHighlightMeshComponent->AddInstance(InstanceTransform);
+		// ДОБАВЛЕНО: Спавним синюю декаль вместо старой 3D-линии
+		SpawnHexDecal(TileIndex, ActiveWalkableDecals, WalkableDecalMaterial);
 	}
 	
 	// В конце функции ShowWalkableHexes
@@ -295,68 +301,185 @@ int32 ATGHexGridManager::GetTileIndexByCoords(int32 Q, int32 R)
 	}
 	return -1; // Клетка не найдена (вышли за пределы карты)
 }
-
 void ATGHexGridManager::GenerateGrid()
 {
-	// Добавляем небольшой зазор между гексами (например, 2 единицы)
-	if (ObstacleMeshComponent)
-	{
-		ObstacleMeshComponent->ClearInstances();
-	}
-	if (HexMeshComponent)
-	{
-		HexMeshComponent->ClearInstances();
-	}
+	//if (ObstacleMeshComponent) ObstacleMeshComponent->ClearInstances();
+	ClearDecals(ActiveObstacleDecals);
+	if (HexMeshComponent) HexMeshComponent->ClearInstances(); // Логические центры
+	if (GridLinesMeshComponent) GridLinesMeshComponent->ClearInstances(); // Визуальные линии
 	HexGridData.Empty();
+
+	TArray<int32> PendingObstacles;
 	
 	float Spacing = 2.0f; 
 	float EffectiveHexSize = HexSize + Spacing;
+	float Width = FMath::Sqrt(3.0f) * EffectiveHexSize;
+	float Height = EffectiveHexSize * 2.0f;
 
-	float Width = EffectiveHexSize * 2.0f;
-	float Height = FMath::Sqrt(3.0f) * EffectiveHexSize;
+	FCollisionQueryParams TraceParams;
+	TraceParams.bTraceComplex = true;
+	TraceParams.AddIgnoredActor(this); 
 
 	for (int32 q = 0; q < GridWidth; q++)
 	{
 		int32 r_offset = q >> 1; 
 		for (int32 r = -r_offset; r < GridHeight - r_offset; r++)
 		{
-			float XPos = q * (Width * 0.75f);
-			float YPos = (r + q * 0.5f) * Height;
+			float XPos = (q + r * 0.5f) * Width;
+			float YPos = r * (Height * 0.75f);
 
-			// Поскольку HexMeshComponent прикреплен к нашему эктору, 
-			// нам нужны только локальные координаты (без GetActorLocation)
-			FTransform InstanceTransform;
-			InstanceTransform.SetLocation(FVector(XPos, YPos, 0.0f));
+			FVector CenterLocal(XPos, YPos, 0.0f);
+			FVector CenterWorld = GetActorTransform().TransformPosition(CenterLocal);
+			
+			FVector RayStart = CenterWorld + FVector(0.0f, 0.0f, 10000.0f);
+			FVector RayEnd = CenterWorld - FVector(0.0f, 0.0f, 10000.0f);
+			FHitResult CenterHit;
 
-			// Добавляем 3D-модель гекса в эту точку
-			if (HexMeshComponent)
+			FHexTileData NewTile;
+			NewTile.Q = q;
+			NewTile.R = r;
+
+			bool bHitCenter = GetWorld()->LineTraceSingleByChannel(CenterHit, RayStart, RayEnd, ECC_Visibility, TraceParams);
+			
+			// === НОВАЯ ЛОГИКА: ПРОВЕРКА ЦЕЛОСТНОСТИ ГЕКСА ===
+			bool bIsHexFullyValid = false;
+			FVector ActualCenterLoc = CenterWorld;
+			FVector ActualNormal = FVector::UpVector;
+			TArray<FVector> ValidCornerPoints; // Храним точки для отрисовки линий
+
+			if (bHitCenter && CenterHit.ImpactNormal.Z >= 0.7f)
 			{
-				HexMeshComponent->AddInstance(InstanceTransform);
-				
-				FHexTileData NewTile;
-				NewTile.Q = q;
-				NewTile.R = r;
+				ActualCenterLoc = CenterHit.ImpactPoint;
+				ActualNormal = CenterHit.ImpactNormal;
+				bIsHexFullyValid = true; // Предварительно считаем гекс целым
 
-				// Генерируем препятствие с шансом 15%.
-				// (q == 0 && r == 0) — защита, чтобы клетка 0,0 всегда была свободна для тестов
+				// Проверяем все 6 углов!
+				for (int32 i = 0; i < 6; i++)
+				{
+					FVector CornerLocal = GetHexCorner(CenterLocal, EffectiveHexSize, i);
+					FVector CornerWorld = GetActorTransform().TransformPosition(CornerLocal);
+					
+					FHitResult CornerHit;
+					bool bHitCorner = GetWorld()->LineTraceSingleByChannel(CornerHit, CornerWorld + FVector(0, 0, 10000.f), CornerWorld - FVector(0, 0, 10000.f), ECC_Visibility, TraceParams);
+
+					// 1. Угол улетел в бездну или уперся в отвесную стену
+					if (!bHitCorner || CornerHit.ImpactNormal.Z < 0.7f)
+					{
+						bIsHexFullyValid = false;
+						break; 
+					}
+					
+					// 2. Угол упал с обрыва (разница высот с центром больше допустимой)
+					// Допуск EffectiveHexSize * 1.2 позволяет гексу лежать на склонах, но не падать с уступов
+					float HeightDiff = FMath::Abs(CornerHit.ImpactPoint.Z - ActualCenterLoc.Z);
+					if (HeightDiff > EffectiveHexSize * 1.2f) 
+					{
+						bIsHexFullyValid = false;
+						break; 
+					}
+
+					ValidCornerPoints.Add(CornerHit.ImpactPoint);
+				}
+			}
+
+			FTransform InstanceTransform;
+
+			if (bIsHexFullyValid)
+			{
+				NewTile.WorldLocation = ActualCenterLoc;
+				NewTile.SurfaceNormal = ActualNormal;
+				NewTile.bIsWalkable = true;
+				
+				NewTile.CornerPoints = ValidCornerPoints;
+				
+				FVector LocalImpact = GetActorTransform().InverseTransformPosition(ActualCenterLoc);
+				FVector LocalNormal = GetActorTransform().InverseTransformVectorNoScale(ActualNormal);
+
+				InstanceTransform.SetLocation(LocalImpact + FVector(0.0f, 0.0f, 2.0f));
+				
+				// 1. Считаем базовый наклон по рельефу горы
+				FQuat SurfaceRot = FRotationMatrix::MakeFromZX(LocalNormal, FVector(1.0f, 0.0f, 0.0f)).ToQuat();
+				
+				// 2. Доворачиваем саму 3D-модель на 30 градусов, чтобы углы совпали с линиями
+				FQuat ModelOffset = FRotator(0.0f, 30.0f, 0.0f).Quaternion(); 
+				InstanceTransform.SetRotation(SurfaceRot * ModelOffset);
+
+				// Регистрируем невидимый центр для мышки
+				if (HexMeshComponent) HexMeshComponent->AddInstance(InstanceTransform);
+
+				// Спавн препятствий
 				if (FMath::FRand() < ObstacleChance && !(q == 0 && r == 0))
 				{
 					NewTile.bIsWalkable = false;
-					if (ObstacleMeshComponent)
-					{
-						// Спавним препятствие в этой же точке
-						ObstacleMeshComponent->AddInstance(InstanceTransform);
-					}
+					//if (ObstacleMeshComponent) ObstacleMeshComponent->AddInstance(InstanceTransform);
+					PendingObstacles.Add(HexGridData.Num());
 				}
-				else
-				{
-					NewTile.bIsWalkable = true;
-				}
-             
-				HexGridData.Add(NewTile);
-				
+
+				// --- РИСУЕМ 6 ИДЕАЛЬНЫХ ЛИНИЙ ---
+				if (GridLinesMeshComponent && ValidCornerPoints.Num() == 6)
+             {
+                for (int32 i = 0; i < 6; i++)
+                {
+                   FVector PointA = ValidCornerPoints[i];
+                   FVector PointB = ValidCornerPoints[(i + 1) % 6]; // Замыкаем 6-ю точку с 1-й
+
+                   // Ищем математический центр между углами
+                   FVector MathMidPoint = PointA + (PointB - PointA) * 0.5f;
+
+                   // Бросаем луч в центр грани, чтобы найти высоту холма
+                   FHitResult MidHit;
+                   GetWorld()->LineTraceSingleByChannel(MidHit, MathMidPoint + FVector(0, 0, 10000.f), MathMidPoint - FVector(0, 0, 10000.f), ECC_Visibility, TraceParams);
+
+                   FVector ActualMidPoint = MidHit.bBlockingHit ? MidHit.ImpactPoint : MathMidPoint;
+
+                   // Лямбда для отрисовки отрезка
+                   auto DrawSegment = [&](FVector Start, FVector End)
+                   {
+                      FVector Direction = End - Start;
+                      float Distance = Direction.Size();
+                      FVector SegmentMidPoint = Start + (Direction * 0.5f);
+
+                      FVector LocalMidPoint = GetActorTransform().InverseTransformPosition(SegmentMidPoint);
+                      FVector LocalDirection = GetActorTransform().InverseTransformVectorNoScale(Direction);
+
+                      FTransform EdgeTransform;
+                      // Приподнимаем линии чуть выше, чтобы не проваливались в текстуры
+                      EdgeTransform.SetLocation(LocalMidPoint + FVector(0.0f, 0.0f, 3.0f));
+                      EdgeTransform.SetRotation(LocalDirection.Rotation().Quaternion());
+                      EdgeTransform.SetScale3D(FVector(Distance / 100.0f, 0.04f, 0.04f));
+
+                      GridLinesMeshComponent->AddInstance(EdgeTransform);
+                   };
+
+                   // Рисуем два отрезка (линия сгибается на горбике)
+                   DrawSegment(PointA, ActualMidPoint);
+                   DrawSegment(ActualMidPoint, PointB);
+                }
+             }
 			}
+			else
+			{
+				// Гекс висит над обрывом — игнорируем его для отрисовки линий
+				NewTile.WorldLocation = CenterWorld;
+				NewTile.SurfaceNormal = FVector::UpVector;
+				NewTile.bIsWalkable = false;
+
+				// ДОБАВЛЕНО: Спавним "пустышку" глубоко под землю. 
+				// Это гарантирует, что индексы (Hit.Item) и HexGridData.Num() будут совпадать 1 к 1!
+				FTransform DummyTransform;
+				DummyTransform.SetLocation(FVector(0.0f, 0.0f, -10000.0f));
+				DummyTransform.SetScale3D(FVector(0.01f, 0.01f, 0.01f));
+				
+				if (HexMeshComponent) HexMeshComponent->AddInstance(DummyTransform);
+			}
+
+			HexGridData.Add(NewTile);
 		}
+	}
+	
+	for (int32 ObsIndex : PendingObstacles)
+	{
+		SpawnHexDecal(ObsIndex, ActiveObstacleDecals, ObstacleDecalMaterial);
 	}
 }
 void ATGHexGridManager::ClearPath()
@@ -506,7 +629,8 @@ TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 				bool bWalkable = HexGridData[NeighborIndex].bIsWalkable && (HexGridData[NeighborIndex].OccupyingUnit == nullptr);
 				if (!bWalkable) continue; // Ігноруємо каміння та інших юнітів
 
-				int32 TentativeGScore = GScore[Current] + 1; // Крок на сусідній гекс завжди коштує 1
+				int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+				int32 TentativeGScore = GScore[Current] + MoveCost;
 
 				if (!GScore.Contains(NeighborIndex) || TentativeGScore < GScore[NeighborIndex])
 				{
@@ -527,32 +651,122 @@ TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 }
 void ATGHexGridManager::HighlightSpellTargets(const TArray<int32>& TargetIndices)
 {
-	ClearSpellTargets(); // Очищаем старые
-
+	ClearSpellTargets(); 
 	for (int32 Index : TargetIndices)
 	{
-		// 1. Создаем пустой трансформ для чтения данных
-		FTransform HexTransform;
-       
-		// 2. Читаем реальные координаты гекса напрямую из визуальной сетки
-		if (HexMeshComponent && HexMeshComponent->GetInstanceTransform(Index, HexTransform, false))
-		{
-			FVector HexLoc = HexTransform.GetLocation();
-           
-			// 3. Немного приподнимаем над землей (Z + 5.0f), чтобы избежать мерцания текстур (Z-fighting)
-			FTransform InstanceTransform;
-			InstanceTransform.SetLocation(HexLoc + FVector(0.0f, 0.0f, 5.0f)); 
-           
-			// 4. Добавляем фиолетовый инстанс магии
-			SpellTargetMesh->AddInstance(InstanceTransform);
-		}
+		SpawnHexDecal(Index, ActiveSpellDecals, SpellDecalMaterial);
 	}
 }
 
 void ATGHexGridManager::ClearSpellTargets()
 {
-	if (SpellTargetMesh)
+	ClearDecals(ActiveSpellDecals);
+}
+
+void ATGHexGridManager::ClearDecals(TArray<UDecalComponent*>& DecalArray)
+{
+	for (UDecalComponent* Decal : DecalArray)
 	{
-		SpellTargetMesh->ClearInstances();
+		if (Decal)
+		{
+			Decal->DestroyComponent(); // Уничтожаем проектор
+		}
+	}
+	DecalArray.Empty();
+}
+
+void ATGHexGridManager::SpawnHexDecal(int32 HexIndex, TArray<UDecalComponent*>& DecalArray, UMaterialInterface* DecalMat)
+{
+	if (HexIndex < 0 || HexIndex >= HexGridData.Num() || !DecalMat) return;
+
+	FHexTileData& Tile = HexGridData[HexIndex];
+
+	UDecalComponent* NewDecal = NewObject<UDecalComponent>(this);
+	NewDecal->SetDecalMaterial(DecalMat);
+	
+	// DecalSize использует полурасширения (Half-Extents).
+	// X = Глубина проекции (200 хватит на любые холмы)
+	// Y и Z = Размер квадрата проекции (HexSize идеально покрывает шестиугольник)
+	NewDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
+
+	// Направляем проектор строго вниз в землю (Pitch = -90)
+	// Доворачиваем Yaw на 30 градусов, чтобы углы гекса совпали с математикой
+	NewDecal->SetWorldLocationAndRotation(Tile.WorldLocation, FRotator(-90.0f, 30.0f, 0.0f));
+	
+	NewDecal->RegisterComponent();
+	NewDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+	
+	DecalArray.Add(NewDecal);
+}
+void ATGHexGridManager::SetHexSurface(int32 HexIndex, EHexSurfaceType NewSurface, int32 Duration, TSubclassOf<UTGEffect> EffectClass)
+{
+	if (HexIndex < 0 || HexIndex >= HexGridData.Num()) return;
+
+	// 1. Очищаємо стару калюжу (Декаль)
+	if (SurfaceDecals.Contains(HexIndex))
+	{
+		if (SurfaceDecals[HexIndex]) SurfaceDecals[HexIndex]->DestroyComponent();
+		SurfaceDecals.Remove(HexIndex);
+	}
+	
+	// 2. Очищаємо старий об'ємний ефект (Ніагару)
+	if (ActiveSurfaceVFX.Contains(HexIndex))
+	{
+		if (ActiveSurfaceVFX[HexIndex]) 
+		{
+			ActiveSurfaceVFX[HexIndex]->SetAutoDestroy(true);
+			
+			// Мгновенно убирает меш старой лужи воды при замене на лед!
+			ActiveSurfaceVFX[HexIndex]->DeactivateImmediate(); 
+		}
+		ActiveSurfaceVFX.Remove(HexIndex);
+	}
+
+	// Записуємо нові дані в логіку гекса
+	HexGridData[HexIndex].SurfaceType = NewSurface;
+	HexGridData[HexIndex].SurfaceDuration = Duration;
+	HexGridData[HexIndex].SurfaceEffectClass = EffectClass;
+
+	// 3. Спавнимо плоску Декаль (якщо є)
+	if (SurfaceMaterials.Contains(NewSurface) && SurfaceMaterials[NewSurface] != nullptr)
+	{
+		UDecalComponent* NewDecal = NewObject<UDecalComponent>(this);
+		NewDecal->SetDecalMaterial(SurfaceMaterials[NewSurface]);
+		NewDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
+		NewDecal->SetWorldLocationAndRotation(HexGridData[HexIndex].WorldLocation, FRotator(-90.0f, 30.0f, 0.0f));
+		NewDecal->RegisterComponent();
+		NewDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+		SurfaceDecals.Add(HexIndex, NewDecal);
+	}
+
+	// 4. Спавнимо об'ємний ефект Ніагари (якщо є)
+	if (SurfaceVFX.Contains(NewSurface) && SurfaceVFX[NewSurface] != nullptr)
+	{
+		// === ПРИПОДНИМАЕМ VFX НАД ЗЕМЛЕЙ ===
+		// Добавляем 15.0f по оси Z (можешь увеличить до 20.0f или 30.0f, если огонь всё еще низко)
+		FVector ElevatedLocation = HexGridData[HexIndex].WorldLocation + FVector(0.0f, 0.0f, 15.0f);
+
+		UNiagaraComponent* NiagaraComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
+			SurfaceVFX[NewSurface], RootComponent, NAME_None, 
+			ElevatedLocation, FRotator::ZeroRotator, 
+			EAttachLocation::KeepWorldPosition, false
+		);
+		ActiveSurfaceVFX.Add(HexIndex, NiagaraComp);
+	}
+}
+
+void ATGHexGridManager::UpdateSurfaces()
+{
+	for (int32 i = 0; i < HexGridData.Num(); i++)
+	{
+		if (HexGridData[i].SurfaceType != EHexSurfaceType::Normal)
+		{
+			HexGridData[i].SurfaceDuration--; // Уменьшаем время жизни на 1 ход
+			
+			if (HexGridData[i].SurfaceDuration <= 0) // Лужа высохла!
+			{
+				SetHexSurface(i, EHexSurfaceType::Normal, 0, nullptr);
+			}
+		}
 	}
 }
