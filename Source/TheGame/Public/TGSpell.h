@@ -11,7 +11,9 @@ enum class ESpellTargetType : uint8
 	Ally      UMETA(DisplayName = "Союзник"),
 	Enemy     UMETA(DisplayName = "Враг"),
 	Any       UMETA(DisplayName = "Любой юнит"),
-	EmptyHex  UMETA(DisplayName = "Пустой гекс (АоЕ/Телепорт)")
+	EmptyHex  UMETA(DisplayName = "Пустой гекс (АоЕ/Телепорт)"),
+	AnyNonAlly  UMETA(DisplayName = "Любой гекс кроме союзников"),
+	AnyHex UMETA(DisplayName = "Любой гекс"),
 };
 
 UCLASS(Abstract, Blueprintable, EditInlineNew)
@@ -39,7 +41,7 @@ public:
 	int32 APCost = 1; // Сколько Очков Действия стоит каст
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Spell Settings")
-	int32 CastRange = 4; // Дальность применения
+	int32 CastRange = 15; // Дальность применения
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Spell Settings")
 	ESpellTargetType TargetType = ESpellTargetType::Enemy;

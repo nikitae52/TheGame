@@ -46,6 +46,11 @@ void ATGPlayerController::StartNewRound()
 		}
 		if (AllGrids.Num() > 0) CurrentGrid = Cast<ATGHexGridManager>(AllGrids[0]);
 	}
+	
+	if (CurrentGrid) 
+	{
+		CurrentGrid->UpdateSurfaces();
+	}
 
 	TArray<AActor*> FoundUnits;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATGUnit::StaticClass(), FoundUnits);
@@ -261,7 +266,10 @@ void ATGPlayerController::Tick(float DeltaTime)
 				{
 					LastHoveredHexIndex = HitInstanceIndex;
 					CurrentGrid = HitGrid;
-					CurrentGrid->HighlightHex(HitInstanceIndex);
+					
+					// УДАЛЕНО: CurrentGrid->HighlightHex(HitInstanceIndex); (Мы больше не светим всё подряд)
+
+					bool bAllowHoverDecal = false; // НОВЫЙ ФЛАГ: Разрешено ли подсвечивать гекс?
 
 					// --- Логика в зависимости от режима (Бой или Магия) ---
 					FHexTileData& HoveredTile = CurrentGrid->HexGridData[HitInstanceIndex];
@@ -276,42 +284,82 @@ void ATGPlayerController::Tick(float DeltaTime)
 
 					if (CurrentActionState == EPlayerActionState::CastingSpell)
 					{
-						// В режиме магии мы не строим синие пути ходьбы
 						bShowDamagePreview = false;
+						
+						// В режиме магии разрешаем ховер только если гекс есть в списке целей заклинания
+						if (ValidSpellTargets.Contains(HitInstanceIndex))
+						{
+							bAllowHoverDecal = true;
+						}
 					}
 					else // Обычный режим (Normal)
 					{
+						// 1. ПРОВЕРКА: Если мышка на гексе, где стоит АКТИВНЫЙ юнит — глушим подсветку
+						if (ActiveUnit && HitInstanceIndex == ActiveUnit->CurrentHexIndex)
+						{
+							bAllowHoverDecal = false;
+						}
+						// 2. ПРОВЕРКА: Если гекс пустой и мы можем на него пойти — разрешаем подсветку
+						else if (HoveredTile.OccupyingUnit == nullptr && CurrentGrid->CurrentReachableHexes.Contains(HitInstanceIndex))
+						{
+							bAllowHoverDecal = true;
+						}
+
+						// 3. ПРОВЕРКА: Атака врага
+						// 3. ПРОВЕРКА: Атака врага
 						if (ActiveUnit && EnemyUnit && EnemyUnit->TeamID == 1)
 						{
-							// 1. ДЕБАГ: Мышка точно видит врага! (Если этого синего текста нет - значит мышка бьется о волосы/броню)
-							if (GEngine) GEngine->AddOnScreenDebugMessage(10, 2.0f, FColor::Cyan, TEXT("Мышка видит врага!"));
-
 							int32 DistanceToEnemy = CurrentGrid->GetHexDistance(ActiveUnit->CurrentHexIndex, EnemyUnit->CurrentHexIndex);
 
-							// 2. ДЕБАГ: Выводим дистанцию и радиус атаки на экран
-							if (GEngine) GEngine->AddOnScreenDebugMessage(11, 2.0f, FColor::Yellow, FString::Printf(TEXT("Дистанция: %d | Радиус Атаки: %d"), DistanceToEnemy, ActiveUnit->AttackRange));
+							// === НОВОЕ: ПРОВЕРКА ДЫМОВОЙ ЗАВЕСЫ ===
+							// Если наш юнит стрелок (Range > 1) и враг далеко (Distance > 1) 
+							// И враг стоит в Токсичном Облаке -> мы его не видим!
+							bool bTargetHidden = false;
 
-							// 2. ПРОВЕРЯЕМ РАДИУС АТАКИ: Показываем окно только если враг близко!
-							if (DistanceToEnemy <= ActiveUnit->AttackRange)
-							{
-								if (GEngine) GEngine->AddOnScreenDebugMessage(12, 2.0f, FColor::Green, TEXT("ОКНО ДОЛЖНО ПОЯВИТЬСЯ!"));
-								
-								bShowDamagePreview = true;
-								HoveredEnemyUnit = EnemyUnit;
+							// Атакуем только если враг в радиусе И не спрятан в дыму
+							if (ActiveUnit->AttackRange > 1 && DistanceToEnemy > 1)
+                      {
+                         FVector StartLoc = CurrentGrid->HexGridData[ActiveUnit->CurrentHexIndex].WorldLocation;
+                         FVector EndLoc = HoveredTile.WorldLocation; // Куда целимся
+                         
+                         // Проверяем все гексы на карте
+                         for (const FHexTileData& Tile : CurrentGrid->HexGridData)
+                         {
+                            // Если на гексе есть ядовитое облако
+                            if (Tile.SurfaceType == EHexSurfaceType::ToxicCloud)
+                            {
+                               // Находим ближайшую точку на линии выстрела к центру этого облака
+                               FVector ClosestPoint = FMath::ClosestPointOnSegment(Tile.WorldLocation, StartLoc, EndLoc);
+                               
+                               // Если дистанция от центра облака до линии выстрела меньше радиуса гекса — линия проходит сквозь дым!
+                               if (FVector::Dist(Tile.WorldLocation, ClosestPoint) < CurrentGrid->HexSize * 0.75f)
+                               {
+                                  bTargetHidden = true;
+                                  break; // Дальше проверять нет смысла, ничего не видим
+                               }
+                            }
+                         }
+                      }
 
-								ActiveUnit->GetPredictedDamageRange(EnemyUnit, PreviewMinDamage, PreviewMaxDamage);
-								PreviewMinDeaths = (PreviewMinDamage >= EnemyUnit->Health) ? 1 : 0;
-								PreviewMaxDeaths = (PreviewMaxDamage >= EnemyUnit->Health) ? 1 : 0;
+                      // Атакуем только если враг в радиусе И не спрятан за дымом/в дыму
+                      if (DistanceToEnemy <= ActiveUnit->AttackRange && !bTargetHidden)
+                      {
+                         bAllowHoverDecal = true; // Разрешаем ховер, так как враг в зоне атаки!
+                         
+                         bShowDamagePreview = true;
+                         HoveredEnemyUnit = EnemyUnit;
 
-								// Враг даст сдачу, если у него есть заряды и мы стоим в радиусе ЕГО атаки
-								bPreviewWillRetaliate = (EnemyUnit->CurrentRetaliations > 0 && DistanceToEnemy <= EnemyUnit->AttackRange);
-								
-								HoveredEnemyUnit->DamagePreviewWidgetComp->SetVisibility(true);
-								HoveredEnemyUnit->OnDamagePreviewUpdated(PreviewMinDamage, PreviewMaxDamage, PreviewMinDeaths, PreviewMaxDeaths, bPreviewWillRetaliate);
-							}
+                         ActiveUnit->GetPredictedDamageRange(EnemyUnit, PreviewMinDamage, PreviewMaxDamage);
+                         PreviewMinDeaths = (PreviewMinDamage >= EnemyUnit->Health) ? 1 : 0;
+                         PreviewMaxDeaths = (PreviewMaxDamage >= EnemyUnit->Health) ? 1 : 0;
+
+                         bPreviewWillRetaliate = (EnemyUnit->CurrentRetaliations > 0 && DistanceToEnemy <= EnemyUnit->AttackRange);
+                         
+                         HoveredEnemyUnit->DamagePreviewWidgetComp->SetVisibility(true);
+                         HoveredEnemyUnit->OnDamagePreviewUpdated(PreviewMinDamage, PreviewMaxDamage, PreviewMinDeaths, PreviewMaxDeaths, bPreviewWillRetaliate);
+                      }
 							else
 							{
-								// Враг найден, но он СЛИШКОМ ДАЛЕКО — прячем превью
 								bShowDamagePreview = false;
 								if (HoveredEnemyUnit)
 								{
@@ -322,7 +370,6 @@ void ATGPlayerController::Tick(float DeltaTime)
 						}
 						else
 						{
-							// Навели мышь на пустоту или на своего юнита
 							bShowDamagePreview = false;
 							if (HoveredEnemyUnit)
 							{
@@ -331,8 +378,8 @@ void ATGPlayerController::Tick(float DeltaTime)
 							}
 						}
 
-						// Отрисовка пути перемещения A*
-						if (SelectedUnit && CurrentGrid->CurrentReachableHexes.Contains(HitInstanceIndex))
+						// Отрисовка пути перемещения A* (Рисуем путь только если гекс пустой)
+						if (SelectedUnit && CurrentGrid->CurrentReachableHexes.Contains(HitInstanceIndex) && HoveredTile.OccupyingUnit == nullptr)
 						{
 							TArray<int32> Path = CurrentGrid->FindPath(SelectedUnit->CurrentHexIndex, HitInstanceIndex);
 							CurrentGrid->DrawPath(Path, SelectedUnit->CurrentHexIndex);
@@ -341,6 +388,16 @@ void ATGPlayerController::Tick(float DeltaTime)
 						{
 							CurrentGrid->ClearPath();
 						}
+					}
+
+					// ФИНАЛ: Включаем или выключаем рамку на основе нашего умного флага
+					if (bAllowHoverDecal)
+					{
+						CurrentGrid->HighlightHex(HitInstanceIndex);
+					}
+					else
+					{
+						CurrentGrid->HighlightHex(-1); // Гасим курсор
 					}
 				}
 			}
@@ -457,6 +514,12 @@ void ATGPlayerController::HandleHexClick()
 
 		if (ClickedTile.OccupyingUnit == nullptr)
 		{
+			if (ActiveUnit->bIsRooted)
+			{
+				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Юніт примерз до льоду і не може рухатись!"));
+				return; // Прерываем движение!
+			}
+			
 			if (CurrentGrid->CurrentReachableHexes.Contains(LastHoveredHexIndex))
 			{
 				int32 OldIndex = ActiveUnit->CurrentHexIndex;
@@ -476,7 +539,12 @@ void ATGPlayerController::HandleHexClick()
 				}
 
 				ActiveUnit->StartMoving(PathWorldPositions);
-				ActiveUnit->CurrentMovementPoints -= PathToTarget.Num();
+				int32 TotalMoveCost = 0;
+				for (int32 PathIndex : PathToTarget)
+				{
+					TotalMoveCost += (CurrentGrid->HexGridData[PathIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+				}
+				ActiveUnit->CurrentMovementPoints -= TotalMoveCost;
 
 				CurrentGrid->ClearWalkableHexes();
 				CurrentGrid->ClearPath(); 
@@ -491,27 +559,48 @@ void ATGPlayerController::HandleHexClick()
 
 				if (DistanceToEnemy <= ActiveUnit->AttackRange)
 				{
-					if (ActiveUnit->CurrentMovementPoints >= 1)
+					// === ПРОВЕРКА ДЫМОВОЙ ЗАВЕСЫ ПРИ КЛИКЕ (Line of Sight) ===
+					bool bTargetHidden = false;
+					if (ActiveUnit->AttackRange > 1 && DistanceToEnemy > 1)
+					{
+						FVector StartLoc = CurrentGrid->HexGridData[ActiveUnit->CurrentHexIndex].WorldLocation;
+						FVector EndLoc = ClickedTile.WorldLocation; // Куда кликаем
+						
+						for (const FHexTileData& Tile : CurrentGrid->HexGridData)
+						{
+							if (Tile.SurfaceType == EHexSurfaceType::ToxicCloud)
+							{
+								FVector ClosestPoint = FMath::ClosestPointOnSegment(Tile.WorldLocation, StartLoc, EndLoc);
+								if (FVector::Dist(Tile.WorldLocation, ClosestPoint) < CurrentGrid->HexSize * 0.75f)
+								{
+									bTargetHidden = true;
+									break;
+								}
+							}
+						}
+					}
+
+					if (bTargetHidden)
+					{
+						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Ціль прихована за ядовитим облаком! Лучники її не бачать."));
+					}
+					else if (ActiveUnit->CurrentMovementPoints >= 1)
 					{
 						ActiveUnit->CurrentMovementPoints = 0; 
 						
-						// === НОВОЕ: ПРЯЧЕМ ИНТЕРФЕЙС ПЕРЕД АТАКОЙ ===
 						bShowDamagePreview = false;
-						
 						if (HoveredEnemyUnit)
 						{
 							HoveredEnemyUnit->DamagePreviewWidgetComp->SetVisibility(false);
-							HoveredEnemyUnit = nullptr; // Забываем врага
+							HoveredEnemyUnit = nullptr; 
 						}
 						
 						if (CurrentGrid)
 						{
-							CurrentGrid->HighlightHex(-1); // Убираем подсветку гекса
-							CurrentGrid->ClearPath();      // Убираем стрелочки пути
+							CurrentGrid->HighlightHex(-1); 
+							CurrentGrid->ClearPath();      
 						}
-						// ============================================
 
-						// ПРОСТО ЗАПУСКАЕМ ПРОЦЕСС АТАКИ И БОЛЬШЕ НИЧЕГО НЕ ДЕЛАЕМ!
 						ActiveUnit->AttackTarget(TargetUnit, DistanceToEnemy);
 					}
 				}
@@ -582,7 +671,29 @@ void ATGPlayerController::ExecuteAITurn()
 			if (FullPath.Num() > 0)
 			{
 				FullPath.RemoveAt(FullPath.Num() - 1); 
-				int32 StepsToTake = FMath::Min(FullPath.Num(), ActiveUnit->CurrentMovementPoints);
+
+				// === ВИПРАВЛЕННЯ ДЛЯ ШІ: Розумний підрахунок кроків з урахуванням масла ===
+				int32 StepsToTake = 0;
+				int32 TotalMoveCost = 0;
+
+				for (int32 PathIndex : FullPath)
+				{
+					// Перевіряємо ціну наступного гекса
+					int32 Cost = (CurrentGrid->HexGridData[PathIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+					
+					// Якщо ШІ вистачає ОД на цей крок - робимо його
+					if (TotalMoveCost + Cost <= ActiveUnit->CurrentMovementPoints)
+					{
+						TotalMoveCost += Cost;
+						StepsToTake++;
+					}
+					else
+					{
+						// ОД закінчилися, ШІ зупиняється перед маслом або в ньому
+						break; 
+					}
+				}
+				// ==============================================================
              
 				if (StepsToTake > 0)
 				{
@@ -603,7 +714,8 @@ void ATGPlayerController::ExecuteAITurn()
 						PathWorldPositions.Add(WorldLocation + FVector(0.0f, 0.0f, 20.0f));
 					}
 
-					ActiveUnit->CurrentMovementPoints -= StepsToTake;
+					// ШІ ТЕПЕР ВИТРАЧАЄ ЧЕСНУ КІЛЬКІСТЬ ОД!
+					ActiveUnit->CurrentMovementPoints -= TotalMoveCost;
 					ActiveUnit->StartMoving(PathWorldPositions); 
 					return; 
 				}

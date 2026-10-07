@@ -6,28 +6,21 @@
 UTGSpell_Poison::UTGSpell_Poison()
 {
 	// Настраиваем дефолтные параметры прямо в конструкторе
-	TargetType = ESpellTargetType::Enemy; // Яд кидаем только во врагов[cite: 4, 5]
+	TargetType = ESpellTargetType::AnyNonAlly; // <== МЕНЯЕМ ТУТ
 }
 
 void UTGSpell_Poison::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, ATGHexGridManager* Grid)
 {
 	if (!Grid) return;
 
+	// 1. Разливаем лужу
+	Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Poison, 3, EffectToApply);
+
+	// === ИСПРАВЛЕНИЕ БАГОВ 1 И 2 ===
+	// 2. Наносим отравление СРАЗУ, если на гексе кто-то стоит
 	ATGUnit* TargetUnit = Grid->HexGridData[TargetHexIndex].OccupyingUnit;
-    
-	if (TargetUnit)
+	if (TargetUnit && EffectToApply)
 	{
-		// Проверяем, назначил ли ты класс эффекта в Блюпринте
-		if (EffectToApply) 
-		{
-			// Передаем класс эффекта (а не текст и цифры)
-			TargetUnit->ApplyEffect(EffectToApply); 
-       
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Green, FString::Printf(TEXT("%s отравил %s!"), *Caster->GetName(), *TargetUnit->GetName()));
-		}
-		else
-		{
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("ОШИБКА: Класс эффекта (EffectToApply) не выбран в Блюпринте заклинания!"));
-		}
+		TargetUnit->ApplyEffect(EffectToApply);
 	}
 }
