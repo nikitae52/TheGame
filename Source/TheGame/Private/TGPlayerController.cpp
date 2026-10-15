@@ -33,7 +33,10 @@ void ATGPlayerController::BeginPlay()
 void ATGPlayerController::StartNewRound()
 {
 	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, TEXT("=== ПОЧАТОК НОВОГО РАУНДУ ==="));
-
+	
+	CurrentRound++;
+	PlayRoundNotification(CurrentRound);
+	
 	// 1. ПРОВЕРКА НА ДВЕ СЕТКИ И ПОИСК ДОСКИ
 	if (!CurrentGrid)
 	{
@@ -128,6 +131,9 @@ void ATGPlayerController::StartNewRound()
 
 void ATGPlayerController::ProcessNextUnitInQueue()
 {
+	// Сброс флага движения для нового юнита
+	bWasMoving = false; 
+
 	if (CurrentGrid) 
 	{
 		CurrentGrid->ClearWalkableHexes();
@@ -149,7 +155,16 @@ void ATGPlayerController::ProcessNextUnitInQueue()
 		return;
 	}
 
+	// Юнит восстанавливает ОД и получает периодический урон от яда/огня
 	ActiveUnit->ResetMovementPoints();
+
+	// === НОВАЯ ЗАЩИТА: ПРОВЕРКА НА СМЕРТЬ ОТ ЯДА В НАЧАЛЕ ХОДА ===
+	// Если юнит умер от эффектов, PlayDeath уже передал ход дальше, прерываем эту функцию
+	if (!ActiveUnit || ActiveUnit->Health <= 0)
+	{
+		return; 
+	}
+
 	SelectedUnit = ActiveUnit; 
 
 	UpdateInitiativeUI(); 

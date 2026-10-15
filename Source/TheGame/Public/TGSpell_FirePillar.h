@@ -5,7 +5,7 @@
 #include "TGSpell_FirePillar.generated.h"
 
 class UTGEffect;
-class UNiagaraSystem; // Заблаговременно объявляем класс Ниагары
+class UNiagaraSystem; 
 
 UCLASS()
 class THEGAME_API UTGSpell_FirePillar : public UTGSpell
@@ -15,17 +15,24 @@ class THEGAME_API UTGSpell_FirePillar : public UTGSpell
 public:
 	UTGSpell_FirePillar();
 
-	// Эффект горения, который будет накладываться на гекс и на цель
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Spell Settings")
 	TSubclassOf<UTGEffect> BurningEffectToApply;
 
-	// === СТАНДАРТНЫЙ ОГОНЬ (Красный) ===
+	// Эффект яда для дыма (на 1 ход)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Spell Settings")
+	TSubclassOf<UTGEffect> ToxicSmokeEffectToApply;
+
+	// === СТАНДАРТНЫЙ ВЗРЫВ (Красный) ===
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "VFX")
 	UNiagaraSystem* NormalFireVFX;
 
-	// === ЗЕЛЕНЫЙ ОГОНЬ (Только для реакции с Ядом) ===
+	// === ВЗРЫВ ОТ ЯДА (Зеленый) ===
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "VFX")
 	UNiagaraSystem* GreenFireExplosionVFX;
+	
+	// === ВЗРЫВ ОТ ЯДОВИТОГО МАСЛА (Моментальный столб) ===
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "VFX")
+	UNiagaraSystem* PoisonOilExplosionVFX;
 
 	virtual void ExecuteSpell(class ATGUnit* Caster, int32 TargetHexIndex, class ATGHexGridManager* Grid) override;
 };

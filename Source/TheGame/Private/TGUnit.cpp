@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 #include "TGUnit.h"
 #include "TGCombatAction_Base.h"
-
+#include "TGPlayerController.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/Engine.h"
 #include "TGHexGridManager.h"
@@ -203,9 +203,15 @@ void ATGUnit::Tick(float DeltaTime)
 								FHexTileData& Tile = Grid->HexGridData[HitHexIndex];
 								
 								// Если наступили в лужу с эффектом — немедленно применяем его!
-								if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClass)
+								if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClasses.Num() > 0)
 								{
-									ApplyEffect(Tile.SurfaceEffectClass);
+									for (TSubclassOf<UTGEffect> EffectClass : Tile.SurfaceEffectClasses)
+									{
+										if (EffectClass)
+										{
+											ApplyEffect(EffectClass);
+										}
+									}
 								}
 							}
 						}
@@ -478,43 +484,52 @@ bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* 
 
 void ATGUnit::PlayDeath()
 {
-	// === ДОБАВЛЕНО: Освобождаем клетку на логической сетке! ===
+	// === 1. ПРИНУДИТЕЛЬНАЯ ОСТАНОВКА ДЕЙСТВИЙ ===
+	bIsMoving = false;
+	bIsActionInProgress = false;
+	bIsPreparingToAttack = false;
+
+	// === 2. ОСВОБОЖДАЕМ КЛЕТКУ НА СЕТКЕ ===
 	if (CurrentHexIndex != -1)
 	{
-		// Ищем менеджер сетки на уровне
 		AActor* GridActor = UGameplayStatics::GetActorOfClass(GetWorld(), ATGHexGridManager::StaticClass());
 		if (ATGHexGridManager* Grid = Cast<ATGHexGridManager>(GridActor))
 		{
-			// Сообщаем сетке, что теперь на этом гексе никого нет
 			if (CurrentHexIndex < Grid->HexGridData.Num())
 			{
 				Grid->HexGridData[CurrentHexIndex].OccupyingUnit = nullptr;
 			}
 		}
 	}
-	// ==========================================================
 
-	// Отключаем коллизии меша или капсулы, чтобы труп не мешал ходить другим юнитам
-	/*
-	if (GetCapsuleComponent())
+	// === 3. УВЕДОМЛЯЕМ КОНТРОЛЛЕР И ПЕРЕДАЕМ ХОД ===
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
 	{
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
-	*/
+		if (ATGPlayerController* TGController = Cast<ATGPlayerController>(PC))
+		{
+			// Убираем мертвеца из глобальной очереди, чтобы он не получил ход в будущем
+			TGController->GlobalTurnQueue.Remove(this);
 
+			// Если юнит умер прямо во время своего хода (например, наступил в яд)
+			if (TGController->ActiveUnit == this)
+			{
+				TGController->ActiveUnit = nullptr; // Сбрасываем указатель
+				TGController->ProcessNextUnitInQueue(); // Запускаем следующего юнита
+			}
+		}
+	}
+
+	// === 4. АНИМАЦИЯ ИЛИ УДАЛЕНИЕ ===
 	if (DeathMontage && UnitMesh)
 	{
 		UAnimInstance* AnimInstance = UnitMesh->GetAnimInstance();
 		if (AnimInstance)
 		{
 			AnimInstance->Montage_Play(DeathMontage, 1.0f);
-			// Внутри DeathMontage на самый последний кадр можно повесить 
-			// Anim Notify, который вызовет Destroy() или запустит Рэгдолл!
 		}
 	}
 	else
 	{
-		// Если анимации смерти нет — просто удаляем актора
 		Destroy();
 	}
 }
@@ -523,14 +538,22 @@ void ATGUnit::ApplyEffect(TSubclassOf<UTGEffect> EffectClass)
 {
 	if (!EffectClass) return;
 
-	// === УМНОЕ ОБНОВЛЕНИЕ ===
-	// Если эффект уже висит на юните, просто сбрасываем ему таймер!
+	UTGEffect* DefaultNewEffect = EffectClass->GetDefaultObject<UTGEffect>();
+	if (!DefaultNewEffect) return;
+
+	// === УМНОЕ ОБНОВЛЕНИЕ ЭФФЕКТОВ ===
 	for (UTGEffect* ExistingEffect : ActiveEffects)
 	{
-		if (ExistingEffect->GetClass() == EffectClass)
+		// Сравниваем по ИМЕНИ (если оно задано) ИЛИ по точному классу (как запасной вариант)
+		if ((ExistingEffect->EffectName == DefaultNewEffect->EffectName && !ExistingEffect->EffectName.IsNone()) || 
+			ExistingEffect->GetClass() == EffectClass)
 		{
-			ExistingEffect->CurrentDuration = ExistingEffect->BaseDurationRounds; 
-			return; // Выходим, новый не создаем
+			// Обновляем таймер до максимума!
+			// Если на юните висит яд на 3 хода, а он зашел в дым на 1 ход — таймер вернется к 3.
+			int32 MaxDuration = FMath::Max(ExistingEffect->BaseDurationRounds, DefaultNewEffect->BaseDurationRounds);
+			ExistingEffect->CurrentDuration = MaxDuration; 
+			
+			return; // Выходим, дубликат не создаем
 		}
 	}
 
@@ -732,10 +755,17 @@ void ATGUnit::CheckSurfaceEffect()
 		{
 			FHexTileData& Tile = Grid->HexGridData[CurrentHexIndex];
 			
-			// Если мы в луже (и она имеет эффект)
-			if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClass)
+			// Если мы в луже (и она имеет эффекты)
+			if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClasses.Num() > 0)
 			{
-				ApplyEffect(Tile.SurfaceEffectClass);
+				// === ИЗМЕНЕНИЕ ЗДЕСЬ: Перебираем все эффекты в луже и накладываем их ===
+				for (TSubclassOf<UTGEffect> EffectClass : Tile.SurfaceEffectClasses)
+				{
+					if (EffectClass)
+					{
+						ApplyEffect(EffectClass);
+					}
+				}
 			}
 		}
 	}

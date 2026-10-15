@@ -47,6 +47,13 @@ private:
     bool bWasMoving = false;
 
 public:
+    
+    UPROPERTY(BlueprintReadWrite, Category = "Combat")
+    int32 CurrentRound = 0;
+
+    // Пустое событие, которое мы реализуем в Блюпринте
+    UFUNCTION(BlueprintImplementableEvent, Category = "UI")
+    void PlayRoundNotification(int32 RoundNum);
     // Список гексов, на которые можно скастовать выбранное заклинание
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Magic")
     TArray<int32> ValidSpellTargets;

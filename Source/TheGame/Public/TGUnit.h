@@ -63,6 +63,9 @@ struct FUnitDataRow : public FTableRowBase
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visual")
 	TArray<FAppearanceProfile> AppearanceProfiles;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visual")
+	UTexture2D* UnitPortrait;
 
 	// --- Ролевые характеристики ---
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")

@@ -9,6 +9,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 #include "TGUnit.h"
+#include "Misc/OutputDeviceNull.h"
 
 // Sets default values
 ATGHexGridManager::ATGHexGridManager()
@@ -254,8 +255,10 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 				// Если клетка проходима и мы её еще не посещали
 				if (bIsTileWalkable)
 				{
-					// Считаем цену входа на этот гекс
-					int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+					// Замени старую строку на эту (в ShowWalkableHexes и в FindPath)
+					int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil || 
+				  HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil ||
+				  HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil_Fire) ? 2 : 1;
 					int32 NewDist = CurrentDist + MoveCost;
 
 					// Если нам хватает ОД, И (мы тут еще не были ИЛИ нашли путь дешевле)
@@ -629,7 +632,8 @@ TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 				bool bWalkable = HexGridData[NeighborIndex].bIsWalkable && (HexGridData[NeighborIndex].OccupyingUnit == nullptr);
 				if (!bWalkable) continue; // Ігноруємо каміння та інших юнітів
 
-				int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+				// Замени старую строку на эту (в ShowWalkableHexes и в FindPath)
+				int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil || HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil) ? 2 : 1;
 				int32 TentativeGScore = GScore[Current] + MoveCost;
 
 				if (!GScore.Contains(NeighborIndex) || TentativeGScore < GScore[NeighborIndex])
@@ -698,60 +702,83 @@ void ATGHexGridManager::SpawnHexDecal(int32 HexIndex, TArray<UDecalComponent*>& 
 	
 	DecalArray.Add(NewDecal);
 }
-void ATGHexGridManager::SetHexSurface(int32 HexIndex, EHexSurfaceType NewSurface, int32 Duration, TSubclassOf<UTGEffect> EffectClass)
+// Найди функцию SetHexSurface и добавь туда работу с ActiveSurfaceActors
+
+void ATGHexGridManager::SetHexSurface(int32 HexIndex, EHexSurfaceType NewSurface, int32 Duration, const TArray<TSubclassOf<UTGEffect>>& EffectClasses)
 {
 	if (HexIndex < 0 || HexIndex >= HexGridData.Num()) return;
 
-	// 1. Очищаємо стару калюжу (Декаль)
+	// 1. Очищаем старые плоские декали
 	if (SurfaceDecals.Contains(HexIndex))
 	{
 		if (SurfaceDecals[HexIndex]) SurfaceDecals[HexIndex]->DestroyComponent();
 		SurfaceDecals.Remove(HexIndex);
 	}
 	
-	// 2. Очищаємо старий об'ємний ефект (Ніагару)
+	// 2. Очищаем старые сырые Ниагары (оставляем для совместимости со старым кодом)
 	if (ActiveSurfaceVFX.Contains(HexIndex))
 	{
 		if (ActiveSurfaceVFX[HexIndex]) 
 		{
 			ActiveSurfaceVFX[HexIndex]->SetAutoDestroy(true);
-			
-			// Мгновенно убирает меш старой лужи воды при замене на лед!
 			ActiveSurfaceVFX[HexIndex]->DeactivateImmediate(); 
 		}
 		ActiveSurfaceVFX.Remove(HexIndex);
 	}
 
-	// Записуємо нові дані в логіку гекса
-	HexGridData[HexIndex].SurfaceType = NewSurface;
-	HexGridData[HexIndex].SurfaceDuration = Duration;
-	HexGridData[HexIndex].SurfaceEffectClass = EffectClass;
-
-	// 3. Спавнимо плоску Декаль (якщо є)
-	if (SurfaceMaterials.Contains(NewSurface) && SurfaceMaterials[NewSurface] != nullptr)
+	// === НОВОЕ: ОЧИЩАЕМ СТАРУЮ ЛУЖУ-АКТОРА ===
+	if (ActiveSurfaceActors.Contains(HexIndex))
 	{
-		UDecalComponent* NewDecal = NewObject<UDecalComponent>(this);
-		NewDecal->SetDecalMaterial(SurfaceMaterials[NewSurface]);
-		NewDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
-		NewDecal->SetWorldLocationAndRotation(HexGridData[HexIndex].WorldLocation, FRotator(-90.0f, 30.0f, 0.0f));
-		NewDecal->RegisterComponent();
-		NewDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
-		SurfaceDecals.Add(HexIndex, NewDecal);
+		if (ActiveSurfaceActors[HexIndex])
+		{
+			// Если это наша вода, запускаем ей анимацию высыхания!
+			FOutputDeviceNull ar;
+			// Пытаемся вызвать кастомный ивент. Если его нет, он просто проигнорируется.
+			ActiveSurfaceActors[HexIndex]->CallFunctionByNameWithArguments(TEXT("DryUpAndDestroy"), ar, nullptr, true);
+			
+			// Мы не делаем Destroy() сразу! Актор сам удалится, когда доиграет Timeline.
+		}
+		ActiveSurfaceActors.Remove(HexIndex);
 	}
 
-	// 4. Спавнимо об'ємний ефект Ніагари (якщо є)
+	// Записываем логику в гекс
+	HexGridData[HexIndex].SurfaceType = NewSurface;
+	HexGridData[HexIndex].SurfaceDuration = Duration;
+	HexGridData[HexIndex].SurfaceEffectClasses = EffectClasses;
+
+	// 3. Спавн Декалей
+	//if (SurfaceMaterials.Contains(NewSurface) && SurfaceMaterials[NewSurface] != nullptr)
+	//{
+//		UDecalComponent* NewDecal = NewObject<UDecalComponent>(this);
+//		NewDecal->SetDecalMaterial(SurfaceMaterials[NewSurface]);
+//		NewDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
+//		NewDecal->SetWorldLocationAndRotation(HexGridData[HexIndex].WorldLocation, FRotator(-90.0f, 30.0f, 0.0f));
+//		NewDecal->RegisterComponent();
+//		NewDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+//		SurfaceDecals.Add(HexIndex, NewDecal);
+//	}
+
+	// 4. Спавн старых сырых Ниагар
 	if (SurfaceVFX.Contains(NewSurface) && SurfaceVFX[NewSurface] != nullptr)
 	{
-		// === ПРИПОДНИМАЕМ VFX НАД ЗЕМЛЕЙ ===
-		// Добавляем 15.0f по оси Z (можешь увеличить до 20.0f или 30.0f, если огонь всё еще низко)
 		FVector ElevatedLocation = HexGridData[HexIndex].WorldLocation + FVector(0.0f, 0.0f, 15.0f);
-
 		UNiagaraComponent* NiagaraComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
 			SurfaceVFX[NewSurface], RootComponent, NAME_None, 
-			ElevatedLocation, FRotator::ZeroRotator, 
-			EAttachLocation::KeepWorldPosition, false
+			ElevatedLocation, FRotator::ZeroRotator, EAttachLocation::KeepWorldPosition, false
 		);
 		ActiveSurfaceVFX.Add(HexIndex, NiagaraComp);
+	}
+
+	// === 5. НОВОЕ: СПАВН АКТОРОВ ПОВЕРХНОСТЕЙ (Наша умная лужа) ===
+	if (SurfaceActors.Contains(NewSurface) && SurfaceActors[NewSurface] != nullptr)
+	{
+		FVector ElevatedLocation = HexGridData[HexIndex].WorldLocation + FVector(0.0f, 0.0f, 10.0f); // Чуть приподнимаем лужу
+		AActor* SpawnedActor = GetWorld()->SpawnActor<AActor>(SurfaceActors[NewSurface], ElevatedLocation, FRotator::ZeroRotator);
+		
+		if (SpawnedActor)
+		{
+			ActiveSurfaceActors.Add(HexIndex, SpawnedActor);
+		}
 	}
 }
 
@@ -759,14 +786,77 @@ void ATGHexGridManager::UpdateSurfaces()
 {
 	for (int32 i = 0; i < HexGridData.Num(); i++)
 	{
+		// 1. СТАНДАРТНОЕ ОБНОВЛЕНИЕ ЛУЖ НА ЗЕМЛЕ
 		if (HexGridData[i].SurfaceType != EHexSurfaceType::Normal)
 		{
-			HexGridData[i].SurfaceDuration--; // Уменьшаем время жизни на 1 ход
+			HexGridData[i].SurfaceDuration--; 
 			
-			if (HexGridData[i].SurfaceDuration <= 0) // Лужа высохла!
+			if (HexGridData[i].SurfaceDuration <= 0) 
 			{
-				SetHexSurface(i, EHexSurfaceType::Normal, 0, nullptr);
+				SetHexSurface(i, EHexSurfaceType::Normal, 0, TArray<TSubclassOf<UTGEffect>>());
+			}
+		}
+
+		// 2. ОБНОВЛЕНИЕ ТУЧ В НЕБЕ
+		if (HexGridData[i].CloudDuration > 0)
+		{
+			HexGridData[i].CloudDuration--;
+			
+			// Если время вышло, просим тучу красиво умереть
+			if (HexGridData[i].CloudDuration <= 0 && HexGridData[i].ActiveCloudActor)
+			{
+				// Вызывает Custom Event "FadeAndDestroy" внутри Блюпринта тучи
+				FOutputDeviceNull ar;
+				HexGridData[i].ActiveCloudActor->CallFunctionByNameWithArguments(TEXT("FadeAndDestroy"), ar, nullptr, true);
+
+				HexGridData[i].ActiveCloudActor = nullptr;
 			}
 		}
 	}
 }
+
+void ATGHexGridManager::FreezeWaterToIce(int32 HexIndex, int32 IceDuration)
+{
+	if (HexIndex < 0 || HexIndex >= HexGridData.Num()) return;
+
+	// 1. Меняем логический тип поверхности на Лед, но НЕ ТРОГАЕМ SurfaceDuration!
+	// (Таймер лужи продолжает тикать под льдом)
+	HexGridData[HexIndex].SurfaceType = EHexSurfaceType::Ice;
+	
+	// Чтобы лед тоже когда-нибудь растаял, мы можем использовать неиспользуемую здесь переменную CloudDuration
+	// Или (лучший вариант) просто сделать лед визуальной декалью/ниагарой поверх воды.
+	
+	// 2. Спавним плоскую Декаль льда (поверх лужи)
+	if (SurfaceMaterials.Contains(EHexSurfaceType::Ice) && SurfaceMaterials[EHexSurfaceType::Ice] != nullptr)
+	{
+		UDecalComponent* IceDecal = NewObject<UDecalComponent>(this);
+		IceDecal->SetDecalMaterial(SurfaceMaterials[EHexSurfaceType::Ice]);
+		IceDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
+		
+		// Чуть-чуть приподнимаем декаль льда (Z + 1.0f), чтобы она рисовалась поверх лужи
+		FVector IceLocation = HexGridData[HexIndex].WorldLocation + FVector(0.0f, 0.0f, 1.0f);
+		IceDecal->SetWorldLocationAndRotation(IceLocation, FRotator(-90.0f, 30.0f, 0.0f));
+		
+		IceDecal->RegisterComponent();
+		IceDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+		
+		// Добавляем декаль в список (чтобы она удалилась, когда вода высохнет)
+		SurfaceDecals.Add(HexIndex, IceDecal);
+	}
+
+	// 3. Спавним Ниагару льда (если есть)
+	if (SurfaceVFX.Contains(EHexSurfaceType::Ice) && SurfaceVFX[EHexSurfaceType::Ice] != nullptr)
+	{
+		FVector ElevatedLocation = HexGridData[HexIndex].WorldLocation + FVector(0.0f, 0.0f, 15.0f);
+		UNiagaraComponent* NiagaraComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
+			SurfaceVFX[EHexSurfaceType::Ice], RootComponent, NAME_None, 
+			ElevatedLocation, FRotator::ZeroRotator, EAttachLocation::KeepWorldPosition, false
+		);
+		ActiveSurfaceVFX.Add(HexIndex, NiagaraComp);
+	}
+
+	// === ВАЖНЫЙ МОМЕНТ ===
+	// Мы НЕ вызываем DryUpAndDestroy для лужи! 
+	// Мы НЕ удаляем ActiveSurfaceActors[HexIndex].
+	// Блюпринт лужи продолжает лежать на уровне, но логически на клетке теперь лед!
+} 
