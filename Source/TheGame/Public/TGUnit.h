@@ -63,6 +63,25 @@ struct FUnitDataRow : public FTableRowBase
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visual")
 	TArray<FAppearanceProfile> AppearanceProfiles;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visual")
+	UTexture2D* UnitPortrait;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
+        FTransform SkeletalHeadTransform = FTransform(
+            FRotator(-90.0f, -25.804044f, 0.0f),            // Твои стандартные углы для лучника
+            FVector(-131.507634f, 69.301121f, 0.300000f),   // Твои стандартные координаты для лучника
+            FVector(1.0f, 1.0f, 1.0f)                       // Дефолтный масштаб 1.0
+        );
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
+	FVector DefaultMeshScale = FVector(1.0f, 1.0f, 1.0f);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
+	FVector MeshWorldOffset = FVector(0.0f, 0.0f, 0.0f);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Squad")
+	int32 MaxVisualSoldiers = 4; // По умолчанию пусть будет 4
 
 	// --- Ролевые характеристики ---
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
@@ -109,6 +128,9 @@ struct FUnitDataRow : public FTableRowBase
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	int32 MaxRetaliations = 1;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
+	int32 DefaultSquadSize = 4;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment")
 	UStaticMesh* MainWeapon; // Меш главного оружия
@@ -175,6 +197,46 @@ struct FActiveBuff
 
 	UPROPERTY()
 	int32 Value; // Сила эффекта (например, +3 ОД)
+};
+
+// Добавь эту структуру перед классом ATGUnit (например, после FActiveBuff):
+USTRUCT(BlueprintType)
+struct FSquadMemberVisual
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	class USceneComponent* MemberRoot = nullptr;
+
+	UPROPERTY()
+	class USkeletalMeshComponent* BodyMesh = nullptr;
+
+	UPROPERTY()
+	class USkeletalMeshComponent* HeadMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* HairMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* BeardMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* MustacheMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* EyebrowMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* MainWeaponMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* OffhandWeaponMesh = nullptr;
+
+	UPROPERTY()
+	class UStaticMeshComponent* BackpackMesh = nullptr;
+
+	UPROPERTY()
+	class USkeletalMeshComponent* RangedWeaponMesh = nullptr;
 };
 
 UCLASS()
@@ -417,6 +479,67 @@ public:
 	// Эту функцию будет вызывать стрела при попадании (или сам юнит при мили-атаке)
 	void CompleteAction();
 	void CheckSurfaceEffect();
+	
+	
+	// === ПАРАМЕТРЫ ОТРЯДА (SQUAD SYSTEM) ===
+	
+	// Максимальное (стартовое) количество солдат в отряде
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Squad", meta = (ClampMin = "1"))
+	int32 MaxUnitCount = 4;
+
+	// Текущее количество живых солдат в отряде
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Combat|Squad")
+	int32 UnitCount = 4;
+
+	// Сколько максимум 3D-фигурок может одновременно стоять на одном гексе (от 1 до 5)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Squad", meta = (ClampMin = "1", ClampMax = "5"))
+	int32 MaxVisualSoldiers = 4;
+
+	// Масштаб фигурок, когда их на гексе больше одной (чтобы помещались в гекс)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Squad")
+	float SquadMemberScale = 0.65f;
+
+	// Радиус разброса строя внутри гекса
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Squad")
+	float FormationRadius = 35.0f;
+
+	// Дополнительные визуальные солдаты на гексе (помимо главного UnitMesh)
+	UPROPERTY()
+	TArray<FSquadMemberVisual> ExtraSquadVisuals;
+
+	// Вычисляет общее здоровье всего отряда
+	UFUNCTION(BlueprintPure, Category = "Combat|Squad")
+	int32 GetTotalSquadHealth() const;
+
+	// Вычисляет, сколько солдат погибнет от указанного урона (для превью и боя)
+	UFUNCTION(BlueprintPure, Category = "Combat|Squad")
+	int32 CalculatePredictedDeaths(int32 IncomingDamage) const;
+
+	// Сколько 3D-фигурок должно отображаться на гексе прямо сейчас
+	int32 GetTargetVisualSoldierCount() const;
+
+	// Перестраивает фигурки на гексе в зависимости от текущего UnitCount
+	UFUNCTION(BlueprintCallable, Category = "Combat|Squad")
+	void UpdateSquadVisuals();
+	void UpdateSquadCasualties(ATGUnit* Attacker = nullptr);
+
+	// Возвращает локальное смещение для i-го бойца при общем числе TotalVisible
+	FVector GetFormationOffset(int32 SoldierIndex, int32 TotalVisible) const;
+
+	// Проигрывает анимацию (монтаж) сразу на всех живых бойцах отряда
+	void PlayMontageOnSquad(class UAnimMontage* MontageToPlay);
+
+	// Событие для UI: вызывается при изменении численности отряда (чтобы обновлять цифру в виджете)
+	UFUNCTION(BlueprintImplementableEvent, Category = "UI")
+	void OnUnitCountChanged(int32 NewUnitCount);
+	
+	UFUNCTION(BlueprintCallable, Category = "Squad | Combat")
+	TArray<FVector> GetSquadMuzzleLocations(FName SocketName = TEXT("MainWeapon_Socket")) const;
+	
+	USkeletalMeshComponent* GetRandomSquadBodyMesh() const;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visuals")
+	FVector MeshWorldOffset = FVector(0.0f, 0.0f, 0.0f);
 
 private:
 	// Массив координат (в мире), по которым пойдет юнит

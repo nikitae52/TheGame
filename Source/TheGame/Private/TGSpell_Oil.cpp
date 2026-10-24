@@ -4,7 +4,6 @@
 
 UTGSpell_Oil::UTGSpell_Oil()
 {
-	// Масло можно разливать на пустую землю или под ноги врагам
 	TargetType = ESpellTargetType::AnyNonAlly; 
 	CastRange = 5;
 	ManaCost = 4;
@@ -15,8 +14,20 @@ void UTGSpell_Oil::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, ATGHexGri
 {
 	if (!Grid) return;
 
-	// Разливаем масло на 3 хода. Эффект на юнита сразу не вешаем (масло само по себе не дамажит, пока не загорится)
-	Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Oil, 3, nullptr);
+	EHexSurfaceType CurrentSurface = Grid->HexGridData[TargetHexIndex].SurfaceType;
+
+	if (CurrentSurface == EHexSurfaceType::Poison)
+	{
+		// Забираем ВЕСЬ массив эффектов из старой лужи яда!
+		TArray<TSubclassOf<UTGEffect>> ExistingPoisonEffects = Grid->HexGridData[TargetHexIndex].SurfaceEffectClasses;
+		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::PoisonOil, 3, ExistingPoisonEffects);
+	}
+	else if (CurrentSurface != EHexSurfaceType::PoisonOil)
+	{
+		// Передаем пустой массив для обычного масла (эффектов нет)
+		TArray<TSubclassOf<UTGEffect>> EmptyEffects;
+		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Oil, 3, EmptyEffects);
+	}
 
 	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Yellow, TEXT("Розлито мастило!"));
 }

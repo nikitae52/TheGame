@@ -25,6 +25,11 @@ ATGProjectile::ATGProjectile()
 	ProjectileMovement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("ProjectileMovement"));
 	ProjectileMovement->bAutoActivate = false; 
 	ProjectileMovement->bRotationFollowsVelocity = true; 
+	
+	if (ProjectileMesh)
+	{
+		ProjectileMesh->SetReceivesDecals(false);
+	}
 }
 
 void ATGProjectile::BeginPlay()
@@ -53,9 +58,12 @@ void ATGProjectile::FireAtTarget(ATGUnit* Shooter, ATGUnit* Target, bool bIsHit,
 
 	FVector StartLocation = GetActorLocation();
 	FVector EndLocation;
+	
+	USkeletalMeshComponent* TargetMesh = Target->GetRandomSquadBodyMesh();
+	if (!TargetMesh) TargetMesh = Target->UnitMesh;
 
 	// === УМНОЕ ПРИЦЕЛИВАНИЕ ===
-	if (bIsHit && Target->UnitMesh)
+	if (bIsHit && TargetMesh)
 	{
 		struct FBoneLine { FName StartBone; FName EndBone; };
 		
@@ -74,8 +82,8 @@ void ATGProjectile::FireAtTarget(ATGUnit* Shooter, ATGUnit* Target, bool bIsHit,
 
 		FBoneLine SelectedZone = HitZones[FMath::RandRange(0, HitZones.Num() - 1)];
 
-		FVector PointA = Target->UnitMesh->GetSocketLocation(SelectedZone.StartBone);
-		FVector PointB = Target->UnitMesh->GetSocketLocation(SelectedZone.EndBone);
+		FVector PointA = TargetMesh->GetSocketLocation(SelectedZone.StartBone);
+		FVector PointB = TargetMesh->GetSocketLocation(SelectedZone.EndBone);
 
 		EndLocation = FMath::Lerp(PointA, PointB, FMath::FRand());
 
@@ -86,7 +94,7 @@ void ATGProjectile::FireAtTarget(ATGUnit* Shooter, ATGUnit* Target, bool bIsHit,
 	else
 	{
 		// ПРОМАХ 
-		EndLocation = Target->GetActorLocation();
+		EndLocation = TargetMesh ? TargetMesh->GetComponentLocation() : Target->GetActorLocation();
 		EndLocation.X += FMath::RandRange(-150.0f, 150.0f);
 		EndLocation.Y += FMath::RandRange(-150.0f, 150.0f);
 		EndLocation.Z -= FMath::RandRange(10.0f, 50.0f); 
@@ -110,6 +118,16 @@ void ATGProjectile::FireAtTarget(ATGUnit* Shooter, ATGUnit* Target, bool bIsHit,
 	{
 		ProjectileMovement->Velocity = LaunchVelocity;
 		ProjectileMovement->Activate();
+	}
+	else if (ActorHasTag(TEXT("MainArrow")))
+	{
+		// Страховка: если траекторию рассчитать не удалось, не даём игре зависнуть
+		if (bWillHit && StoredDamage > 0 && IsValid(TargetUnit))
+		{
+			TargetUnit->ReceiveDamage(StoredDamage, StoredDamageType, OwningShooter);
+		}
+		if (OwningShooter) OwningShooter->CompleteAction();
+		Destroy();
 	}
 }
 
@@ -136,13 +154,13 @@ void ATGProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPri
 	}
 
 	// 3. Наносим урон
-	if (bWillHit && OtherActor == TargetUnit && TargetUnit != nullptr)
+	if (bWillHit && StoredDamage > 0 && IsValid(TargetUnit))
 	{
 		TargetUnit->ReceiveDamage(StoredDamage, StoredDamageType, OwningShooter);
 	}
 
-	// 4. Завершаем ход
-	if (OwningShooter)
+	// 4. Завершаем действие только по главной стреле
+	if (OwningShooter && ActorHasTag(TEXT("MainArrow")))
 	{
 		OwningShooter->CompleteAction();
 	}

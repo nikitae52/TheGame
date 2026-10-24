@@ -21,21 +21,24 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 	
 	if (TargetTile.SurfaceType == EHexSurfaceType::Water)
 	{
-		// ВОДА: Испарение (Огонь не спавнится!)
-		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Normal, 0, nullptr);
+		// ВОДА: Испарение (передаем пустой массив эффектов)
+		TArray<TSubclassOf<UTGEffect>> EmptyEffects;
+		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Normal, 0, EmptyEffects);
 		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::White, TEXT("ПШШШ... Огонь испарил воду!"));
 		return; 
 	}
 	else if (TargetTile.SurfaceType == EHexSurfaceType::Oil)
 	{
-		// МАСЛО: Спавним КРАСНЫЙ огонь (эффект самого взрыва)
+		// МАСЛО: Спавним КРАСНЫЙ огонь
 		if (NormalFireVFX && Caster)
 		{
 			UNiagaraFunctionLibrary::SpawnSystemAtLocation(Caster->GetWorld(), NormalFireVFX, TargetTile.WorldLocation, FRotator(90.0f, 0.0f, 0.0f));
 		}
 		
-		// ТУТ ИЗМЕНЕНИЕ: Меняем 3 хода на 2 хода горения
-		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Fire, 2, BurningEffectToApply);
+		TArray<TSubclassOf<UTGEffect>> FireEffects;
+		if (BurningEffectToApply) FireEffects.Add(BurningEffectToApply);
+
+		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Fire, 2, FireEffects);
 		
 		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Orange, TEXT("ВЗРЫВ! Масло вспыхнуло!"));
 	}
@@ -47,14 +50,14 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 			UNiagaraFunctionLibrary::SpawnSystemAtLocation(Caster->GetWorld(), GreenFireExplosionVFX, TargetTile.WorldLocation, FRotator(90.0f, 0.0f, 0.0f));
 		}
 
-		// Логика разрастания тумана
+		// Берем массив яда из лужи
+		TArray<TSubclassOf<UTGEffect>> PoisonEffects = TargetTile.SurfaceEffectClasses;
+
 		int32 Q = TargetTile.Q;
 		int32 R = TargetTile.R;
-		TSubclassOf<UTGEffect> PoisonEffect = TargetTile.SurfaceEffectClass;
 
 		const FIntPoint Directions[7] = {
-			FIntPoint(0, 0), 
-			FIntPoint(1, 0), FIntPoint(1, -1), FIntPoint(0, -1),
+			FIntPoint(0, 0), FIntPoint(1, 0), FIntPoint(1, -1), FIntPoint(0, -1),
 			FIntPoint(-1, 0), FIntPoint(-1, 1), FIntPoint(0, 1)
 		};
 
@@ -63,12 +66,49 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 			int32 NeighborIndex = Grid->GetTileIndexByCoords(Q + Directions[i].X, R + Directions[i].Y);
 			if (NeighborIndex != -1 && Grid->HexGridData[NeighborIndex].bIsWalkable)
 			{
-				Grid->SetHexSurface(NeighborIndex, EHexSurfaceType::ToxicCloud, 2, PoisonEffect);
+				Grid->SetHexSurface(NeighborIndex, EHexSurfaceType::ToxicCloud, 2, PoisonEffects);
 			}
 		}
 		
 		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Green, TEXT("ХИМРЕАКЦИЯ! Яд вспыхнул токсичным зеленым облаком!"));
 		return; 
+	}
+	else if (TargetTile.SurfaceType == EHexSurfaceType::PoisonOil)
+	{
+		// 1. Моментальный визуальный эффект ВЗРЫВА заклинания
+		UNiagaraSystem* FirePillarToSpawn = PoisonOilExplosionVFX ? PoisonOilExplosionVFX : NormalFireVFX;
+		if (FirePillarToSpawn && Caster)
+		{
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(Caster->GetWorld(), FirePillarToSpawn, TargetTile.WorldLocation, FRotator(90.0f, 0.0f, 0.0f));
+		}
+
+		// === 2. СОЗДАЕМ МАССИВ ДВОЙНОГО УРОНА ДЛЯ ЦЕНТРА ===
+		TArray<TSubclassOf<UTGEffect>> PoisonOilFireEffects;
+		if (BurningEffectToApply) PoisonOilFireEffects.Add(BurningEffectToApply); 
+		if (ToxicSmokeEffectToApply) PoisonOilFireEffects.Add(ToxicSmokeEffectToApply); 
+
+		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::PoisonOil_Fire, 2, PoisonOilFireEffects);
+
+		// === 3. СОЗДАЕМ МАССИВ ТОЛЬКО ДЛЯ ДЫМА ===
+		TArray<TSubclassOf<UTGEffect>> SmokeEffects;
+		if (ToxicSmokeEffectToApply) SmokeEffects.Add(ToxicSmokeEffectToApply);
+
+		int32 Q = TargetTile.Q;
+		int32 R = TargetTile.R;
+
+		const FIntPoint Directions[6] = {
+			FIntPoint(1, 0), FIntPoint(1, -1), FIntPoint(0, -1),
+			FIntPoint(-1, 0), FIntPoint(-1, 1), FIntPoint(0, 1)
+		};
+
+		for (int32 i = 0; i < 6; i++)
+		{
+			int32 NeighborIndex = Grid->GetTileIndexByCoords(Q + Directions[i].X, R + Directions[i].Y);
+			if (NeighborIndex != -1 && Grid->HexGridData[NeighborIndex].bIsWalkable)
+			{
+				Grid->SetHexSurface(NeighborIndex, EHexSurfaceType::PoisonOil_ToxicCloud, 2, SmokeEffects);
+			}
+		}
 	}
 	else
 	{
@@ -77,8 +117,6 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 		{
 			UNiagaraFunctionLibrary::SpawnSystemAtLocation(Caster->GetWorld(), NormalFireVFX, TargetTile.WorldLocation, FRotator(90.0f, 0.0f, 0.0f));
 		}
-
-		// УБРАЛИ строчку Grid->SetHexSurface(...), чтобы пол не загорался!
 	}
 
 	// === 2. БОЕВАЯ ЛОГИКА: ПОДЖОГ ЮНИТА ===

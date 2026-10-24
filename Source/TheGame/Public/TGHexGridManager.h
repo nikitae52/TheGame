@@ -11,10 +11,14 @@ enum class EHexSurfaceType : uint8
 	Normal UMETA(DisplayName = "Normal"),
 	Poison UMETA(DisplayName = "Poison"),
 	Fire   UMETA(DisplayName = "Fire"),
-	Water  UMETA(DisplayName = "Water"),
+	Water  UMETA(DisplayName = "Water"), // Это будет лужа воды на полу
 	Ice    UMETA(DisplayName = "Ice"),
 	Oil    UMETA(DisplayName = "Oil"),
-	ToxicCloud UMETA(DisplayName = "Toxic Cloud") // <== ДОБАВЛЕНО: Зеленое дымное пламя
+	ToxicCloud UMETA(DisplayName = "Toxic Cloud"),
+	PoisonOil  UMETA(DisplayName = "Poisonous Oil"),
+	PoisonOil_Fire UMETA(DisplayName = "Poisonous Oil Fire"),
+	PoisonOil_ToxicCloud UMETA(DisplayName = "Poisonous Toxic Cloud"),
+	RainCloud UMETA(DisplayName = "Rain Cloud") 
 };
 USTRUCT(BlueprintType)
 struct FHexTileData
@@ -50,7 +54,13 @@ struct FHexTileData
 	int32 SurfaceDuration = 0; // Сколько ходов живет лужа
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
-	TSubclassOf<class UTGEffect> SurfaceEffectClass;
+	TArray<TSubclassOf<class UTGEffect>> SurfaceEffectClasses;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	class AActor* ActiveCloudActor = nullptr;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	int32 CloudDuration = 0;
 	
 };
 UCLASS()
@@ -111,7 +121,7 @@ public:
 
 	// Функции управления поверхностями
 	UFUNCTION(BlueprintCallable, Category = "Hex Grid | Surfaces")
-	void SetHexSurface(int32 HexIndex, EHexSurfaceType NewSurface, int32 Duration, TSubclassOf<class UTGEffect> EffectClass);
+	void SetHexSurface(int32 HexIndex, EHexSurfaceType NewSurface, int32 Duration, const TArray<TSubclassOf<class UTGEffect>>& EffectClasses);
 
 	void UpdateSurfaces();
 	UPROPERTY()
@@ -126,6 +136,12 @@ public:
 	UPROPERTY()
 	TArray<class UDecalComponent*> ActiveObstacleDecals;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hex Grid | Surfaces")
+	TMap<EHexSurfaceType, TSubclassOf<class AActor>> SurfaceActors;
+
+	// Хранилище заспавненных акторов поверхностей (чтобы потом их удалить)
+	UPROPERTY()
+	TMap<int32, class AActor*> ActiveSurfaceActors;
 	// === ФУНКЦИИ ПРОЕКЦИИ ===
 	void SpawnHexDecal(int32 HexIndex, TArray<class UDecalComponent*>& DecalArray, class UMaterialInterface* DecalMat);
 	void ClearDecals(TArray<class UDecalComponent*>& DecalArray);
@@ -147,6 +163,9 @@ public:
 	class UInstancedStaticMeshComponent* PPPPPPPPathMeshComponent;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hex Grid")
     class UStaticMeshComponent* PathArrowComponent;
+	
+	UFUNCTION(BlueprintCallable, Category = "Hex Grid | Surfaces")
+	void FreezeWaterToIce(int32 HexIndex, int32 IceDuration);
 
 	// Алгоритм пошуку найкоротшого шляху A*
 	UFUNCTION(BlueprintCallable, Category = "Pathfinding")
