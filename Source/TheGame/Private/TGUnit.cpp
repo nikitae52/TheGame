@@ -188,6 +188,7 @@ void ATGUnit::Tick(float DeltaTime)
 	}
 
 	// Вращаем дополнительных бойцов
+	// Вращаем дополнительных бойцов
 	for (FSquadMemberVisual& Member : ExtraSquadVisuals)
 	{
 		if (Member.BodyMesh)
@@ -197,6 +198,45 @@ void ATGUnit::Tick(float DeltaTime)
 			{
 				FRotator NewRot = FMath::RInterpTo(CurrentRot, DesiredMeshRot, DeltaTime, RotationSpeed);
 				Member.BodyMesh->SetWorldRotation(NewRot);
+			}
+		}
+	}
+
+	// === 1.5. ПОЗИЦИОНИРОВАНИЕ С УЧЕТОМ ПОВОРОТА ПИВОТА ===
+	if (UnitMesh)
+	{
+		const int32 CurrentVisibleCount = 1 + ExtraSquadVisuals.Num();
+		const float CurrentMeshYawDelta = UnitMesh->GetRelativeRotation().Yaw + 90.0f;
+		const FVector RotatedMeshOffset = FRotator(0.0f, CurrentMeshYawDelta, 0.0f).RotateVector(MeshWorldOffset);
+
+		// 1. Главный боец (или одиночная модель)
+		const FVector DesiredLeaderOffset = GetFormationOffset(0, CurrentVisibleCount) + RotatedMeshOffset;
+		const FVector CurrentLeaderOffset = UnitMesh->GetRelativeLocation();
+		if (!CurrentLeaderOffset.Equals(DesiredLeaderOffset, 0.1f))
+		{
+			if (CurrentVisibleCount == 1)
+			{
+				UnitMesh->SetRelativeLocation(DesiredLeaderOffset);
+			}
+			else
+			{
+				UnitMesh->SetRelativeLocation(FMath::VInterpTo(CurrentLeaderOffset, DesiredLeaderOffset, DeltaTime, 5.0f));
+			}
+		}
+
+		// 2. Остальные выжившие бойцы (индексы 1..N)
+		for (int32 i = 0; i < ExtraSquadVisuals.Num(); ++i)
+		{
+			if (ExtraSquadVisuals[i].MemberRoot)
+			{
+				const FVector DesiredMemberOffset = GetFormationOffset(i + 1, CurrentVisibleCount) + RotatedMeshOffset;
+				const FVector CurrentMemberOffset = ExtraSquadVisuals[i].MemberRoot->GetRelativeLocation();
+				if (!CurrentMemberOffset.Equals(DesiredMemberOffset, 0.5f))
+				{
+					ExtraSquadVisuals[i].MemberRoot->SetRelativeLocation(
+						FMath::VInterpTo(CurrentMemberOffset, DesiredMemberOffset, DeltaTime, 5.0f)
+					);
+				}
 			}
 		}
 	}
@@ -226,35 +266,6 @@ void ATGUnit::Tick(float DeltaTime)
 		{
 			FVector NewLoc = FMath::VInterpConstantTo(CurrentLoc, TargetLoc, DeltaTime, MoveSpeed);
 			SetActorLocation(NewLoc);
-			
-			int32 CurrentVisibleCount = 1 + ExtraSquadVisuals.Num();
-
-			// 1. Плавно ведем главного бойца (индекс 0) на его новую точку в формации
-			if (UnitMesh)
-			{
-				FVector DesiredLeaderOffset = GetFormationOffset(0, CurrentVisibleCount);
-				FVector CurrentLeaderOffset = UnitMesh->GetRelativeLocation();
-				if (!CurrentLeaderOffset.Equals(DesiredLeaderOffset, 0.5f))
-				{
-					UnitMesh->SetRelativeLocation(FMath::VInterpTo(CurrentLeaderOffset, DesiredLeaderOffset, DeltaTime, 5.0f));
-				}
-			}
-
-			// 2. Плавно ведем всех остальных выживших бойцов (индексы 1..N) на их новые точки
-			for (int32 i = 0; i < ExtraSquadVisuals.Num(); ++i)
-			{
-				if (ExtraSquadVisuals[i].MemberRoot)
-				{
-					FVector DesiredMemberOffset = GetFormationOffset(i + 1, CurrentVisibleCount);
-					FVector CurrentMemberOffset = ExtraSquadVisuals[i].MemberRoot->GetRelativeLocation();
-					if (!CurrentMemberOffset.Equals(DesiredMemberOffset, 0.5f))
-					{
-						ExtraSquadVisuals[i].MemberRoot->SetRelativeLocation(
-							FMath::VInterpTo(CurrentMemberOffset, DesiredMemberOffset, DeltaTime, 5.0f)
-						);
-					}
-				}
-			}
 
 			// Если дошли до центра промежуточного гекса
 			if (FVector::Dist(CurrentLoc, TargetLoc) < 5.0f)
@@ -1072,8 +1083,11 @@ void ATGUnit::UpdateSquadVisuals()
 	// Если на гексе стоит больше 1 фигурки, умножаем чистый базовый масштаб на SquadMemberScale
 	FVector FinalScale = (VisibleCount > 1) ? (BaseScale * SquadMemberScale) : BaseScale;
 
+	const float CurrentMeshYawDelta = UnitMesh->GetRelativeRotation().Yaw + 90.0f;
+	const FVector RotatedMeshOffset = FRotator(0.0f, CurrentMeshYawDelta, 0.0f).RotateVector(MeshWorldOffset);
+
 	// 2. Позиционируем главного бойца
-	UnitMesh->SetRelativeLocation(GetFormationOffset(0, VisibleCount) + MeshWorldOffset);
+	UnitMesh->SetRelativeLocation(GetFormationOffset(0, VisibleCount) + RotatedMeshOffset);
 	UnitMesh->SetRelativeScale3D(FinalScale);
 
 	if (VisibleCount == 1) return;
@@ -1101,7 +1115,7 @@ void ATGUnit::UpdateSquadVisuals()
 
 		NewMember.MemberRoot = NewObject<USceneComponent>(this);
 		NewMember.MemberRoot->SetupAttachment(RootComponent);
-		NewMember.MemberRoot->SetRelativeLocation(GetFormationOffset(i, VisibleCount) + MeshWorldOffset);
+		NewMember.MemberRoot->SetRelativeLocation(GetFormationOffset(i, VisibleCount) + RotatedMeshOffset);
 		NewMember.MemberRoot->SetRelativeScale3D(FinalScale);
 		NewMember.MemberRoot->RegisterComponent();
 
