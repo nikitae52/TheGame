@@ -1,0 +1,124 @@
+Log started at 05.11.2026 23:26:35 (2026-11-05T22:26:35Z)
+Resolved project argument C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject to C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject
+No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Configuration will be read from:
+  C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Saved\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\docs\native_build.log
+
+Setting temp directory to 'C:\Users\Orsted\AppData\Local\Temp\UnrealBuildTool\eb6d2d82'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+Found Windows 10 SDK version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Found Universal CRT version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Win64 Installed SDK(s): MinVersion_Sdk=10.0.19041.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.26100.0, Version_AutoSdk=10.0.22621.0, CurrentVersion_AutoSdk=
+        Registering build platform: Win64 - buildable: True
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+Command line: "C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\tools\WorkspaceBuild\bin\Debug\net10.0\WorkspaceBuild.dll" "C:\Program Files\Epic Games\UE_5.8\Engine" "C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype" TheGameEditor Win64 Development "-rootdirectory=C:\Program Files\Epic Games\UE_5.8" "-Project=C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject" "-Log=C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\docs\native_build.log" -NoEngineChanges -NoHotReloadFromIDE -NoUBA -NoXGE -NoSNDBS -NoFASTBuild -MaxParallelActions=1
+Executing up to 1 actions based on MaxProcessorCount override
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
+Available x64 toolchains (1):
+ * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
+    (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
+Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
+Building UnrealEditor - TheGameEditor - Win64 - Development
+UnrealHeaderTool needs to run because SavedTimestamp is older than HeaderFileTimestamp (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Source\TheGame\Public\JRPGPrototype.h) for module TheGame
+Parsing headers for TheGameEditor
+  Running Internal UnrealHeaderTool "C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject" "C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\Win64\TheGameEditor\TheGameEditor.uhtmanifest" -WarningsAsErrors -installed
+UHT compiled-in object format Default
+Step - Parse Headers
+Reading engine version from file: C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Launch\Resources\Version.h
+Got engine version 5.8.4
+Step - Populate symbol table
+Step - Exports
+       Exporter Stats skipped
+       Exporter Json skipped
+       Running exporter CodeGen
+UHT processed TheGameEditor in 15.345986 seconds (1 generated files written)
+Building TheGameEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.51.36260 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Warning: Visual Studio compiler 14.51.36260 is not a preferred version
+[Adaptive Build] Excluded from TheGame unity file: TheGame.cpp, TheGameCharacter.cpp, TheGameGameMode.cpp, TheGamePlayerController.cpp, JRPGPrototype.cpp, TGCombatAction_Base.cpp, TGCombatAction_Melee.cpp, TGCombatAction_Ranged.cpp, TGEffect.cpp, TGEffect_Burning.cpp, TGEffect_Frostbite.cpp, TGEffect_FrozenRoot.cpp, TGEffect_Haste.cpp, TGEffect_Poison.cpp, TGEffect_Wet.cpp, TGGameMode.cpp, TGHexGridManager.cpp, TGIntroPromptWidget.cpp, TGIntroScreen.cpp, TGMainMenuWidget.cpp, TGPlayerController.cpp, TGProjectile.cpp, TGSpell.cpp, TGSpell_FirePillar.cpp, TGSpell_FrostMissile.cpp, TGSpell_Haste.cpp, TGSpell_Oil.cpp, TGSpell_Poison.cpp, TGSpell_Rain.cpp, TGUnit.cpp, StrategyGameMode.cpp, StrategyPawn.cpp, StrategyPlayerController.cpp, StrategyUnit.cpp, StrategyHUD.cpp, StrategyUI.cpp, TwinStickCharacter.cpp, TwinStickGameMode.cpp, TwinStickPlayerController.cpp, TwinStickAIController.cpp, TwinStickNPC.cpp, TwinStickNPCDestruction.cpp, TwinStickSpawner.cpp, TwinStickStateTreeUtility.cpp, TwinStickAoEAttack.cpp, TwinStickPickup.cpp, TwinStickProjectile.cpp, TwinStickUI.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 5 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 15,25 GB physical, 39,03 GB/42,3 GB committed
+  UBA Storage capacity 40 GB
+  UBA RootDir C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Saved\BuildAccelerator
+Cache bucket 1109350046 used. Action: Compile [x64] JRPGPrototype.cpp ()
+Cache bucket 416513229 used. Action: Link [x64] UnrealEditor-TheGame.dll ()
+All processes queued
+[1/5] Compile [x64] JRPGPrototype.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[2/5] Compile [x64] Module.TheGame.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[3/5] Link [x64] UnrealEditor-TheGame.dll [NoUba]
+[4/5] Link [x64] UnrealEditor-TheGame.lib [NoUba]
+[5/5] WriteMetadata TheGameEditor.target [NoUba]
+
+Some action result store tasks did not succeed
+Total time in Unreal Build Accelerator local executor: 18.57 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Timeline:
+[  0.000]  +0.581 Main
+   0.024          [  0.024]  +0.098 Apply XmlConfig
+   0.137          [  0.136]  +0.226 AddTelemetry
+   0.399          [  0.399]  +0.182 RegisterPlatforms
+[  0.598]  +0.052 ParseCommandLine
+[  0.703]  +0.451 LoadMakefile
+   0.703          [  0.000]  +0.228 <unknown>
+   0.931          [  0.228]  +0.868 EngineRulesPlugins
+   0.931             0.228          [  0.000]  +0.278 <unknown>
+   1.209             0.506          [  0.278]  +0.000 FindPlugins
+   1.217             0.513          [  0.285]  +0.060 MakefileValid
+   1.277             0.574          [  0.345]  +0.522 <unknown>
+[  1.155]  +0.646 <unknown>
+[  1.801]  +0.015 EngineRulesFetchDirs
+[  1.823]  +0.013 EngineRulesAssembly
+[  1.837]  +0.001 ProgramRulesAssembly
+[  1.867]  +0.020 ProjectRulesAssembly
+[  1.888]  +0.227 CreateTargetRules
+[  2.172]  +0.001 CppDependencyCache
+[  2.181]  +0.144 TheGameEditor Win64 Development
+[  2.326]  +0.113 UHTManifest
+   2.326          [  0.000] +15.467 UHTWait
+   2.440             0.113          [  0.113] +15.348 UHT
+  17.791            15.465          [ 15.465]  +0.072 UHTTimestamps
+[  2.439] +15.528 <unknown>
+[ 17.968]  +0.001 LinkActions
+  17.968          [  0.000]  +0.000 DetectActionGraphCycles
+[ 17.970]  +0.000 DeleteOutdatedProducedItems
+[ 17.971]  +0.000 SaveActionHistory
+[ 17.972]  +0.000 CreateDirectoriesForProducedItems
+[ 17.983]  +1.034 GarbageCollect
+[ 19.017] +17.534 <unknown>
+[ 36.552]  +0.000 Deploying targets
+[ 36.553]  +0.000 DisconnectCache
+[ 36.554]  +0.001 SaveCasTable
+[ 36.557]  +0.110 Saving caches
+[ 36.668]  +0.001 TelemetryService.FlushEvents
+[ 36.671]
+
+Result: Succeeded
+Total execution time: 36.67 seconds

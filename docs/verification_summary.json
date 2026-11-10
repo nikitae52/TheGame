@@ -1,0 +1,36 @@
+{
+    "Date":  "2026-11-06",
+    "Engine":  "5.8.4",
+    "Compiler":  "MSVC 14.51.36260",
+    "WindowsSDK":  "10.0.26100.0",
+    "NativeBuild":  "Succeeded",
+    "RenderedValidation":  {
+                               "passed":  true,
+                               "victories":  2,
+                               "stage":  5,
+                               "detail":  "Two real overlap -\u003e tactical battle -\u003e UI autovictory -\u003e restored world cycles; duplicate result rejected"
+                           },
+    "OriginalFiles":  {
+                          "Checked":  1537,
+                          "Passed":  true,
+                          "Mismatches":  [
+
+                                         ]
+                      },
+    "Screenshots":  [
+                        "Battle_0.png",
+                        "Battle_1.png",
+                        "World_0.png",
+                        "World_1.png",
+                        "World_2.png"
+                    ],
+    "Launch":  "StartPrototype.cmd",
+    "Project":  "TheGame.uproject",
+    "ExplorationMap":  "/Game/Prototype/Maps/L_Exploration",
+    "BattleMap":  "/Game/TopDown/Lvl_TopDown",
+    "Rendering":  "DX11, classic materials, SSR, ordinary shadows",
+    "KnownSourceLimitations":  [
+                                   "Missing MetaHuman face/hair dependencies in original FriendGame",
+                                   "Uncooked cloth Dataflow editor-node warnings; separate cloth simulation validation not performed"
+                               ]
+}

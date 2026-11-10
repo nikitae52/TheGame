@@ -1,0 +1,73 @@
+Log started at 11/05/2026 23:08:19 (2026-11-05T22:08:19Z)
+Resolved project argument C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject to C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject
+No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Configuration will be read from:
+  C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No project scope config file at C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Saved\UnrealBuildTool\BuildConfiguration.xml. Creating default.
+Reading configuration file from: C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from: C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Saved\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from: C:\Users\Orsted\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\docs\native_build.log
+
+Setting temp directory to 'C:\Users\Orsted\AppData\Local\Temp\UnrealBuildTool\eb6d2d82'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+Found Windows 10 SDK version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Found Universal CRT version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Win64 Installed SDK(s): MinVersion_Sdk=10.0.19041.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.26100.0, Version_AutoSdk=10.0.22621.0, CurrentVersion_AutoSdk=
+        Registering build platform: Win64 - buildable: True
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+Command line: "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" TheGameEditor Win64 Development "-Project=C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject" "-Log=C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\docs\native_build.log" -Session=JRPGPrototype -NoEngineChanges -NoHotReloadFromIDE -NoUBA -NoUBALocal
+Determining max actions to execute in parallel (6 physical cores, 12 logical cores)
+  Executing up to 6 processes, one per physical core
+  Requested 1.5 GB memory per action, 1.83 GB available: limiting max parallel actions to 1
+Creating makefile for TheGameEditor (no existing makefile)
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
+Compiling C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\BuildRules\TheGameModuleRules.dll: Assembly does not exist
+Available x64 toolchains (1):
+ * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
+    (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
+Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
+Building UnrealEditor - TheGameEditor - Win64 - Development
+Unhandled 1 aggregate exceptions
+Unhandled exception: UnauthorizedAccessException: Access to the path 'C:\ProgramData\Epic\UnrealBuildAccelerator' is denied.
+   at System.IO.FileSystem.CreateDirectory(String fullPath, Byte[] securityDescriptor)
+   at System.IO.Directory.CreateDirectory(String path)
+   at EpicGames.Core.DirectoryReference.CreateDirectory(DirectoryReference location)
+   at UnrealBuildTool.UBAExecutor.Init(IEnumerable`1 targetDescriptors, ILogger logger)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Timeline:
+[  0.000]  +0.923 Main
+   0.037          [  0.037]  +0.231 Apply XmlConfig
+   0.280          [  0.280]  +0.314 AddTelemetry
+   0.655          [  0.655]  +0.268 RegisterPlatforms
+[  0.944]  +0.044 ParseCommandLine
+[  1.089]  +0.747 EngineRulesPlugins
+[  1.841]  +0.031 EngineRulesFetchDirs
+[  1.881]  +0.015 EngineRulesAssembly
+[  1.897]  +0.002 ProgramRulesAssembly
+[  1.899]  +0.234 <unknown>
+[  2.133]  +3.776 ProjectRulesAssembly
+[  5.910]  +0.336 CreateTargetRules
+[  6.357]  +0.003 CppDependencyCache
+[  6.379]     ??? TheGameEditor Win64 Development
+[  6.379]  +0.200 <unknown>
+[  6.579]  +0.005 TelemetryService.FlushEvents
+[  6.586]
+
+Result: Failed (OtherCompilationError)
+Total execution time: 6.59 seconds

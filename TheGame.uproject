@@ -1,93 +1,154 @@
 {
-	"FileVersion": 3,
-	"EngineAssociation": "5.8",
-	"Category": "",
-	"Description": "",
-	"Modules": [
-		{
-			"Name": "TheGame",
-			"Type": "Runtime",
-			"LoadingPhase": "Default",
-			"AdditionalDependencies": [
-				"Engine",
-				"CoreUObject"
-			]
-		}
-	],
-	"Plugins": [
-		{
-			"Name": "ModelingToolsEditorMode",
-			"Enabled": true,
-			"TargetAllowList": [
-				"Editor"
-			]
-		},
-		{
-			"Name": "StateTree",
-			"Enabled": true
-		},
-		{
-			"Name": "GameplayStateTree",
-			"Enabled": true
-		},
-		{
-			"Name": "MetaHumanRuntime",
-			"Enabled": true
-		},
-		{
-			"Name": "MetaHumanLiveLink",
-			"Enabled": true
-		},
-		{
-			"Name": "MetaHumanCharacterUAF",
-			"Enabled": true
-		},
-		{
-			"Name": "MetaHumanCharacter",
-			"Enabled": true
-		},
-		{
-			"Name": "MetaHumanCoreTech",
-			"Enabled": true,
-			"SupportedTargetPlatforms": [
-				"Win64",
-				"Linux"
-			]
-		},
-		{
-			"Name": "MetaHumanCalibrationProcessing",
-			"Enabled": true,
-			"SupportedTargetPlatforms": [
-				"Win64",
-				"Linux"
-			]
-		},
-		{
-			"Name": "MetaHumanCalibrationDiagnostics",
-			"Enabled": true,
-			"SupportedTargetPlatforms": [
-				"Win64"
-			]
-		},
-		{
-			"Name": "MetaHuman",
-			"Enabled": true,
-			"SupportedTargetPlatforms": [
-				"Win64",
-				"Linux"
-			]
-		},
-		{
-			"Name": "Water",
-			"Enabled": true
-		},
-		{
-			"Name": "ModelContextProtocol",
-			"Enabled": true
-		},
-		{
-			"Name": "AllToolsets",
-			"Enabled": true
-		}
-	]
+    "FileVersion":  3,
+    "EngineAssociation":  "5.8",
+    "Category":  "",
+    "Description":  "JRPG encounter prototype: GilbertLumi exploration and TheGame tactical battle",
+    "Modules":  [
+                    {
+                        "Name":  "TheGame",
+                        "Type":  "Runtime",
+                        "LoadingPhase":  "Default",
+                        "AdditionalDependencies":  [
+                                                       "Engine",
+                                                       "CoreUObject"
+                                                   ]
+                    }
+                ],
+    "Plugins":  [
+                    {
+                        "Name":  "ModelingToolsEditorMode",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "StateTree",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "GameplayStateTree",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MetaHumanRuntime",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MetaHumanLiveLink",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MetaHumanCharacterUAF",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MetaHumanCharacter",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MetaHumanCoreTech",
+                        "Enabled":  true,
+                        "SupportedTargetPlatforms":  [
+                                                         "Win64",
+                                                         "Linux"
+                                                     ]
+                    },
+                    {
+                        "Name":  "MetaHumanCalibrationProcessing",
+                        "Enabled":  true,
+                        "SupportedTargetPlatforms":  [
+                                                         "Win64",
+                                                         "Linux"
+                                                     ]
+                    },
+                    {
+                        "Name":  "MetaHumanCalibrationDiagnostics",
+                        "Enabled":  true,
+                        "SupportedTargetPlatforms":  [
+                                                         "Win64"
+                                                     ]
+                    },
+                    {
+                        "Name":  "MetaHuman",
+                        "Enabled":  true,
+                        "SupportedTargetPlatforms":  [
+                                                         "Win64",
+                                                         "Linux"
+                                                     ]
+                    },
+                    {
+                        "Name":  "Water",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "ModelContextProtocol",
+                        "Enabled":  false
+                    },
+                    {
+                        "Name":  "AllToolsets",
+                        "Enabled":  false
+                    },
+                    {
+                        "Name":  "EngineWire",
+                        "Enabled":  false,
+                        "SupportedTargetPlatforms":  [
+                                                         "Win64",
+                                                         "Mac",
+                                                         "Linux"
+                                                     ]
+                    },
+                    {
+                        "Name":  "MovieRenderPipeline",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "MoviePipelineMaskRenderPass",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "ChaosClothAssetDataflowNodes",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "ChaosClothAsset",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "ChaosClothAssetEditorCore",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "PythonScriptPlugin",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "EditorScriptingUtilities",
+                        "Enabled":  true,
+                        "TargetAllowList":  [
+                                                "Editor"
+                                            ]
+                    },
+                    {
+                        "Name":  "DiscordRpc",
+                        "Enabled":  false
+                    },
+                    {
+                        "Name":  "Fab",
+                        "Enabled":  false
+                    },
+                    {
+                        "Name":  "MegascansPlugin",
+                        "Enabled":  false
+                    }
+                ]
 }
