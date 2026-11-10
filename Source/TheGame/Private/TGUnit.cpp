@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 #include "TGUnit.h"
 #include "TGCombatAction_Base.h"
-
+#include "TGPlayerController.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/Engine.h"
 #include "TGHexGridManager.h"
@@ -53,6 +53,8 @@ ATGUnit::ATGUnit()
 	MustacheMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EyebrowMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	
+	
+	
     // ==========================================
     // 1. НАСТРОЙКА ВИДЖЕТА ЗДОРОВЬЯ (Health Bar)
     // ==========================================
@@ -69,7 +71,9 @@ ATGUnit::ATGUnit()
     HealthWidgetComp->SetUsingAbsoluteRotation(true);
     
     // РАЗМЕР: Делаем в два раза короче и тоньше
-    HealthWidgetComp->SetDrawSize(FVector2D(50.0f, 10.0f)); 
+	HealthWidgetComp->SetDrawAtDesiredSize(true);
+	
+	HealthWidgetComp->SetPivot(FVector2D(0.5f, 0.0f));
 
     // ЗАЩИТА: Отключаем коллизию, чтобы клики мышки проходили сквозь полоску!
     HealthWidgetComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -117,6 +121,17 @@ ATGUnit::ATGUnit()
 	BackpackMesh->SetupAttachment(UnitMesh, TEXT("Backpack_Socket")); 
 	BackpackMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	
+	// Запрещаем декалям гексов и луж красить юнита и его экипировку
+	UnitMesh->SetReceivesDecals(false);
+	HeadMesh->SetReceivesDecals(false);
+	HairMesh->SetReceivesDecals(false);
+	BeardMesh->SetReceivesDecals(false);
+	MustacheMesh->SetReceivesDecals(false);
+	EyebrowMesh->SetReceivesDecals(false);
+	MainWeaponMesh->SetReceivesDecals(false);
+	RangedWeaponMesh->SetReceivesDecals(false);
+	OffhandWeaponMesh->SetReceivesDecals(false);
+	BackpackMesh->SetReceivesDecals(false);
 	
 }
 
@@ -125,13 +140,19 @@ void ATGUnit::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	InitializeUnitFromData();
+	
 	// Синхронізуємо стартові значення з максимальними
+	UnitCount = MaxUnitCount;
 	Health = MaxHealth;
 	CurrentMovementPoints = Speed;
 	CurrentRetaliations = MaxRetaliations;
 	BaseDefenseRating = DefenseRating;
 	
 	TargetRotation = GetActorRotation();
+	
+	UpdateSquadVisuals();
+	OnUnitCountChanged(UnitCount);
 }
 
 
@@ -150,12 +171,74 @@ void ATGUnit::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// 1. ВРАЩЕНИЕ (Крутимся всегда, когда нужно)
-	FRotator CurrentRot = GetActorRotation();
-	if (!CurrentRot.Equals(TargetRotation, 1.0f)) 
+	// 1. ВРАЩЕНИЕ (Каждый боец вращается индивидуально на своем месте!)
+	// Вычисляем, куда физически должны смотреть 3D-модели (компенсируя стандартные -90 градусов движка)
+	FRotator DesiredMeshRot = TargetRotation;
+	DesiredMeshRot.Yaw -= 90.0f; 
+
+	// Вращаем главного бойца
+	if (UnitMesh)
 	{
-		FRotator NewRot = FMath::RInterpTo(CurrentRot, TargetRotation, DeltaTime, RotationSpeed);
-		SetActorRotation(NewRot);
+		FRotator CurrentRot = UnitMesh->GetComponentRotation();
+		if (!CurrentRot.Equals(DesiredMeshRot, 1.0f)) 
+		{
+			FRotator NewRot = FMath::RInterpTo(CurrentRot, DesiredMeshRot, DeltaTime, RotationSpeed);
+			UnitMesh->SetWorldRotation(NewRot);
+		}
+	}
+
+	// Вращаем дополнительных бойцов
+	// Вращаем дополнительных бойцов
+	for (FSquadMemberVisual& Member : ExtraSquadVisuals)
+	{
+		if (Member.BodyMesh)
+		{
+			FRotator CurrentRot = Member.BodyMesh->GetComponentRotation();
+			if (!CurrentRot.Equals(DesiredMeshRot, 1.0f)) 
+			{
+				FRotator NewRot = FMath::RInterpTo(CurrentRot, DesiredMeshRot, DeltaTime, RotationSpeed);
+				Member.BodyMesh->SetWorldRotation(NewRot);
+			}
+		}
+	}
+
+	// === 1.5. ПОЗИЦИОНИРОВАНИЕ С УЧЕТОМ ПОВОРОТА ПИВОТА ===
+	if (UnitMesh)
+	{
+		const int32 CurrentVisibleCount = 1 + ExtraSquadVisuals.Num();
+		const float CurrentMeshYawDelta = UnitMesh->GetRelativeRotation().Yaw + 90.0f;
+		const FVector RotatedMeshOffset = FRotator(0.0f, CurrentMeshYawDelta, 0.0f).RotateVector(MeshWorldOffset);
+
+		// 1. Главный боец (или одиночная модель)
+		const FVector DesiredLeaderOffset = GetFormationOffset(0, CurrentVisibleCount) + RotatedMeshOffset;
+		const FVector CurrentLeaderOffset = UnitMesh->GetRelativeLocation();
+		if (!CurrentLeaderOffset.Equals(DesiredLeaderOffset, 0.1f))
+		{
+			if (CurrentVisibleCount == 1)
+			{
+				UnitMesh->SetRelativeLocation(DesiredLeaderOffset);
+			}
+			else
+			{
+				UnitMesh->SetRelativeLocation(FMath::VInterpTo(CurrentLeaderOffset, DesiredLeaderOffset, DeltaTime, 5.0f));
+			}
+		}
+
+		// 2. Остальные выжившие бойцы (индексы 1..N)
+		for (int32 i = 0; i < ExtraSquadVisuals.Num(); ++i)
+		{
+			if (ExtraSquadVisuals[i].MemberRoot)
+			{
+				const FVector DesiredMemberOffset = GetFormationOffset(i + 1, CurrentVisibleCount) + RotatedMeshOffset;
+				const FVector CurrentMemberOffset = ExtraSquadVisuals[i].MemberRoot->GetRelativeLocation();
+				if (!CurrentMemberOffset.Equals(DesiredMemberOffset, 0.5f))
+				{
+					ExtraSquadVisuals[i].MemberRoot->SetRelativeLocation(
+						FMath::VInterpTo(CurrentMemberOffset, DesiredMemberOffset, DeltaTime, 5.0f)
+					);
+				}
+			}
+		}
 	}
 
 	// 2. ДВИЖЕНИЕ ПО ГЕКСАМ
@@ -174,7 +257,12 @@ void ATGUnit::Tick(float DeltaTime)
 		}
 
 		// САМОЕ ВАЖНОЕ ПРАВИЛО: Идем только если мы уже смотрим на гекс! (погрешность 2 градуса)
-		if (FMath::IsNearlyEqual(CurrentRot.Yaw, TargetRotation.Yaw, 2.0f))
+		// Нормализуем углы, чтобы корректно сравнить их (например, -180 и +180)
+		float TargetYaw = FRotator::NormalizeAxis(TargetRotation.Yaw - 90.0f);
+		float CurrentYaw = FRotator::NormalizeAxis(UnitMesh->GetComponentRotation().Yaw);
+
+		// САМОЕ ВАЖНОЕ ПРАВИЛО: Идем только если мы уже смотрим на гекс! (погрешность 2 градуса)
+		if (FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, TargetYaw)) <= 2.0f)
 		{
 			FVector NewLoc = FMath::VInterpConstantTo(CurrentLoc, TargetLoc, DeltaTime, MoveSpeed);
 			SetActorLocation(NewLoc);
@@ -203,9 +291,15 @@ void ATGUnit::Tick(float DeltaTime)
 								FHexTileData& Tile = Grid->HexGridData[HitHexIndex];
 								
 								// Если наступили в лужу с эффектом — немедленно применяем его!
-								if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClass)
+								if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClasses.Num() > 0)
 								{
-									ApplyEffect(Tile.SurfaceEffectClass);
+									for (TSubclassOf<UTGEffect> EffectClass : Tile.SurfaceEffectClasses)
+									{
+										if (EffectClass)
+										{
+											ApplyEffect(EffectClass);
+										}
+									}
 								}
 							}
 						}
@@ -241,7 +335,7 @@ void ATGUnit::Tick(float DeltaTime)
 				UAnimInstance* AnimInstance = UnitMesh->GetAnimInstance();
 				if (AnimInstance)
 				{
-					AnimInstance->Montage_Play(AttackMontage, 1.0f);
+					PlayMontageOnSquad(AttackMontage);
 				}
 			}
 			else
@@ -301,8 +395,9 @@ void ATGUnit::GetPredictedDamageRange(ATGUnit* Target, int32& OutMinDamage, int3
 	float Resistance = Target->DamageResistances.Contains(EDamageType::Physical) ? Target->DamageResistances[EDamageType::Physical] : 0.0f;
 
 	// 4. Прогнозирование минимального и максимального урона
-	float MinFinal = (float)MinDamage * Multiplier * (1.0f - Resistance);
-	float MaxFinal = (float)MaxDamage * Multiplier * (1.0f - Resistance);
+	int32 EffectiveUnitCount = FMath::Max(1, UnitCount);
+	float MinFinal = (float)(MinDamage * EffectiveUnitCount) * Multiplier * (1.0f - Resistance);
+	float MaxFinal = (float)(MaxDamage * EffectiveUnitCount) * Multiplier * (1.0f - Resistance);
 
 	// Округляем и гарантируем минимум 1 единицу урону
 	OutMinDamage = MinFinal > 0.0f ? FMath::Max(1, FMath::RoundToInt(MinFinal)) : 0;
@@ -357,13 +452,25 @@ void ATGUnit::ApplyCachedDamage()
     if (!CachedTarget || CachedTarget->Health <= 0) return;
 
     // 1. Проверяем на уклонение (Промах)
-    bool bIsMiss = false;
-    if (CachedDamageType == EDamageType::Physical && FMath::FRand() <= CachedTarget->DodgeChance)
-    {
-       bIsMiss = true;
-       if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("УХИЛЕННЯ! Промах!"));
-    }
+	const int32 EffectiveUnitCount = FMath::Max(1, UnitCount);
+	int32 HitCount = EffectiveUnitCount;
+	bool bIsMiss = false;
+	/*
+	if (CachedDamageType == EDamageType::Physical)
+	{
+		HitCount = 0;
+		for (int32 i = 0; i < EffectiveUnitCount; ++i)
+		{
+			if (FMath::FRand() > CachedTarget->DodgeChance) HitCount++;
+		}
 
+		if (HitCount == 0)
+		{
+			bIsMiss = true;
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("УХИЛЕННЯ! Промах!"));
+		}
+	}
+	*/
     // Переменные для урона объявляем заранее
     float BaseDamage = 0.0f;
     bool bIsCrit = false;
@@ -372,7 +479,8 @@ void ATGUnit::ApplyCachedDamage()
     // 2. Считаем математику урона ТОЛЬКО если это не промах
     if (!bIsMiss)
     {
-       BaseDamage = FMath::RandRange(MinDamage, MaxDamage);
+    	
+    	BaseDamage = FMath::RandRange(MinDamage, MaxDamage) * HitCount;
 
        // Перевірка на Крит
        if (FMath::FRand() <= CritChance)
@@ -431,90 +539,153 @@ void ATGUnit::ApplyCachedDamage()
 // Оновлена функція отримання урону (тепер знає про тип урону)
 bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* Attacker)
 {
-	if (Health <= 0) return false;
+	if (Health <= 0 || UnitCount <= 0) return false;
 
-	Health -= FinalDamage;
+	int32 OldUnitCount = UnitCount;
+	int32 TotalHP = GetTotalSquadHealth();
+	TotalHP -= FinalDamage;
 
-	// Если мы выжили после удара — плавно разворачиваемся лицом к нападающему
+	// Если урон уничтожил весь отряд
+	if (TotalHP <= 0)
+	{
+		int32 KilledSoldiers = OldUnitCount;
+		UnitCount = 0;
+		Health = 0;
+
+		OnHealthChanged(0.0f, FLinearColor::Red);
+		OnUnitCountChanged(0);
+
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, 
+				FString::Printf(TEXT("Отряд получил %d урона! Погибло бойцов: %d. Отряд уничтожен!"), FinalDamage, KilledSoldiers));
+		}
+
+		PlayDeath();
+		return true;
+	}
+
+	// Вычисляем, сколько бойцов выжило и сколько ХП осталось у текущего раненого бойца
+	UnitCount = FMath::CeilToInt((float)TotalHP / (float)MaxHealth);
+	Health = TotalHP % MaxHealth;
+	if (Health == 0) Health = MaxHealth;
+
+	int32 KilledSoldiers = OldUnitCount - UnitCount;
+
+	// Если погибли солдаты — обновляем визуальный строй на гексе и цифру в UI
+	if (KilledSoldiers > 0)
+	{
+		UpdateSquadCasualties(Attacker);
+		OnUnitCountChanged(UnitCount);
+	}
+
+	// Разворачиваемся к атакующему и играем HitMontage на выживших бойцах
 	if (Attacker && Health > 0)
 	{
 		FVector DirectionToAttacker = Attacker->GetActorLocation() - GetActorLocation();
 		DirectionToAttacker.Z = 0.0f;
 		if (!DirectionToAttacker.IsNearlyZero())
 		{
-			// Задаем цель для поворота
 			TargetRotation = DirectionToAttacker.Rotation();
 		}
 
-		// Проигрываем анимацию получения урона (Hit Reaction)
-		if (HitMontage && UnitMesh)
+		if (HitMontage)
 		{
-			UAnimInstance* AnimInstance = UnitMesh->GetAnimInstance();
-			if (AnimInstance)
-			{
-				AnimInstance->Montage_Play(HitMontage, 1.0f);
-			}
+			PlayMontageOnSquad(HitMontage);
 		}
 	}
-	
+
+	// Обновляем полоску здоровья (показываем % здоровья текущего раненого солдата, либо можешь делить TotalHP на MaxUnitCount * MaxHealth)
 	float HealthPercent = FMath::Clamp((float)Health / (float)MaxHealth, 0.0f, 1.0f);
-	
-	FLinearColor CurrentColor;
-	if (HealthPercent > 0.5f) CurrentColor = FLinearColor::Green;
-	else if (HealthPercent > 0.2f) CurrentColor = FLinearColor::Yellow;
-	else CurrentColor = FLinearColor::Red;
-	
+	FLinearColor CurrentColor = (HealthPercent > 0.5f) ? FLinearColor::Green : ((HealthPercent > 0.2f) ? FLinearColor::Yellow : FLinearColor::Red);
 	OnHealthChanged(HealthPercent, CurrentColor);
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, FString::Printf(TEXT("Юнит получил %d урона! Осталось HP: %d"), FinalDamage, Health));
-
-	if (Health <= 0)
+	if (GEngine)
 	{
-		PlayDeath(); // Запускаем красивую смерть вместо мгновенного удаления
-		return true; 
+		GEngine->AddOnScreenDebugMessage(-1, 3.5f, FColor::Red, 
+			FString::Printf(TEXT("Урон: %d | Погибло: %d | Осталось в отряде: %d (HP верхнего: %d/%d)"), 
+			FinalDamage, KilledSoldiers, UnitCount, Health, MaxHealth));
 	}
+
 	return false;
 }
 
 void ATGUnit::PlayDeath()
 {
-	// === ДОБАВЛЕНО: Освобождаем клетку на логической сетке! ===
+	// === 1. ПРИНУДИТЕЛЬНАЯ ОСТАНОВКА ДЕЙСТВИЙ ===
+	bIsMoving = false;
+	bIsActionInProgress = false;
+	bIsPreparingToAttack = false;
+
+	// === 2. ОСВОБОЖДАЕМ КЛЕТКУ НА СЕТКЕ ===
 	if (CurrentHexIndex != -1)
 	{
-		// Ищем менеджер сетки на уровне
 		AActor* GridActor = UGameplayStatics::GetActorOfClass(GetWorld(), ATGHexGridManager::StaticClass());
 		if (ATGHexGridManager* Grid = Cast<ATGHexGridManager>(GridActor))
 		{
-			// Сообщаем сетке, что теперь на этом гексе никого нет
 			if (CurrentHexIndex < Grid->HexGridData.Num())
 			{
 				Grid->HexGridData[CurrentHexIndex].OccupyingUnit = nullptr;
 			}
 		}
 	}
-	// ==========================================================
 
-	// Отключаем коллизии меша или капсулы, чтобы труп не мешал ходить другим юнитам
-	/*
-	if (GetCapsuleComponent())
+	// === 3. УВЕДОМЛЯЕМ КОНТРОЛЛЕР И ПРОВЕРЯЕМ ПОБЕДУ ===
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
 	{
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
-	*/
+		if (ATGPlayerController* TGController = Cast<ATGPlayerController>(PC))
+		{
+			// Убираем мертвеца из глобальной очереди
+			TGController->GlobalTurnQueue.Remove(this);
 
+			// --- НОВАЯ ЛОГИКА: Считаем выживших на поле боя ---
+			TArray<AActor*> FoundUnits;
+			UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATGUnit::StaticClass(), FoundUnits);
+			
+			int32 PlayerAlive = 0;
+			int32 EnemyAlive = 0;
+			
+			for (AActor* Actor : FoundUnits)
+			{
+				if (ATGUnit* OtherUnit = Cast<ATGUnit>(Actor))
+				{
+					// Исключаем из подсчета текущего юнита, так как он прямо сейчас умирает
+					if (OtherUnit != this && OtherUnit->Health > 0)
+					{
+						if (OtherUnit->TeamID == 0) PlayerAlive++;
+						else if (OtherUnit->TeamID == 1) EnemyAlive++;
+					}
+				}
+			}
+
+			// Если убит последний юнит одной из команд — НЕМЕДЛЕННО заканчиваем игру
+			if (PlayerAlive == 0 || EnemyAlive == 0)
+			{
+				TGController->ActiveUnit = nullptr;
+				TGController->GlobalTurnQueue.Empty();
+				TGController->bIsPlayerTurn = false; // Мгновенно отключаем управление мышью
+
+				if (PlayerAlive == 0 && GEngine) 
+					GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули."));
+				else if (EnemyAlive == 0 && GEngine) 
+					GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Green, TEXT("ПЕРЕМОГА! Всі вороги знищені."));
+			}
+			// Если игра продолжается, и умерший юнит сейчас был активным (например, сгорел от дебаффа)
+			else if (TGController->ActiveUnit == this)
+			{
+				TGController->ActiveUnit = nullptr; 
+				TGController->ProcessNextUnitInQueue(); 
+			}
+		}
+	}
+
+	// === 4. АНИМАЦИЯ ИЛИ УДАЛЕНИЕ ===
 	if (DeathMontage && UnitMesh)
 	{
-		UAnimInstance* AnimInstance = UnitMesh->GetAnimInstance();
-		if (AnimInstance)
-		{
-			AnimInstance->Montage_Play(DeathMontage, 1.0f);
-			// Внутри DeathMontage на самый последний кадр можно повесить 
-			// Anim Notify, который вызовет Destroy() или запустит Рэгдолл!
-		}
+		PlayMontageOnSquad(DeathMontage);
 	}
 	else
 	{
-		// Если анимации смерти нет — просто удаляем актора
 		Destroy();
 	}
 }
@@ -523,14 +694,22 @@ void ATGUnit::ApplyEffect(TSubclassOf<UTGEffect> EffectClass)
 {
 	if (!EffectClass) return;
 
-	// === УМНОЕ ОБНОВЛЕНИЕ ===
-	// Если эффект уже висит на юните, просто сбрасываем ему таймер!
+	UTGEffect* DefaultNewEffect = EffectClass->GetDefaultObject<UTGEffect>();
+	if (!DefaultNewEffect) return;
+
+	// === УМНОЕ ОБНОВЛЕНИЕ ЭФФЕКТОВ ===
 	for (UTGEffect* ExistingEffect : ActiveEffects)
 	{
-		if (ExistingEffect->GetClass() == EffectClass)
+		// Сравниваем по ИМЕНИ (если оно задано) ИЛИ по точному классу (как запасной вариант)
+		if ((ExistingEffect->EffectName == DefaultNewEffect->EffectName && !ExistingEffect->EffectName.IsNone()) || 
+			ExistingEffect->GetClass() == EffectClass)
 		{
-			ExistingEffect->CurrentDuration = ExistingEffect->BaseDurationRounds; 
-			return; // Выходим, новый не создаем
+			// Обновляем таймер до максимума!
+			// Если на юните висит яд на 3 хода, а он зашел в дым на 1 ход — таймер вернется к 3.
+			int32 MaxDuration = FMath::Max(ExistingEffect->BaseDurationRounds, DefaultNewEffect->BaseDurationRounds);
+			ExistingEffect->CurrentDuration = MaxDuration; 
+			
+			return; // Выходим, дубликат не создаем
 		}
 	}
 
@@ -563,16 +742,20 @@ void ATGUnit::InitializeUnitFromData()
        if (Row->DefaultMesh && UnitMesh)
        {
           UnitMesh->SetSkeletalMesh(Row->DefaultMesh);
+       	  UnitMesh->SetRelativeScale3D(Row->DefaultMeshScale);
        }
 
        // 2. ПРИМЕНЯЕМ ГОЛОВУ И ВОЛОСЯНОЙ ПОКРОВ
-       if (Row->AppearanceProfiles.Num() > 0 && HeadMesh)
-       {
-          // Выбираем случайный профиль
-          int32 RandomProfileIndex = FMath::RandRange(0, Row->AppearanceProfiles.Num() - 1);
-          FAppearanceProfile SelectedProfile = Row->AppearanceProfiles[RandomProfileIndex];
+    	if (Row->AppearanceProfiles.Num() > 0 && HeadMesh)
+    	{
+    		// Выбираем случайный профиль
+    		int32 RandomProfileIndex = FMath::RandRange(0, Row->AppearanceProfiles.Num() - 1);
+    		FAppearanceProfile SelectedProfile = Row->AppearanceProfiles[RandomProfileIndex];
 
-          HeadMesh->SetSkeletalMesh(SelectedProfile.HeadMesh);
+    		HeadMesh->SetSkeletalMesh(SelectedProfile.HeadMesh);
+          
+    		// === НОВОЕ ИСПРАВЛЕНИЕ: Применяем координаты и МАСШТАБ из таблицы! ===
+    		HeadMesh->SetRelativeTransform(Row->SkeletalHeadTransform);
 
           // ГЕНЕРИРУЕМ ЕДИНЫЙ ЦВЕТ ДЛЯ ВСЕХ ВОЛОС ЭТОГО ЮНИТА
           TArray<FLinearColor> NaturalHairColors = {
@@ -606,11 +789,12 @@ void ATGUnit::InitializeUnitFromData()
           };
 
           // 1. ПРИЧЕСКА (С шансом быть лысым)
-          if (SelectedProfile.CompatibleHairs.Num() > 0)
-          {
-             int32 HairIdx = FMath::RandRange(0, SelectedProfile.CompatibleHairs.Num());
-             ApplyHairAndColor(HairMesh, (HairIdx < SelectedProfile.CompatibleHairs.Num()) ? &SelectedProfile.CompatibleHairs[HairIdx] : nullptr);
-          }
+    		if (SelectedProfile.CompatibleHairs.Num() > 0)
+    		{
+    			// Убрали +1 из RandRange, чтобы он НИКОГДА не выходил за пределы массива
+    			int32 HairIdx = FMath::RandRange(0, SelectedProfile.CompatibleHairs.Num() - 1);
+    			ApplyHairAndColor(HairMesh, &SelectedProfile.CompatibleHairs[HairIdx]);
+    		}
 
           // 2. БОРОДА (С шансом быть без бороды)
           if (SelectedProfile.CompatibleBeards.Num() > 0)
@@ -635,6 +819,8 @@ void ATGUnit::InitializeUnitFromData()
        }
 
        // 3. ПРИМЕНЯЕМ СТАТЫ ИЗ БАЗЫ
+    	
+    	MeshWorldOffset = Row->MeshWorldOffset;
        Leadership = Row->Leadership;
        MaxHealth = Row->MaxHealth;
        Health = MaxHealth; 
@@ -656,6 +842,8 @@ void ATGUnit::InitializeUnitFromData()
        AttackMontage = Row->AttackMontage;
        HitMontage = Row->HitMontage;
        DeathMontage = Row->DeathMontage;
+    	
+    	MaxVisualSoldiers = Row->MaxVisualSoldiers;
        
        if (MainWeaponMesh) MainWeaponMesh->SetStaticMesh(Row->MainWeapon);
        if (OffhandWeaponMesh) OffhandWeaponMesh->SetStaticMesh(Row->OffhandWeapon);
@@ -697,6 +885,15 @@ void ATGUnit::InitializeUnitFromData()
           RangedCombatAction = NewObject<UTGCombatAction_Base>(this, Row->RangedActionClass);
           RangedCombatAction->RegisterComponent();
        }
+    	
+    	if (MaxUnitCount <= 1 && Row->DefaultSquadSize > 1)
+    	{
+    		MaxUnitCount = Row->DefaultSquadSize;
+    	}
+    	UnitCount = MaxUnitCount;
+
+    	UpdateSquadVisuals();
+    	
     }
 }
 void ATGUnit::PrepareToDefend(ATGUnit* Attacker)
@@ -714,8 +911,13 @@ void ATGUnit::PrepareToDefend(ATGUnit* Attacker)
 
 bool ATGUnit::IsFacingTargetRotation() const
 {
-	// Проверяем, совпадает ли текущий угол с целевым (погрешность 2 градуса)
-	return FMath::IsNearlyEqual(GetActorRotation().Yaw, TargetRotation.Yaw, 2.0f);
+	if (!UnitMesh) return true;
+
+	// Сравниваем реальный угол меша с целевым (учитывая компенсацию в -90)
+	float TargetYaw = FRotator::NormalizeAxis(TargetRotation.Yaw - 90.0f);
+	float CurrentYaw = FRotator::NormalizeAxis(UnitMesh->GetComponentRotation().Yaw);
+
+	return FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, TargetYaw)) <= 2.0f;
 }
 void ATGUnit::CompleteAction()
 {
@@ -732,11 +934,452 @@ void ATGUnit::CheckSurfaceEffect()
 		{
 			FHexTileData& Tile = Grid->HexGridData[CurrentHexIndex];
 			
-			// Если мы в луже (и она имеет эффект)
-			if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClass)
+			// Если мы в луже (и она имеет эффекты)
+			if (Tile.SurfaceType != EHexSurfaceType::Normal && Tile.SurfaceEffectClasses.Num() > 0)
 			{
-				ApplyEffect(Tile.SurfaceEffectClass);
+				// === ИЗМЕНЕНИЕ ЗДЕСЬ: Перебираем все эффекты в луже и накладываем их ===
+				for (TSubclassOf<UTGEffect> EffectClass : Tile.SurfaceEffectClasses)
+				{
+					if (EffectClass)
+					{
+						ApplyEffect(EffectClass);
+					}
+				}
 			}
 		}
 	}
+}
+
+int32 ATGUnit::GetTotalSquadHealth() const
+{
+	if (UnitCount <= 0 || Health <= 0) return 0;
+	return (UnitCount - 1) * MaxHealth + Health;
+}
+
+int32 ATGUnit::CalculatePredictedDeaths(int32 IncomingDamage) const
+{
+	if (IncomingDamage <= 0 || UnitCount <= 0) return 0;
+
+	int32 CurrentTotalHP = GetTotalSquadHealth();
+	if (IncomingDamage >= CurrentTotalHP)
+	{
+		return UnitCount; // Погибнет весь отряд
+	}
+
+	int32 RemainingTotalHP = CurrentTotalHP - IncomingDamage;
+	int32 SurvivingUnits = FMath::CeilToInt((float)RemainingTotalHP / (float)MaxHealth);
+	return FMath::Clamp(UnitCount - SurvivingUnits, 0, UnitCount);
+}
+
+int32 ATGUnit::GetTargetVisualSoldierCount() const
+{
+	if (UnitCount <= 0) return 0;
+	if (MaxUnitCount <= 1 || MaxVisualSoldiers <= 1) return 1;
+
+	// Если изначальный размер отряда меньше или равен лимиту фигурок (например, 4 из 4) — показываем точное число
+	if (MaxUnitCount <= MaxVisualSoldiers)
+	{
+		return FMath::Clamp(UnitCount, 1, MaxVisualSoldiers);
+	}
+
+	// Если в отряде много бойцов (например, 30), считаем пропорционально проценту выживших
+	float AliveRatio = (float)UnitCount / (float)MaxUnitCount;
+	return FMath::Clamp(FMath::CeilToInt(AliveRatio * (float)MaxVisualSoldiers), 1, MaxVisualSoldiers);
+}
+
+FVector ATGUnit::GetFormationOffset(int32 SoldierIndex, int32 TotalVisible) const
+{
+	const float R = FormationRadius;
+
+	switch (TotalVisible)
+	{
+	case 1:
+		return FVector::ZeroVector; // Один боец стоит строго в центре гекса
+
+	case 2:
+		// Двое стоят плечом к плечу
+		return (SoldierIndex == 0) ? FVector(0.0f, -R * 0.85f, 0.0f) : FVector(0.0f, R * 0.85f, 0.0f);
+
+	case 3:
+		// Треугольник (Клин): командир впереди, двое по бокам сзади
+		if (SoldierIndex == 0) return FVector(R * 0.75f, 0.0f, 0.0f);
+		if (SoldierIndex == 1) return FVector(-R * 0.65f, -R * 0.9f, 0.0f);
+		return FVector(-R * 0.65f, R * 0.9f, 0.0f);
+
+	case 4:
+		// Шахматный строй / Ромб в два ряда
+		if (SoldierIndex == 0) return FVector(R * 0.7f, -R * 0.95f, 0.0f);  // Передний левый
+		if (SoldierIndex == 1) return FVector(R * 0.7f,  R * 0.95f, 0.0f);  // Передний правый
+		if (SoldierIndex == 2) return FVector(-R * 0.7f, -R * 0.95f, 0.0f); // Задний левый
+		return FVector(-R * 0.7f,  R * 0.95f, 0.0f);
+
+	default: // 5 бойцов — формация "Конверт" (Quincunx)
+		if (SoldierIndex == 0) return FVector(0.0f, 0.0f, 0.0f); // Центр
+		if (SoldierIndex == 1) return FVector(R * 0.85f, -R * 0.85f, 0.0f);
+		if (SoldierIndex == 2) return FVector(R * 0.85f, R * 0.85f, 0.0f);
+		if (SoldierIndex == 3) return FVector(-R * 0.85f, -R * 0.85f, 0.0f);
+		return FVector(-R * 0.85f, R * 0.85f, 0.0f);
+	}
+}
+static void DestroyProjectilesAttachedTo(USceneComponent* Root)
+{
+	if (!IsValid(Root)) return;
+
+	TArray<USceneComponent*> Descendants;
+	Root->GetChildrenComponents(true, Descendants);
+
+	TArray<AActor*> Arrows;
+	for (USceneComponent* Comp : Descendants)
+	{
+		if (Comp)
+		{
+			if (ATGProjectile* Arrow = Cast<ATGProjectile>(Comp->GetOwner()))
+			{
+				Arrows.AddUnique(Arrow);
+			}
+		}
+	}
+
+	for (AActor* Arrow : Arrows)
+	{
+		Arrow->Destroy();
+	}
+}
+void ATGUnit::UpdateSquadVisuals()
+{
+	if (!UnitMesh) return;
+
+	// 1. Удаляем старые динамические компоненты дополнительных солдат
+	for (FSquadMemberVisual& Member : ExtraSquadVisuals)
+	{
+		if (Member.RangedWeaponMesh) Member.RangedWeaponMesh->DestroyComponent();
+		if (Member.BackpackMesh) Member.BackpackMesh->DestroyComponent();
+		if (Member.OffhandWeaponMesh) Member.OffhandWeaponMesh->DestroyComponent();
+		if (Member.MainWeaponMesh) Member.MainWeaponMesh->DestroyComponent();
+		if (Member.EyebrowMesh) Member.EyebrowMesh->DestroyComponent();
+		if (Member.MustacheMesh) Member.MustacheMesh->DestroyComponent();
+		if (Member.BeardMesh) Member.BeardMesh->DestroyComponent();
+		if (Member.HairMesh) Member.HairMesh->DestroyComponent();
+		if (Member.HeadMesh) Member.HeadMesh->DestroyComponent();
+		if (Member.BodyMesh) Member.BodyMesh->DestroyComponent();
+		if (Member.MemberRoot) Member.MemberRoot->DestroyComponent();
+	}
+	ExtraSquadVisuals.Empty();
+
+	int32 VisibleCount = GetTargetVisualSoldierCount();
+	if (VisibleCount <= 0) return;
+
+	// === ИСПРАВЛЕНИЕ: Берем чистый масштаб строго из Базы Данных, чтобы избежать двойного сжатия! ===
+	FVector BaseScale = FVector(1.0f);
+	if (UnitDataTable && !UnitID.IsNone())
+	{
+		static const FString ContextString(TEXT("Scale Context"));
+		if (FUnitDataRow* Row = UnitDataTable->FindRow<FUnitDataRow>(UnitID, ContextString, false))
+		{
+			BaseScale = Row->DefaultMeshScale;
+		}
+	}
+	
+	// Если на гексе стоит больше 1 фигурки, умножаем чистый базовый масштаб на SquadMemberScale
+	FVector FinalScale = (VisibleCount > 1) ? (BaseScale * SquadMemberScale) : BaseScale;
+
+	const float CurrentMeshYawDelta = UnitMesh->GetRelativeRotation().Yaw + 90.0f;
+	const FVector RotatedMeshOffset = FRotator(0.0f, CurrentMeshYawDelta, 0.0f).RotateVector(MeshWorldOffset);
+
+	// 2. Позиционируем главного бойца
+	UnitMesh->SetRelativeLocation(GetFormationOffset(0, VisibleCount) + RotatedMeshOffset);
+	UnitMesh->SetRelativeScale3D(FinalScale);
+
+	if (VisibleCount == 1) return;
+
+	// Получаем данные из таблицы для генерации уникальных лиц остальных солдат в отряде
+	FUnitDataRow* Row = nullptr;
+	if (UnitDataTable && !UnitID.IsNone())
+	{
+		static const FString ContextString(TEXT("Squad Visual Context"));
+		Row = UnitDataTable->FindRow<FUnitDataRow>(UnitID, ContextString, false);
+	}
+
+	TArray<FLinearColor> NaturalHairColors = {
+		FLinearColor(0.01f, 0.01f, 0.01f),
+		FLinearColor(0.15f, 0.07f, 0.02f),
+		FLinearColor(0.5f, 0.35f, 0.1f),
+		FLinearColor(0.4f, 0.15f, 0.03f),
+		FLinearColor(0.6f, 0.6f, 0.6f)
+	};
+
+	// 3. Создаем дополнительных бойцов (от 1 до VisibleCount - 1)
+	for (int32 i = 1; i < VisibleCount; i++)
+	{
+		FSquadMemberVisual NewMember;
+
+		NewMember.MemberRoot = NewObject<USceneComponent>(this);
+		NewMember.MemberRoot->SetupAttachment(RootComponent);
+		NewMember.MemberRoot->SetRelativeLocation(GetFormationOffset(i, VisibleCount) + RotatedMeshOffset);
+		NewMember.MemberRoot->SetRelativeScale3D(FinalScale);
+		NewMember.MemberRoot->RegisterComponent();
+
+		// Тело
+		NewMember.BodyMesh = NewObject<USkeletalMeshComponent>(this);
+		NewMember.BodyMesh->SetupAttachment(NewMember.MemberRoot);
+		NewMember.BodyMesh->SetRelativeLocationAndRotation(FVector::ZeroVector, UnitMesh->GetRelativeRotation());
+		NewMember.BodyMesh->SetSkeletalMesh(UnitMesh->GetSkeletalMeshAsset());
+		NewMember.BodyMesh->SetAnimInstanceClass(UnitMesh->GetAnimClass());
+		
+		// === ИСПРАВЛЕНИЕ: Включаем хитбоксы для дополнительных бойцов ===
+		NewMember.BodyMesh->SetCollisionObjectType(UnitMesh->GetCollisionObjectType());
+		NewMember.BodyMesh->SetCollisionResponseToChannels(UnitMesh->GetCollisionResponseToChannels());
+		NewMember.BodyMesh->SetCollisionEnabled(UnitMesh->GetCollisionEnabled());
+		NewMember.BodyMesh->SetPhysicsAsset(UnitMesh->GetPhysicsAsset());
+		// ================================================================
+		
+		NewMember.BodyMesh->SetReceivesDecals(false); 
+		NewMember.BodyMesh->RegisterComponent();
+
+		// Голова
+		NewMember.HeadMesh = NewObject<USkeletalMeshComponent>(this);
+		NewMember.HeadMesh->SetupAttachment(NewMember.BodyMesh, TEXT("neck_01"));
+		
+		if (HeadMesh)
+		{
+			// === ВАЖНО: Эта строчка копирует не только координаты, но и SCALE головы командира! ===
+			NewMember.HeadMesh->SetRelativeTransform(HeadMesh->GetRelativeTransform());
+		}
+		
+		NewMember.HeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		NewMember.HeadMesh->SetReceivesDecals(false);
+		NewMember.HeadMesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+		NewMember.HeadMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+
+		if (Row && Row->AppearanceProfiles.Num() > 0)
+		{
+			int32 ProfileIdx = FMath::RandRange(0, Row->AppearanceProfiles.Num() - 1);
+			const FAppearanceProfile& Profile = Row->AppearanceProfiles[ProfileIdx];
+			NewMember.HeadMesh->SetSkeletalMesh(Profile.HeadMesh);
+			NewMember.HeadMesh->RegisterComponent();
+
+			FLinearColor HairColor = NaturalHairColors[FMath::RandRange(0, NaturalHairColors.Num() - 1)];
+
+			auto SpawnHairPart = [&](const TArray<FAttachmentData>& List, bool bAllowBald) -> UStaticMeshComponent*
+			{
+				if (List.Num() == 0) return nullptr;
+				int32 Idx = FMath::RandRange(0, bAllowBald ? List.Num() : List.Num() - 1);
+				if (Idx >= List.Num() || !List[Idx].Mesh) return nullptr;
+
+				UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(this);
+				Comp->SetupAttachment(NewMember.HeadMesh);
+				Comp->SetStaticMesh(List[Idx].Mesh);
+				Comp->SetRelativeTransform(List[Idx].RelativeOffset);
+				Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Comp->SetReceivesDecals(false);
+				Comp->RegisterComponent();
+
+				if (UMaterialInstanceDynamic* DynMat = Comp->CreateAndSetMaterialInstanceDynamic(0))
+				{
+					DynMat->SetVectorParameterValue(TEXT("HairColor"), HairColor);
+				}
+				return Comp;
+			};
+
+			NewMember.HairMesh = SpawnHairPart(Profile.CompatibleHairs, false);
+			NewMember.BeardMesh = SpawnHairPart(Profile.CompatibleBeards, true);
+			NewMember.MustacheMesh = SpawnHairPart(Profile.CompatibleMustaches, true);
+			NewMember.EyebrowMesh = SpawnHairPart(Profile.CompatibleEyebrows, false);
+		}
+		else
+		{
+			NewMember.HeadMesh->SetSkeletalMesh(HeadMesh ? HeadMesh->GetSkeletalMeshAsset() : nullptr);
+			NewMember.HeadMesh->RegisterComponent();
+		}
+
+		// Экипировка (копируем оружие у лидера отряда)
+		auto CloneWeaponStatic = [&](UStaticMeshComponent* SourceComp, FName SocketName) -> UStaticMeshComponent*
+		{
+			if (!SourceComp || !SourceComp->GetStaticMesh()) return nullptr;
+			UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(this);
+			Comp->SetupAttachment(NewMember.BodyMesh, SocketName);
+			Comp->SetStaticMesh(SourceComp->GetStaticMesh());
+			Comp->SetRelativeTransform(SourceComp->GetRelativeTransform());
+			Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Comp->SetReceivesDecals(false);
+			Comp->RegisterComponent();
+			return Comp;
+		};
+
+		NewMember.MainWeaponMesh = CloneWeaponStatic(MainWeaponMesh, TEXT("MainWeapon_Socket"));
+		NewMember.OffhandWeaponMesh = CloneWeaponStatic(OffhandWeaponMesh, TEXT("Offhand_Socket"));
+		NewMember.BackpackMesh = CloneWeaponStatic(BackpackMesh, TEXT("Backpack_Socket"));
+
+		if (RangedWeaponMesh && RangedWeaponMesh->GetSkeletalMeshAsset())
+		{
+			NewMember.RangedWeaponMesh = NewObject<USkeletalMeshComponent>(this);
+			NewMember.RangedWeaponMesh->SetupAttachment(NewMember.BodyMesh, TEXT("MainWeapon_Socket"));
+			NewMember.RangedWeaponMesh->SetRelativeTransform(RangedWeaponMesh->GetRelativeTransform()); // <-- На всякий случай копируем и трансформ лука
+			NewMember.RangedWeaponMesh->SetSkeletalMesh(RangedWeaponMesh->GetSkeletalMeshAsset());
+			NewMember.RangedWeaponMesh->SetAnimInstanceClass(RangedWeaponMesh->GetAnimClass());
+			NewMember.RangedWeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			NewMember.RangedWeaponMesh->SetReceivesDecals(false);
+			NewMember.RangedWeaponMesh->RegisterComponent();
+		}
+
+		ExtraSquadVisuals.Add(NewMember);
+	}
+}
+
+void ATGUnit::PlayMontageOnSquad(UAnimMontage* MontageToPlay)
+{
+	if (!MontageToPlay) return;
+
+	// 1. Запускаем на главном бойце
+	if (UnitMesh)
+	{
+		if (UAnimInstance* AnimInst = UnitMesh->GetAnimInstance())
+		{
+			AnimInst->Montage_Play(MontageToPlay, 1.0f);
+		}
+	}
+
+	// 2. Запускаем на всех остальных живых бойцах в строю (с микро-разбросом скорости, чтобы выглядело живо!)
+	for (const FSquadMemberVisual& Member : ExtraSquadVisuals)
+	{
+		if (Member.BodyMesh)
+		{
+			if (UAnimInstance* AnimInst = Member.BodyMesh->GetAnimInstance())
+			{
+				float RandomPlayRate = FMath::FRandRange(0.92f, 1.08f);
+				AnimInst->Montage_Play(MontageToPlay, RandomPlayRate);
+			}
+		}
+	}
+}
+void ATGUnit::UpdateSquadCasualties(ATGUnit* Attacker)
+{
+	int32 TargetVisible = GetTargetVisualSoldierCount();
+
+	// Пока количество живых моделей больше, чем должно быть
+	while (1 + ExtraSquadVisuals.Num() > TargetVisible && ExtraSquadVisuals.Num() > 0)
+	{
+		// По умолчанию убиваем заднего
+		int32 DeadIdx = ExtraSquadVisuals.Num() - 1;
+
+		// НО если мы знаем, кто по нам выстрелил/ударил:
+		if (Attacker)
+		{
+			float MinDist = MAX_FLT;
+			
+			// Перебираем всех дополнительных бойцов
+			for (int32 i = 0; i < ExtraSquadVisuals.Num(); ++i)
+			{
+				if (ExtraSquadVisuals[i].MemberRoot)
+				{
+					// Вычисляем расстояние от конкретного солдата до врага
+					float Dist = FVector::DistSquared(ExtraSquadVisuals[i].MemberRoot->GetComponentLocation(), Attacker->GetActorLocation());
+					
+					// Находим того, кто стоит ближе всего к летящим стрелам!
+					if (Dist < MinDist)
+					{
+						MinDist = Dist;
+						DeadIdx = i; // Назначаем его смертником
+					}
+				}
+			}
+		}
+
+		// Берем найденного бойца и удаляем его из массива выживших
+		FSquadMemberVisual DeadMember = ExtraSquadVisuals[DeadIdx];
+		ExtraSquadVisuals.RemoveAt(DeadIdx);
+
+		float DeathAnimDuration = 0.0f;
+		if (DeathMontage && DeadMember.BodyMesh)
+		{
+			if (UAnimInstance* AnimInst = DeadMember.BodyMesh->GetAnimInstance())
+			{
+				DeathAnimDuration = AnimInst->Montage_Play(DeathMontage, 1.0f);
+			}
+		}
+
+		if (DeathAnimDuration > 0.0f && GetWorld())
+		{
+			FTimerHandle CleanupTimer;
+			GetWorld()->GetTimerManager().SetTimer(CleanupTimer, [DeadMember]()
+			{	
+				DestroyProjectilesAttachedTo(DeadMember.MemberRoot); 
+				if (DeadMember.RangedWeaponMesh) DeadMember.RangedWeaponMesh->DestroyComponent();
+				if (DeadMember.BackpackMesh) DeadMember.BackpackMesh->DestroyComponent();
+				if (DeadMember.OffhandWeaponMesh) DeadMember.OffhandWeaponMesh->DestroyComponent();
+				if (DeadMember.MainWeaponMesh) DeadMember.MainWeaponMesh->DestroyComponent();
+				if (DeadMember.EyebrowMesh) DeadMember.EyebrowMesh->DestroyComponent();
+				if (DeadMember.MustacheMesh) DeadMember.MustacheMesh->DestroyComponent();
+				if (DeadMember.BeardMesh) DeadMember.BeardMesh->DestroyComponent();
+				if (DeadMember.HairMesh) DeadMember.HairMesh->DestroyComponent();
+				if (DeadMember.HeadMesh) DeadMember.HeadMesh->DestroyComponent();
+				if (DeadMember.BodyMesh) DeadMember.BodyMesh->DestroyComponent();
+				if (DeadMember.MemberRoot) DeadMember.MemberRoot->DestroyComponent();
+			}, FMath::Max(0.5f, DeathAnimDuration - 0.15f), false);
+		}
+		else
+		{
+			DestroyProjectilesAttachedTo(DeadMember.MemberRoot);   
+            // ... (здесь остается твой старый код мгновенного удаления компонентов) ...
+			if (DeadMember.RangedWeaponMesh) DeadMember.RangedWeaponMesh->DestroyComponent();
+			if (DeadMember.BackpackMesh) DeadMember.BackpackMesh->DestroyComponent();
+			if (DeadMember.OffhandWeaponMesh) DeadMember.OffhandWeaponMesh->DestroyComponent();
+			if (DeadMember.MainWeaponMesh) DeadMember.MainWeaponMesh->DestroyComponent();
+			if (DeadMember.EyebrowMesh) DeadMember.EyebrowMesh->DestroyComponent();
+			if (DeadMember.MustacheMesh) DeadMember.MustacheMesh->DestroyComponent();
+			if (DeadMember.BeardMesh) DeadMember.BeardMesh->DestroyComponent();
+			if (DeadMember.HairMesh) DeadMember.HairMesh->DestroyComponent();
+			if (DeadMember.HeadMesh) DeadMember.HeadMesh->DestroyComponent();
+			if (DeadMember.BodyMesh) DeadMember.BodyMesh->DestroyComponent();
+			if (DeadMember.MemberRoot) DeadMember.MemberRoot->DestroyComponent();
+		}
+	}
+}
+TArray<FVector> ATGUnit::GetSquadMuzzleLocations(FName SocketName) const
+{
+	TArray<FVector> Locations;
+
+	// 1. Точка вылета у главного бойца (командира)
+	if (UnitMesh)
+	{
+		if (UnitMesh->DoesSocketExist(SocketName))
+		{
+			Locations.Add(UnitMesh->GetSocketLocation(SocketName));
+		}
+		else
+		{
+			Locations.Add(UnitMesh->GetComponentLocation() + FVector(0.0f, 0.0f, 70.0f)); // Заглушка, если сокета нет
+		}
+	}
+
+	// 2. Точки вылета у всех живых дополнительных бойцов в отряде
+	for (const FSquadMemberVisual& Member : ExtraSquadVisuals)
+	{
+		if (Member.BodyMesh)
+		{
+			if (Member.BodyMesh->DoesSocketExist(SocketName))
+			{
+				Locations.Add(Member.BodyMesh->GetSocketLocation(SocketName));
+			}
+			else
+			{
+				Locations.Add(Member.BodyMesh->GetComponentLocation() + FVector(0.0f, 0.0f, 70.0f));
+			}
+		}
+	}
+
+	return Locations;
+}
+USkeletalMeshComponent* ATGUnit::GetRandomSquadBodyMesh() const
+{
+	TArray<USkeletalMeshComponent*> Bodies;
+	if (UnitMesh) Bodies.Add(UnitMesh);
+
+	for (const FSquadMemberVisual& Member : ExtraSquadVisuals)
+	{
+		if (Member.BodyMesh) Bodies.Add(Member.BodyMesh);
+	}
+
+	if (Bodies.Num() == 0) return nullptr;
+	return Bodies[FMath::RandRange(0, Bodies.Num() - 1)];
 }

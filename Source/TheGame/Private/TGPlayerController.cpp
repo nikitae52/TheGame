@@ -9,6 +9,7 @@
 #include "DrawDebugHelpers.h"
 #include "TGSpell.h"
 #include "Components/WidgetComponent.h"
+#include "Blueprint/UserWidget.h"
 
 ATGPlayerController::ATGPlayerController()
 {
@@ -33,7 +34,10 @@ void ATGPlayerController::BeginPlay()
 void ATGPlayerController::StartNewRound()
 {
 	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, TEXT("=== ПОЧАТОК НОВОГО РАУНДУ ==="));
-
+	
+	CurrentRound++;
+	PlayRoundNotification(CurrentRound);
+	
 	// 1. ПРОВЕРКА НА ДВЕ СЕТКИ И ПОИСК ДОСКИ
 	if (!CurrentGrid)
 	{
@@ -128,6 +132,9 @@ void ATGPlayerController::StartNewRound()
 
 void ATGPlayerController::ProcessNextUnitInQueue()
 {
+	// Сброс флага движения для нового юнита
+	bWasMoving = false; 
+
 	if (CurrentGrid) 
 	{
 		CurrentGrid->ClearWalkableHexes();
@@ -149,7 +156,16 @@ void ATGPlayerController::ProcessNextUnitInQueue()
 		return;
 	}
 
+	// Юнит восстанавливает ОД и получает периодический урон от яда/огня
 	ActiveUnit->ResetMovementPoints();
+
+	// === НОВАЯ ЗАЩИТА: ПРОВЕРКА НА СМЕРТЬ ОТ ЯДА В НАЧАЛЕ ХОДА ===
+	// Если юнит умер от эффектов, PlayDeath уже передал ход дальше, прерываем эту функцию
+	if (!ActiveUnit || ActiveUnit->Health <= 0)
+	{
+		return; 
+	}
+
 	SelectedUnit = ActiveUnit; 
 
 	UpdateInitiativeUI(); 
@@ -175,6 +191,104 @@ void ATGPlayerController::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
     
+	{
+		TArray<AActor*> AllUnitActors;
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATGUnit::StaticClass(), AllUnitActors);
+
+		struct FUnitUIData
+		{
+			ATGUnit* Unit;
+			UUserWidget* Widget;
+			FVector2D BaseScreenPos;
+			FVector2D PushOffset;
+			float TargetScale;
+			bool bIsFocused;
+		};
+
+		TArray<FUnitUIData> UIDataList;
+		FVector CamLoc = PlayerCameraManager ? PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+
+		// 1. Собираем экранные координаты всех живых отрядов
+		for (AActor* Actor : AllUnitActors)
+		{
+			ATGUnit* Unit = Cast<ATGUnit>(Actor);
+			if (!Unit || Unit->Health <= 0 || !Unit->HealthWidgetComp) continue;
+
+			UUserWidget* Widget = Unit->HealthWidgetComp->GetUserWidgetObject();
+			if (!Widget) continue;
+
+			FVector2D ScreenPos;
+			if (ProjectWorldLocationToScreen(Unit->HealthWidgetComp->GetComponentLocation(), ScreenPos))
+			{
+				// Базовый масштаб от дистанции камеры
+				float DistToCam = FVector::Dist(Unit->GetActorLocation(), CamLoc);
+				float CamScale = FMath::Clamp(UIReferenceCameraDistance / FMath::Max(1.0f, DistToCam), UIMinCameraScale, UIMaxCameraScale);
+
+				const bool bHoverFocus = bIsPlayerTurn &&
+				((Unit == HoveredEnemyUnit) ||
+				(Unit->CurrentHexIndex != -1 && Unit->CurrentHexIndex == LastHoveredHexIndex));
+
+				bool bFocused = (Unit == ActiveUnit) || bHoverFocus;
+
+				float FinalScale = bFocused ? (CamScale * UIFocusedScaleMultiplier) : (CamScale * UIUnfocusedScaleMultiplier);
+
+				UIDataList.Add({ Unit, Widget, ScreenPos, FVector2D::ZeroVector, FinalScale, bFocused });
+			}
+		}
+
+		// 2. Алгоритм магнитного расталкивания (проверяем пары виджетов на пересечение)
+		const float MinSepX = UIMinSeparation.X; // Минимальная дистанция между плашками по горизонтали (в пикселях)
+		const float MinSepY = UIMinSeparation.Y; // Минимальная дистанция между плашками по вертикали (в пикселях)
+
+		for (int32 Iter = 0; Iter < 2; ++Iter)
+		{
+			for (int32 i = 0; i < UIDataList.Num(); ++i)
+			{
+				for (int32 j = i + 1; j < UIDataList.Num(); ++j)
+				{
+					FVector2D PosA = UIDataList[i].BaseScreenPos + UIDataList[i].PushOffset;
+					FVector2D PosB = UIDataList[j].BaseScreenPos + UIDataList[j].PushOffset;
+
+					FVector2D Diff = PosA - PosB;
+					float OverlapX = MinSepX - FMath::Abs(Diff.X);
+					float OverlapY = MinSepY - FMath::Abs(Diff.Y);
+
+					if (OverlapX > 0.0f && OverlapY > 0.0f)
+					{
+						if (OverlapY < OverlapX)
+						{
+							float SignY = (Diff.Y >= 0.0f) ? 1.0f : -1.0f;
+							UIDataList[i].PushOffset.Y += SignY * (OverlapY * 0.5f);
+							UIDataList[j].PushOffset.Y -= SignY * (OverlapY * 0.5f);
+						}
+						else
+						{
+							float SignX = (Diff.X >= 0.0f) ? 1.0f : -1.0f;
+							UIDataList[i].PushOffset.X += SignX * (OverlapX * 0.5f);
+							UIDataList[j].PushOffset.X -= SignX * (OverlapX * 0.5f);
+						}
+					}
+				}
+			}
+		}
+
+		// 3. Плавно применяем смещение, масштаб и прозрачность к каждому виджету
+		for (FUnitUIData& Data : UIDataList)
+		{
+			FVector2D CurrentTrans = Data.Widget->GetRenderTransform().Translation;
+			FVector2D NewTrans = FMath::Vector2DInterpTo(CurrentTrans, Data.PushOffset, DeltaTime, 12.0f);
+			Data.Widget->SetRenderTranslation(NewTrans);
+
+			FVector2D CurrentScale = Data.Widget->GetRenderTransform().Scale;
+			FVector2D NewScale = FMath::Vector2DInterpTo(CurrentScale, FVector2D(Data.TargetScale, Data.TargetScale), DeltaTime, 10.0f);
+			Data.Widget->SetRenderScale(NewScale);
+
+			float TargetOpacity = Data.bIsFocused ? UIFocusedOpacity : UIUnfocusedOpacity;
+			float CurrentOpacity = Data.Widget->GetRenderOpacity();
+			Data.Widget->SetRenderOpacity(FMath::FInterpTo(CurrentOpacity, TargetOpacity, DeltaTime, 10.0f));
+		}
+	}
+	
 	if (ActiveUnit)
 	{
 		// ИСПРАВЛЕНИЕ: Ждем, если юнит идет ИЛИ если летит стрела / идет анимация атаки!
@@ -350,8 +464,8 @@ void ATGPlayerController::Tick(float DeltaTime)
                          HoveredEnemyUnit = EnemyUnit;
 
                          ActiveUnit->GetPredictedDamageRange(EnemyUnit, PreviewMinDamage, PreviewMaxDamage);
-                         PreviewMinDeaths = (PreviewMinDamage >= EnemyUnit->Health) ? 1 : 0;
-                         PreviewMaxDeaths = (PreviewMaxDamage >= EnemyUnit->Health) ? 1 : 0;
+                      	PreviewMinDeaths = EnemyUnit->CalculatePredictedDeaths(PreviewMinDamage);
+                      	PreviewMaxDeaths = EnemyUnit->CalculatePredictedDeaths(PreviewMaxDamage);
 
                          bPreviewWillRetaliate = (EnemyUnit->CurrentRetaliations > 0 && DistanceToEnemy <= EnemyUnit->AttackRange);
                          

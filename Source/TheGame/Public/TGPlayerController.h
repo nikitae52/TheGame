@@ -47,6 +47,13 @@ private:
     bool bWasMoving = false;
 
 public:
+    
+    UPROPERTY(BlueprintReadWrite, Category = "Combat")
+    int32 CurrentRound = 0;
+
+    // Пустое событие, которое мы реализуем в Блюпринте
+    UFUNCTION(BlueprintImplementableEvent, Category = "UI")
+    void PlayRoundNotification(int32 RoundNum);
     // Список гексов, на которые можно скастовать выбранное заклинание
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Magic")
     TArray<int32> ValidSpellTargets;
@@ -136,4 +143,29 @@ public:
     FVector2D PreviewScreenPosition;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat Preview")
     class ATGUnit* HoveredEnemyUnit = nullptr;
+    
+    
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars")
+    float UIReferenceCameraDistance = 1800.0f; // Эталонная дистанция камеры
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars")
+    float UIMinCameraScale = 0.50f; // Минимальный размер при сильном отдалении камеры
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars")
+    float UIMaxCameraScale = 0.85f; // Максимальный размер при приближении камеры
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars")
+    float UIFocusedScaleMultiplier = 1.25f; // Множитель увеличения активного/наведенного отряда
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars")
+    float UIUnfocusedScaleMultiplier = 1.0f; // Множитель размера обычных отрядов
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars")
+    FVector2D UIMinSeparation = FVector2D(135.0f, 60.0f); // Дистанция расталкивания (X - ширина, Y - высота)
+    
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+    float UIFocusedOpacity = 1.0f; // Прозрачность активного или наведенного отряда
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI | Squad HealthBars", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+    float UIUnfocusedOpacity = 0.85f; // Прозрачность всех остальных (ненаведенных) отрядов
 };

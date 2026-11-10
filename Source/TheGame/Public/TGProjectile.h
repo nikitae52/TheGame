@@ -41,6 +41,9 @@ public:
 	// Крошечная сфера-наконечник, которая будет регистрировать попадания
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	class USphereComponent* CollisionSphere;
+	
+	UPROPERTY()
+	class ATGUnit* TargetUnit;
 
 
 private:
@@ -48,8 +51,7 @@ private:
 	UPROPERTY()
 	class ATGUnit* OwningShooter;
 	
-	UPROPERTY()
-	class ATGUnit* TargetUnit;
+	
 
 	bool bWillHit;
 	int32 StoredDamage;

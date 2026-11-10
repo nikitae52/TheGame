@@ -48,7 +48,10 @@ void UTGSpell_FrostMissile::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, 
 			// Если нашли воду — замораживаем её в лед!
 			if (Tile.SurfaceType == EHexSurfaceType::Water)
 			{
-				Grid->SetHexSurface(CheckIndex, EHexSurfaceType::Ice, 3, nullptr);
+				int32 RemainingDuration = Tile.SurfaceDuration;
+				
+				TArray<TSubclassOf<UTGEffect>> EmptyEffects;
+				Grid->SetHexSurface(CheckIndex, EHexSurfaceType::Ice, RemainingDuration, EmptyEffects);
 				
 				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Вода замерзла і перетворилася на лід!"));
 
