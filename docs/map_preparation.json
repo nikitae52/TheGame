@@ -1,0 +1,9 @@
+{
+  "project": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype",
+  "exploration_map": "/Game/Prototype/Maps/L_Exploration",
+  "battle_map": "/Game/TopDown/Lvl_TopDown",
+  "battle_units_loaded_in_editor": 8,
+  "battle_grids_loaded_in_editor": 1,
+  "note": "World Partition may load additional external actors at runtime.",
+  "exploration_actors": 30
+}
