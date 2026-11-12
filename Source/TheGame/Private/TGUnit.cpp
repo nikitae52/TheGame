@@ -1,5 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 #include "TGUnit.h"
+#include "JRPGPrototype.h"
 #include "TGCombatAction_Base.h"
 #include "TGPlayerController.h"
 #include "Components/WidgetComponent.h"
@@ -665,10 +666,25 @@ void ATGUnit::PlayDeath()
 				TGController->GlobalTurnQueue.Empty();
 				TGController->bIsPlayerTurn = false; // Мгновенно отключаем управление мышью
 
-				if (PlayerAlive == 0 && GEngine) 
-					GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули."));
-				else if (EnemyAlive == 0 && GEngine) 
-					GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Green, TEXT("ПЕРЕМОГА! Всі вороги знищені."));
+				if (PlayerAlive == 0)
+				{
+					if (GEngine)
+					{
+						GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули."));
+					}
+				}
+				else if (EnemyAlive == 0)
+				{
+					if (GEngine)
+					{
+						GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Green, TEXT("ПЕРЕМОГА! Всі вороги знищені."));
+					}
+
+					if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>())
+					{
+						GI->AutoVictory();
+					}
+				}
 			}
 			// Если игра продолжается, и умерший юнит сейчас был активным (например, сгорел от дебаффа)
 			else if (TGController->ActiveUnit == this)

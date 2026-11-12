@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj": {}
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj": {
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj",
+        "projectUniqueName": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj",
         "projectName": "WorkspaceBuild",
-        "projectPath": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj",
-        "packagesPath": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\Saved\\Dotnet\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\tools\\WorkspaceBuild\\obj\\",
+        "projectPath": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\tools\\WorkspaceBuild\\WorkspaceBuild.csproj",
+        "packagesPath": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\Saved\\Dotnet\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\tools\\WorkspaceBuild\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Orsted\\Documents\\Unreal Projects\\JRPGPrototype\\tools\\WorkspaceBuild\\NuGet.Config",
+          "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\tools\\WorkspaceBuild\\NuGet.Config",
           "C:\\Users\\Orsted\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [

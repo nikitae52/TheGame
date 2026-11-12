@@ -1,5 +1,20 @@
 # Инкаунтеры: преследование, возвращение и повторный агр — 12.11.2026
 
+## Дополнение после сохранения переписки: C++ начала/завершения боя
+
+После записи основной переписки пользователь отдельно разрешил ассистенту изменить C++ для связи инкаунтера с победой и подтвердил закрытие Unreal Editor. Разрешение относится к C++, **не к самостоятельному редактированию Blueprint**.
+
+Внесены только две согласованные правки:
+
+- `Source/TheGame/Public/JRPGPrototype.h`: `IsDefeated(FName Id) const` помечена `UFUNCTION(BlueprintPure, Category="Prototype")` и теперь доступна из Blueprint.
+- `Source/TheGame/Private/TGUnit.cpp`: добавлен include JRPGPrototype.h; при смерти последнего вражеского отряда и наличии живых отрядов игрока вызывается `GI->AutoVictory()`. Проверка поражения имеет приоритет. Запись победы и возврат не зависят от наличия GEngine для debug-сообщения.
+
+Полная сборка через `BuildPrototype.ps1` выполнена с закрытым редактором: **Result: Succeeded**, 7 действий, 133.82 с. UHT сгенерировал Blueprint-функцию IsDefeated, модуль UnrealEditor-TheGame.dll успешно скомпилирован и слинкован. Есть предупреждения устаревших API в движке/исходном проекте и о версии компилятора. `git diff --check` для двух исходников проходит. Журнал сборки — `FriendGame/docs/native_build.log`.
+
+Резервные копии исходников до правки: `../EncounterSetup/CppBeforeBattleIntegration`. Игровые Blueprint ассистент не менял и не запускал Play. Полная цепочка нового BP_WorldEncounter → арена → обычная победа → исчезновение ещё не проверена: пользователь должен вручную подключить графы.
+
+Следующий ручной шаг: открыть проект через OpenEditor.cmd; добавить в BeginPlay BP_WorldEncounter получение JRPGPrototypeGameInstance и IsDefeated(EncounterId): True → Destroy Actor(Self), False → существующий Set Home Location. Если EncounterId ещё не создан, добавить Name с уникальным значением у каждой размещённой встречи. Затем подключить BeginEncounter к BattleTrigger, передав героя как Traveller. Исторические сведения ниже о недоступности IsDefeated и отсутствии связи обычной победы теперь устарели; именно эти две части C++ уже исправлены.
+
 ## Точка продолжения
 
 Рабочий проект — **FriendGame/TheGame.uproject**, UE 5.8.4. Карта — `/Game/Prototype/Maps/L_Exploration`. Текущий Blueprint — `/Game/Prototype/Encounters/BP_WorldEncounter`, родитель Character.
