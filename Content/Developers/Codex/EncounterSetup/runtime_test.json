@@ -1,0 +1,316 @@
+{
+  "started": 170395.703,
+  "samples": [
+    {
+      "t": 0.0,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        364.2241361903995,
+        -398.06018881019475,
+        90.27500377502597
+      ],
+      "distance": 540.4790570608806,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 0.53,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        325.6026808261517,
+        -355.8508394375317,
+        90.27500377502597
+      ],
+      "distance": 483.3770800438729,
+      "speed": 250.00000000000074,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 1.05,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        236.857219345536,
+        -258.86101464855903,
+        90.27500377502597
+      ],
+      "distance": 352.3022041985387,
+      "speed": 249.99999814183388,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 1.59,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        145.38429904755466,
+        -158.89035288604484,
+        90.27500377502597
+      ],
+      "distance": 217.69063937608487,
+      "speed": 249.99998346376847,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 2.09,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        98.95168856696421,
+        -108.14420001386935,
+        90.55000005569613
+      ],
+      "distance": 150.035344594976,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 2.61,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        98.95168856696421,
+        -108.14420001386935,
+        90.55000005569613
+      ],
+      "distance": 150.035344594976,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 3.12,
+      "hero": [
+        0.0,
+        0.0,
+        58.55000066757202
+      ],
+      "enemy": [
+        98.95168856696421,
+        -108.14420001386935,
+        90.55000005569613
+      ],
+      "distance": 150.035344594976,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 3.63,
+      "hero": [
+        -500.0,
+        -250.0,
+        108.59869783616593
+      ],
+      "enemy": [
+        98.95168856696421,
+        -108.14420001386935,
+        90.55000005569613
+      ],
+      "distance": 615.785635362253,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 4.13,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        61.377693708142026,
+        -117.04323010446915,
+        90.55000005569613
+      ],
+      "distance": 577.8167337505704,
+      "speed": 250.00000000000006,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 4.65,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -65.01653805351539,
+        -146.97845727292503,
+        90.15000091400302
+      ],
+      "distance": 448.1607419598142,
+      "speed": 249.99999320694656,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 5.19,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -195.74431110092758,
+        -177.9400409532633,
+        90.15000091400302
+      ],
+      "distance": 314.3058416994859,
+      "speed": 250.00000000000009,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 5.7,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -320.1732354620743,
+        -207.40980444770383,
+        90.15000091400302
+      ],
+      "distance": 187.55156678235767,
+      "speed": 249.99999995922968,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.MOVING: 3>"
+    },
+    {
+      "t": 6.21,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -353.98020050098626,
+        -215.41665067961299,
+        90.15000091400302
+      ],
+      "distance": 153.43334089142377,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 6.72,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -353.98020050098626,
+        -215.41665067961299,
+        90.15000091400302
+      ],
+      "distance": 153.43334089142377,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 7.25,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -353.98020050098626,
+        -215.41665067961299,
+        90.15000091400302
+      ],
+      "distance": 153.43334089142377,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 7.79,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -353.98020050098626,
+        -215.41665067961299,
+        90.15000091400302
+      ],
+      "distance": 153.43334089142377,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 8.32,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -353.98020050098626,
+        -215.41665067961299,
+        90.15000091400302
+      ],
+      "distance": 153.43334089142377,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    },
+    {
+      "t": 8.83,
+      "hero": [
+        -500.0,
+        -250.0,
+        58.149997770944395
+      ],
+      "enemy": [
+        -353.98020050098626,
+        -215.41665067961299,
+        90.15000091400302
+      ],
+      "distance": 153.43334089142377,
+      "speed": 0.0,
+      "controller": "AIController",
+      "move_status": "<PathFollowingStatus.IDLE: 0>"
+    }
+  ],
+  "moved_target": true,
+  "play_start": 0.050226397812366486,
+  "first_arrival_distance": 150.035344594976,
+  "final_distance": 153.43334089142377,
+  "passed": true
+}

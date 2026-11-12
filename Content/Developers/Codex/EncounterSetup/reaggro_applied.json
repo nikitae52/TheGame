@@ -1,0 +1,51 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "new_nodes": [
+    {
+      "name": "K2Node_CallFunction_7",
+      "title": "GetDistanceTo"
+    },
+    {
+      "name": "K2Node_PromotableOperator_2",
+      "title": "float < float"
+    },
+    {
+      "name": "K2Node_PromotableOperator_3",
+      "title": "float > float"
+    },
+    {
+      "name": "K2Node_CommutativeAssociativeBinaryOperator_0",
+      "title": "AND Boolean"
+    },
+    {
+      "name": "K2Node_IfThenElse_5",
+      "title": "Branch"
+    },
+    {
+      "name": "K2Node_VariableSet_3",
+      "title": "Set IsReturning"
+    },
+    {
+      "name": "K2Node_IfThenElse_6",
+      "title": "Branch"
+    },
+    {
+      "name": "K2Node_VariableGet_4",
+      "title": "Get DetectionZone"
+    },
+    {
+      "name": "K2Node_CallFunction_8",
+      "title": "IsOverlappingActor"
+    },
+    {
+      "name": "K2Node_IfThenElse_7",
+      "title": "Branch"
+    }
+  ],
+  "rules": {
+    "home_limit_cm": 1000,
+    "lose_hero_cm": 1200,
+    "reaggro_hero_cm": 1000
+  },
+  "compiler_errors": []
+}
