@@ -1,0 +1,119 @@
+{
+  "scope": "visual_only",
+  "ready_widget": "/Game/UI/RecruitmentShop/WBP_RecruitmentShop",
+  "compilation": {
+    "WBP_RecruitmentUnitRow": {
+      "graph_nodes": 0,
+      "compiled": true,
+      "saved": true
+    },
+    "WBP_RecruitmentProfile": {
+      "graph_nodes": 0,
+      "compiled": true,
+      "saved": true
+    },
+    "WBP_RecruitmentShop": {
+      "graph_nodes": 0,
+      "compiled": true,
+      "saved": true
+    }
+  },
+  "preview": {
+    "passed": true,
+    "checks": [
+      "8 action/row buttons and fullscreen blocker have no event listeners",
+      "Named buttons, texts, portrait and profile fields exposed",
+      "ScrollBox contains three static preview rows",
+      "Full-screen blocker is Visible and stretches to all viewport edges",
+      "No input-mode, cursor, gameplay or focus modifications",
+      "Rendered at 1920x1080 and 2560x1440",
+      "Rendered all eight button style brushes in Normal/Hovered/Pressed/Disabled on temporary instances",
+      "No physical mouse or world-input blocking test: integration is explicitly outside scope"
+    ],
+    "screenshots": [
+      "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_1920x1080.png",
+      "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_hovered.png",
+      "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_pressed.png",
+      "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_disabled.png",
+      "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_2560x1440.png"
+    ],
+    "error": ""
+  },
+  "visual_audit": {
+    "passed": true,
+    "resolutions": {
+      "1920x1080": {
+        "gold_bounds": [
+          182,
+          65,
+          1738,
+          1002
+        ],
+        "normalized_bounds": [
+          0.09479166666666666,
+          0.06018518518518518,
+          0.9052083333333333,
+          0.9277777777777778
+        ],
+        "technical_red_ratio": 0.0003660300925925926
+      },
+      "2560x1440": {
+        "gold_bounds": [
+          243,
+          87,
+          2317,
+          1336
+        ],
+        "normalized_bounds": [
+          0.094921875,
+          0.06041666666666667,
+          0.905078125,
+          0.9277777777777778
+        ],
+        "technical_red_ratio": 0.00037109375
+      }
+    },
+    "button_style_changes": {
+      "hovered": {
+        "Decrease": 3.473868467116779,
+        "Increase": 3.4667416854213555,
+        "Max": 3.2926771838945137,
+        "Recruit": 4.025018261504748,
+        "Close": 2.73280469385384,
+        "unchanged_outside_buttons_mean_delta": 0.0
+      },
+      "pressed": {
+        "Decrease": 15.53088272068017,
+        "Increase": 15.51687921980495,
+        "Max": 14.756063103367083,
+        "Recruit": 17.67427562697833,
+        "Close": 12.914517253398397,
+        "unchanged_outside_buttons_mean_delta": 0.0
+      },
+      "disabled": {
+        "Decrease": 23.582333083270818,
+        "Increase": 25.531195298824706,
+        "Max": 29.79923082960521,
+        "Recruit": 33.082435476016556,
+        "Close": 20.414677007087256,
+        "unchanged_outside_buttons_mean_delta": 0.0
+      }
+    },
+    "limitations": "Style brushes were rendered on disposable instances. Real mouse dispatch and world input are not tested or implemented."
+  },
+  "file_audit_passed": true,
+  "unchanged_existing_windows": [
+    "/Game/UI/WBP_UnitProfileWindow",
+    "/Game/UI/WBP_Spellbook"
+  ],
+  "integration_remaining": [
+    "real data",
+    "selection and profile changes",
+    "quantity and Max",
+    "purchase",
+    "open/close",
+    "world input, cursor and focus"
+  ],
+  "physical_mouse_test": false,
+  "commits_or_pushes": false
+}

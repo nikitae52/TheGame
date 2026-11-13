@@ -2,6 +2,7 @@
 
 
 #include "TGHexGridManager.h"
+#include "Battle/TGBattleWorldSubsystem.h"
 #include "DrawDebugHelpers.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -95,6 +96,7 @@ void ATGHexGridManager::BeginPlay()
 	GenerateGrid();
 
 	// 2. АВТОРЕЄСТРАЦІЯ ЮНІТІВ НА СТАРТІ ГРИ
+	if (const auto* Battle = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>(); Battle && Battle->IsManagedBattle()) return;
 	TArray<AActor*> FoundUnits;
 	// Знаходимо всіх юнітів, яких ми розставили руками в редакторі
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATGUnit::StaticClass(), FoundUnits);
@@ -411,9 +413,12 @@ void ATGHexGridManager::GenerateGrid()
 				if (HexMeshComponent) HexMeshComponent->AddInstance(InstanceTransform);
 
 				// Спавн препятствий
-				if (FMath::FRand() < ObstacleChance && !(q == 0 && r == 0))
+				const auto* BattleSetup = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>();
+				const bool bProtectedStart = BattleSetup && BattleSetup->ProtectsHex(this, q, r);
+				if (!bProtectedStart && FMath::FRand() < ObstacleChance && !(q == 0 && r == 0))
 				{
 					NewTile.bIsWalkable = false;
+					NewTile.bIsRandomObstacle = true;
 					//if (ObstacleMeshComponent) ObstacleMeshComponent->AddInstance(InstanceTransform);
 					PendingObstacles.Add(HexGridData.Num());
 				}

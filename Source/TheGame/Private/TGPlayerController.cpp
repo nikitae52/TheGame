@@ -1,5 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 #include "TGPlayerController.h"
+#include "Battle/TGBattleWorldSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "TGUnit.h"
 #include "TGHexGridManager.h"
@@ -28,11 +29,14 @@ void ATGPlayerController::BeginPlay()
 	SetInputMode(InputMode);
 	
 	// Даем 0.2 секунды физике движка на инициализацию перед запуском раунда
-	GetWorld()->GetTimerManager().SetTimer(BattleStartTimerHandle, this, &ATGPlayerController::StartNewRound, 0.2f, false);
+	const auto* BattleSetup = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>();
+	if (!BattleSetup || !BattleSetup->IsManagedBattle())
+		GetWorld()->GetTimerManager().SetTimer(BattleStartTimerHandle, this, &ATGPlayerController::StartNewRound, 0.2f, false);
 }
 
 void ATGPlayerController::StartNewRound()
 {
+	if (const auto* BattleSetup = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>(); BattleSetup && BattleSetup->IsManagedBattle() && !BattleSetup->IsBattleReady()) return;
 	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, TEXT("=== ПОЧАТОК НОВОГО РАУНДУ ==="));
 	
 	CurrentRound++;
@@ -190,6 +194,7 @@ void ATGPlayerController::ProcessNextUnitInQueue()
 void ATGPlayerController::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (const auto* BattleSetup = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>(); BattleSetup && BattleSetup->IsManagedBattle() && !BattleSetup->IsBattleReady()) return;
     
 	{
 		TArray<AActor*> AllUnitActors;

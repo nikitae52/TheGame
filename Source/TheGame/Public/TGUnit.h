@@ -325,6 +325,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Data")
 	void InitializeUnitFromData();
 
+	// Applied after table/Blueprint initialization so an explicit count of 1 is preserved.
+	UFUNCTION(BlueprintCallable, Category = "Combat|Battle Setup")
+	void ApplyBattleInitialState(int32 InitialCount, int32 WoundedHealth, float FacingYaw);
+
 	// Этот метод вызывается каждый раз, когда ты меняешь что-то в редакторе
 	virtual void OnConstruction(const FTransform& Transform) override;
 	

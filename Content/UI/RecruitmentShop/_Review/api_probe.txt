@@ -1,0 +1,6 @@
+UserWidget ['get_editor_property', 'is_editor_property_overridden', 'reset_editor_property', 'set_editor_property', 'slot']
+NamedSlot ['get_content_slot', 'get_editor_property', 'is_editor_property_overridden', 'reset_editor_property', 'set_editor_property', 'slot']
+SystemLibrary ['get_editor_property', 'is_editor_property_overridden', 'reset_editor_property', 'set_editor_property']
+NAMED_BINDING_ERROR UserWidget: Property 'NamedSlotBindings' for attribute 'NamedSlotBindings' on 'WBP_UnitProfileWindow_C' is protected and cannot be set
+CF <Struct 'CompositeFont' (0x000001A36D1FE958) {}>
+FONT_OK <Struct 'CompositeFont' (0x000001A36D1FE958) {}>

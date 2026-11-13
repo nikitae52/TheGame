@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "screenshots": {
+    "shop_1920x1080.png": [
+      1920,
+      1080
+    ],
+    "shop_2560x1440.png": [
+      2560,
+      1440
+    ]
+  },
+  "source": "Completion marker in preview.log and actual saved image dimensions. Original preview JSON was overwritten by the subsequent mouse test; its report has been preserved as mouse_verification.json.",
+  "checks": [
+    "Both target resolutions rendered",
+    "preview.py completed all assertions, including empty event listeners",
+    "Native row hover styles rendered; actual pointer routing tested separately"
+  ]
+}

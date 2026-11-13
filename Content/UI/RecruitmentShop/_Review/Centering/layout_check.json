@@ -1,0 +1,26 @@
+{
+  "Archer": {
+    "old_y": 2.0,
+    "new_y": 5.5,
+    "top_margin": 5.5,
+    "bottom_margin": 5.5,
+    "frame_height": 101.0,
+    "row_height": 112.0
+  },
+  "CityGuard": {
+    "old_y": 2.0,
+    "new_y": 5.5,
+    "top_margin": 5.5,
+    "bottom_margin": 5.5,
+    "frame_height": 101.0,
+    "row_height": 112.0
+  },
+  "Militia": {
+    "old_y": 2.0,
+    "new_y": 5.5,
+    "top_margin": 5.5,
+    "bottom_margin": 5.5,
+    "frame_height": 101.0,
+    "row_height": 112.0
+  }
+}

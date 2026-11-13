@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "changed": [
+    "Content/UI/RecruitmentShop/README.md",
+    "Content/UI/RecruitmentShop/WBP_RecruitmentProfile.uasset",
+    "Content/UI/RecruitmentShop/WBP_RecruitmentShop.uasset",
+    "Content/UI/RecruitmentShop/Materials/M_MiniPortrait_Archer.uasset",
+    "Content/UI/RecruitmentShop/Materials/M_MiniPortrait_CityGuard.uasset",
+    "Content/UI/RecruitmentShop/Materials/M_MiniPortrait_Militia.uasset",
+    "Content/UI/RecruitmentShop/Materials/M_RecruitmentRowHover.uasset"
+  ],
+  "new": [],
+  "missing": [],
+  "outside_shop": [],
+  "baseline_files": 2806
+}

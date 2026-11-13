@@ -1,0 +1,564 @@
+{
+  "WBP_UnitProfileWindow": [
+    {
+      "name": "Border_0",
+      "type": "Border",
+      "background": "<Struct 'SlateBrush' (0x00000228BDB9F920) {tint_color: {specified_color: {r: 0.686686, g: 0.341915, b: 0.004777, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "brush_color": "<Struct 'LinearColor' (0x00000228BDB9FA10) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "content_color_and_opacity": "<Struct 'LinearColor' (0x00000228BDB9F8D4) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "position": "<Struct 'Vector2D' (0x00000228AA5C98A0) {x: 60.000000, y: 115.000000}>",
+      "size": "<Struct 'Vector2D' (0x00000228AA5C98A0) {x: 220.000000, y: 300.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C00A0E40) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Border_201",
+      "type": "Border",
+      "background": "<Struct 'SlateBrush' (0x00000228BDB9DB20) {tint_color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.600000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 26.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "brush_color": "<Struct 'LinearColor' (0x00000228BDB9DC10) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "content_color_and_opacity": "<Struct 'LinearColor' (0x00000228BDB9DAD4) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Border_52",
+      "type": "Border",
+      "background": "<Struct 'SlateBrush' (0x00000228BDB9F320) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Box, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "brush_color": "<Struct 'LinearColor' (0x00000228BDB9F410) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "content_color_and_opacity": "<Struct 'LinearColor' (0x00000228BDB9F2D4) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "position": "<Struct 'Vector2D' (0x00000228BF4FDFE0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x00000228BF4FDFE0) {x: 500.000000, y: 650.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C00A0100) {minimum: {x: 0.500000, y: 0.000000}, maximum: {x: 0.500000, y: 0.000000}}>"
+    },
+    {
+      "name": "CanvasPanel_80",
+      "type": "CanvasPanel",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Overlay_0",
+      "type": "Overlay",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "CanvasPanel_18",
+      "type": "CanvasPanel",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_152",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Btn_Close",
+      "type": "Button",
+      "widget_style": "<Struct 'ButtonStyle' (0x00000228BDCF84D0) {normal: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, hovered: {tint_color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, pressed: {tint_color: {specified_color: {r: 0.384266, g: 0.384266, b: 0.384266, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, disabled: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, normal_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, hovered_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, pressed_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, disabled_foreground: {specified_color: {r: 0.527115, g: 0.527115, b: 0.527115, a: 1.000000}, color_use_rule: UseColor_Specified}, normal_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_slate_sound: {resource_object: None}, clicked_slate_sound: {resource_object: None}, hovered_slate_sound: {resource_object: None}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCF8910) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "background_color": "<Struct 'LinearColor' (0x00000228BDCF8920) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "position": "<Struct 'Vector2D' (0x000002286E00B320) {x: 494.000000, y: -20.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002286E00B320) {x: 100.000000, y: 100.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C00A2D00) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Stats_Container",
+      "type": "VerticalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "position": "<Struct 'Vector2D' (0x000002286E00B3E0) {x: -50.000000, y: 115.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002286E00B3E0) {x: 150.000000, y: 350.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C00A1420) {minimum: {x: 1.000000, y: 0.000000}, maximum: {x: 1.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Box_ActiveEffects",
+      "type": "WrapBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "position": "<Struct 'Vector2D' (0x000002286E00B420) {x: 60.000000, y: 425.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002286E00B420) {x: 220.000000, y: 90.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C00A00A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_UnitName",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF61B50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 2, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 24.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Text Block",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF61B10) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "position": "<Struct 'Vector2D' (0x000002286E00B520) {x: 0.000000, y: 60.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002286E00B520) {x: 100.000000, y: 30.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C00A1400) {minimum: {x: 0.500000, y: 0.000000}, maximum: {x: 0.500000, y: 0.000000}}>"
+    },
+    {
+      "name": "HorizontalBox",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_1",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_130",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_2",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_3",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_4",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_5",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "HorizontalBox_6",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "TextBlock_1213",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF62750) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Attack",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF62710) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Attack",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF62D50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF62D10) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock_1340",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF63350) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Defence",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF63310) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Defense",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF63950) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF63910) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock_1044",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF63F50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Leadership",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF63F10) {specified_color: {r: 0.686685, g: 0.341914, b: 0.004777, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Leadership",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF64550) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF64510) {specified_color: {r: 0.686685, g: 0.341914, b: 0.004777, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_79",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD66C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.Gemini_Generated_Image_bxps9mbxps9mbxps'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD67B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.Gemini_Generated_Image_bxps9mbxps9mbxps",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.png"
+    },
+    {
+      "name": "Text_UnitCount",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF64B50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 0, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "10/11",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF64B10) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock_1606",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF65150) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Initiative",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF65110) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Initiative",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF65750) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF65710) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock_1762",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF65D50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Speed",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF65D10) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Speed",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF66350) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF66310) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock_2031",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF66950) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Health",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF66910) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Health",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF66F50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF66F10) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock_2173",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF67550) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Damage",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF67510) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_Damage",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF67B50) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF67B10) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "TextBlock",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF68150) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "Penetration",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF68110) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Text_ArmorPenetration",
+      "type": "TextBlock",
+      "font": "<Struct 'SlateFontInfo' (0x00000228BDF68750) {font_object: \"/Script/Engine.Font'/Engine/EngineFonts/Roboto.Roboto'\", font_material: None, outline_settings: {outline_size: 1, mitered_corners: False, separate_fill_alpha: False, apply_outline_to_drop_shadows: False, outline_material: None, outline_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}}, typeface_font_name: \"Bold\", size: 15.000000, letter_spacing: 0, skew_amount: 0.000000, force_monospaced: False, material_is_stencil: False, monospaced_width: 1.000000}>",
+      "text": "52",
+      "color_and_opacity": "<Struct 'SlateColor' (0x00000228BDF68710) {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD7AC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD7BB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_1",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD7FC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD80B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_130",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD84C0) {tint_color: {specified_color: {r: 0.686685, g: 0.341914, b: 0.004777, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD85B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_2",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD89C0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD8AB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_3",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD8EC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD8FB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_4",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD93C0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD94B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_5",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD98C0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD99B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Image_6",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCD9DC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCD9EB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "Img_Portrait",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228BDCDA2C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BDCDA3B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    }
+  ],
+  "WBP_Spellbook": [
+    {
+      "name": "Input_Blocker",
+      "type": "Border",
+      "background": "<Struct 'SlateBrush' (0x00000228C8EEC920) {tint_color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.304348}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "brush_color": "<Struct 'LinearColor' (0x00000228C8EECA10) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "content_color_and_opacity": "<Struct 'LinearColor' (0x00000228C8EEC8D4) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "position": "<Struct 'Vector2D' (0x000002286E021420) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002286E021420) {x: 0.000000, y: 0.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C11EB4E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 1.000000, y: 1.000000}}>"
+    },
+    {
+      "name": "CanvasPanel_487",
+      "type": "CanvasPanel",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Btn_CloseBook",
+      "type": "Button",
+      "widget_style": "<Struct 'ButtonStyle' (0x00000228C96D0CD0) {normal: {tint_color: {specified_color: {r: 0.495466, g: 0.495466, b: 0.495466, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/b6fef7d7b7c14938ac62aed3c1fd3598-Photoroom.b6fef7d7b7c14938ac62aed3c1fd3598-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, hovered: {tint_color: {specified_color: {r: 0.748264, g: 0.635537, b: 0.401412, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/b6fef7d7b7c14938ac62aed3c1fd3598-Photoroom.b6fef7d7b7c14938ac62aed3c1fd3598-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, pressed: {tint_color: {specified_color: {r: 0.251736, g: 0.193297, b: 0.071925, a: 2.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/b6fef7d7b7c14938ac62aed3c1fd3598-Photoroom.b6fef7d7b7c14938ac62aed3c1fd3598-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, disabled: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, normal_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, hovered_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, pressed_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, disabled_foreground: {specified_color: {r: 0.527115, g: 0.527115, b: 0.527115, a: 1.000000}, color_use_rule: UseColor_Specified}, normal_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_slate_sound: {resource_object: None}, clicked_slate_sound: {resource_object: None}, hovered_slate_sound: {resource_object: None}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228C96D1110) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "background_color": "<Struct 'LinearColor' (0x00000228C96D1120) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "SizeBox_0",
+      "type": "SizeBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Btn_NextPage",
+      "type": "Button",
+      "widget_style": "<Struct 'ButtonStyle' (0x00000228C96D16D0) {normal: {tint_color: {specified_color: {r: 1.000000, g: 0.845755, b: 0.640625, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom.ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, hovered: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom.ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, pressed: {tint_color: {specified_color: {r: 0.588235, g: 0.498039, b: 0.376471, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom.ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, disabled: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, normal_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, hovered_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, pressed_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, disabled_foreground: {specified_color: {r: 0.527115, g: 0.527115, b: 0.527115, a: 1.000000}, color_use_rule: UseColor_Specified}, normal_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_slate_sound: {resource_object: None}, clicked_slate_sound: {resource_object: None}, hovered_slate_sound: {resource_object: None}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228C96D1B10) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "background_color": "<Struct 'LinearColor' (0x00000228C96D1B20) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "SizeBox",
+      "type": "SizeBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Btn_PrevPage",
+      "type": "Button",
+      "widget_style": "<Struct 'ButtonStyle' (0x00000228C96D20D0) {normal: {tint_color: {specified_color: {r: 1.000000, g: 0.845755, b: 0.640625, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom.ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, hovered: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom.ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, pressed: {tint_color: {specified_color: {r: 0.588235, g: 0.498039, b: 0.376471, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom.ChatGPT_Image_3_серп__2026_р___18_46_45-Photoroom'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, disabled: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, normal_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, hovered_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, pressed_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, disabled_foreground: {specified_color: {r: 0.527115, g: 0.527115, b: 0.527115, a: 1.000000}, color_use_rule: UseColor_Specified}, normal_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_slate_sound: {resource_object: None}, clicked_slate_sound: {resource_object: None}, hovered_slate_sound: {resource_object: None}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228C96D2510) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "background_color": "<Struct 'LinearColor' (0x00000228C96D2520) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>"
+    },
+    {
+      "name": "SizeBox_1",
+      "type": "SizeBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "ScaleBox_0",
+      "type": "ScaleBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "position": "<Struct 'Vector2D' (0x000002286E021A60) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002286E021A60) {x: 0.000000, y: 0.000000}>",
+      "anchors": "<Struct 'Anchors' (0x00000228C11EB440) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 1.000000, y: 1.000000}}>"
+    },
+    {
+      "name": "Pages_Container",
+      "type": "HorizontalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Pages_Size_Lock",
+      "type": "SizeBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Overlay_0",
+      "type": "Overlay",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "Overlay_1",
+      "type": "Overlay",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "BackBookImage",
+      "type": "Image",
+      "brush": "<Struct 'SlateBrush' (0x00000228C93BACC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/SpellBook/spellbook_BG.spellbook_BG'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228C93BADB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "resource": "/Game/UI/UI_Images/SpellBook/spellbook_BG.spellbook_BG",
+      "source": "C:/../../Users/User/OneDrive/Desktop/Dr.Watermark_Gemini_1782655837089-Photoroom.png"
+    },
+    {
+      "name": "Book_Group",
+      "type": "Overlay",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "VerticalBox_34",
+      "type": "VerticalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "LeftPage",
+      "type": "VerticalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "RightPage",
+      "type": "VerticalBox",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "WBP_SpellCard_11",
+      "type": "WBP_SpellCard_C",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BF970300) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "WBP_SpellCard",
+      "type": "WBP_SpellCard_C",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BF970900) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "WBP_SpellCard_3",
+      "type": "WBP_SpellCard_C",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BF970F00) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    },
+    {
+      "name": "WBP_SpellCard_1",
+      "type": "WBP_SpellCard_C",
+      "color_and_opacity": "<Struct 'LinearColor' (0x00000228BF971500) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>"
+    }
+  ],
+  "profile_textures": [
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/5b12815c-c8c5-44e0-8ee6-01cb4f9e310e.5b12815c-c8c5-44e0-8ee6-01cb4f9e310e",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/5b12815c-c8c5-44e0-8ee6-01cb4f9e310e.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/b29e08d2-a6b9-46fe-981c-bd595db2cea4.b29e08d2-a6b9-46fe-981c-bd595db2cea4",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/b29e08d2-a6b9-46fe-981c-bd595db2cea4.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/de78e26e-22cb-4fb8-8255-aca300743795.de78e26e-22cb-4fb8-8255-aca300743795",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/de78e26e-22cb-4fb8-8255-aca300743795.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/Gemini_Generated_Image_83xpwo83xpwo83xp.Gemini_Generated_Image_83xpwo83xpwo83xp",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_83xpwo83xpwo83xp.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/Gemini_Generated_Image_kv9e5xkv9e5xkv9e.Gemini_Generated_Image_kv9e5xkv9e5xkv9e",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_kv9e5xkv9e5xkv9e.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/Gemini_Generated_Image_ljfu4vljfu4vljfu.Gemini_Generated_Image_ljfu4vljfu4vljfu",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_ljfu4vljfu4vljfu.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Effects/Gemini_Generated_Image_q0czsbq0czsbq0cz.Gemini_Generated_Image_q0czsbq0czsbq0cz",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_q0czsbq0czsbq0cz.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_2eyus32eyus32eyu.Gemini_Generated_Image_2eyus32eyus32eyu",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_2eyus32eyus32eyu – копія.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.Gemini_Generated_Image_bxps9mbxps9mbxps",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_j9gqxrj9gqxrj9gq.Gemini_Generated_Image_j9gqxrj9gqxrj9gq",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_j9gqxrj9gqxrj9gq.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_2eyus32eyus32eyu_–_копія.Gemini_Generated_Image_2eyus32eyus32eyu_–_копія",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_2eyus32eyus32eyu – копія.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_5vyfpl5vyfpl5vyf.Gemini_Generated_Image_5vyfpl5vyfpl5vyf",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/ProfileImages/Gemini_Generated_Image_5vyfpl5vyfpl5vyf.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_or5115or5115or51.Gemini_Generated_Image_or5115or5115or51",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/ProfileImages/Gemini_Generated_Image_or5115or5115or51.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_p2z2xgp2z2xgp2z2.Gemini_Generated_Image_p2z2xgp2z2xgp2z2",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/ProfileImages/Gemini_Generated_Image_p2z2xgp2z2xgp2z2.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_s3xqhss3xqhss3xq.Gemini_Generated_Image_s3xqhss3xqhss3xq",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/ProfileImages/Gemini_Generated_Image_s3xqhss3xqhss3xq.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_shphl4shphl4shph.Gemini_Generated_Image_shphl4shphl4shph",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/Gemini_Generated_Image_shphl4shphl4shph.jpg"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Привид_у_фіолетових_руїнах.Привид_у_фіолетових_руїнах",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/ProfileImages/Привид у фіолетових руїнах.png"
+    },
+    {
+      "path": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Скелет-лучник_із_фіолетовою_кришталевою_стрілою.Скелет-лучник_із_фіолетовою_кришталевою_стрілою",
+      "source": "C:/Users/User/OneDrive/Desktop/TheGame/UI/ProfileUI/ProfileImages/Скелет-лучник із фіолетовою кришталевою стрілою.png"
+    }
+  ],
+  "font": {
+    "/Game/Intro/UI/FantasyMenu/FF_MenuSerif": "FontFace",
+    "/Game/Intro/UI/Fonts/FF_IntroRoboto_Font": "Font"
+  }
+}

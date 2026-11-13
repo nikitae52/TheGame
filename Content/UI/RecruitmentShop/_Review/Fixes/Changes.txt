@@ -1,0 +1,30 @@
+Recruitment UI: eight targeted corrections
+
+Modified project assets:
+/Game/UI/RecruitmentShop/WBP_RecruitmentShop
+/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow
+
+New project assets:
+/Game/UI/RecruitmentShop/Materials/M_RecruitmentRowHover
+/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_Archer
+/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_CityGuard
+/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_Militia
+
+1. Mirrored both title ornaments relative to their previous transforms. Original positions and sizes retained.
+2. Reparented minus, plus, Max and quantity text to centered Overlay slots. Applied small per-glyph optical offsets. Button normal/pressed content paddings are identical and zero. All three quantity control frames remain 54 units high.
+3. Miniportait windows now use 128x89 cover sampling with rounded alpha masks, below the original portrait frames. Source images retain their proportions and remain unchanged.
+4. Removed Image_ResourceBar from the widget hierarchy. Icons, texts and divider retain their previous positions.
+5. Removed Image_ListFrame and ListOuterOutline. Individual UnitRow frames remain.
+6. Shared UI material masks the row highlight to its chamfered contour, including the corners; normal and disabled row button brushes are empty.
+7. Each row uses its own native Btn_SelectUnit Hovered brush. No event handlers or click-selection logic added. Old Selection_Archer, Selection_CityGuard and Selection_Militia decorations are collapsed; SelectionOutline_CityGuard was removed. There is no permanent selection. Native UButton hover automatically switches its material brush and does not intercept input with an extra overlay.
+8. UnitProfile is uniformly scaled to 0.96 and placed at (722,23). Its rendered rectangle is (722,23)-(1332.56,794.84) within the 1356x819 main composition, leaving space for the outer border. No gold ornament was clipped to force a fit.
+
+Validation:
+- Clean compilation of the two modified widgets; their graphs remain empty.
+- Actual cursor hover on all three rows recorded in mouse_verification.json. Exactly one row was hovered at each stop. That visible-window run could not switch to 2560x1440; its overall passed flag is false for that resolution limitation, not for hover.
+- Both resolutions are verified separately by the offscreen run in preview_verification.json.
+- review.json checks screenshot differences remain within the appropriate row.
+- No shared source assets, original profile/spellbook, game classes, maps, data tables or configuration edited. No commits or pushes.
+- Filesystem audit limitation: the older creation baseline reports a changed Content/UI/WBP_UnitProfileWindow.uasset and 18 added assets under Content/UI/UI_Images/ShopUI. The correction scripts save only the two shop widgets and four shop materials listed above; they do not save or import these external files. Those differences were preserved, not reverted. The audit therefore does not certify that the entire project is unchanged outside this folder. The separate Git repository is clean on main.
+
+Review artifacts in this folder: screenshots, close-ups, scripts, logs, two .before backups, JSON reports and this file. They are local review support files, not gameplay assets.

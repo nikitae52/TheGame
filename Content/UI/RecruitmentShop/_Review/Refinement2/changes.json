@@ -1,0 +1,10 @@
+{
+  "selection": "Same material and 624x112 bounds as native row hover; all collapsed by default",
+  "portrait": "139x101 cover sampling; two-unit inset mask under rim; aspect ratio preserved",
+  "separators": "Exact source brushes: gold Image_130 (2 units), silver Image (1 unit)",
+  "compiled": [
+    "WBP_RecruitmentShop",
+    "WBP_RecruitmentProfile"
+  ],
+  "graphs": "empty; no bindings or event handlers added"
+}

@@ -1,0 +1,54 @@
+{
+  "passed": false,
+  "checks": [
+    "8 action/row buttons and fullscreen blocker have no event listeners",
+    "Named buttons, texts, portrait and profile fields exposed",
+    "ScrollBox contains three static preview rows",
+    "Full-screen blocker is Visible and stretches to all viewport edges",
+    "Temporary test process only: UI cursor/focus enabled for pointer verification"
+  ],
+  "screenshots": [
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\Fixes\\shop_1920x1080.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\Fixes\\hover_Archer.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\Fixes\\hover_CityGuard.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\Fixes\\hover_Militia.png"
+  ],
+  "windows": [
+    "TheGame (64-bit Development PCD3D_SM5) ",
+    "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+    "MSCTFIME UI",
+    "Default IME"
+  ],
+  "cursor_targets": {
+    "Archer": [
+      100.0,
+      40.0
+    ],
+    "CityGuard": [
+      100.0,
+      40.0
+    ],
+    "Militia": [
+      100.0,
+      40.0
+    ]
+  },
+  "actual_mouse_hover": {
+    "Archer": {
+      "Archer": true,
+      "CityGuard": false,
+      "Militia": false
+    },
+    "CityGuard": {
+      "Archer": false,
+      "CityGuard": true,
+      "Militia": false
+    },
+    "Militia": {
+      "Archer": false,
+      "CityGuard": false,
+      "Militia": true
+    }
+  },
+  "error": "(1920, 1080)"
+}

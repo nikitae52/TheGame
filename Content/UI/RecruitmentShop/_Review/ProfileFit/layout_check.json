@@ -1,0 +1,36 @@
+{
+  "before": {
+    "position": [
+      722.0,
+      23.0
+    ],
+    "scale": [
+      0.96,
+      0.96
+    ]
+  },
+  "background_bounds": [
+    0.0,
+    0.0,
+    1356.0,
+    819.0
+  ],
+  "after": {
+    "bounds": [
+      722.0,
+      21.0,
+      1339.0,
+      803.0
+    ],
+    "rendered_size": [
+      617.0,
+      782.0
+    ],
+    "scale": [
+      0.970125786163522,
+      0.972636815920398
+    ],
+    "left_edge_unchanged": true,
+    "clipping_added": false
+  }
+}

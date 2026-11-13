@@ -1,0 +1,40 @@
+{
+  "main_widget": "/Game/UI/RecruitmentShop/WBP_RecruitmentShop",
+  "widgets": [
+    "/Game/UI/RecruitmentShop/WBP_RecruitmentShop",
+    "/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow",
+    "/Game/UI/RecruitmentShop/WBP_RecruitmentProfile"
+  ],
+  "textures": {
+    "Minus": "/Game/UI/RecruitmentShop/Textures/T_Shop_Minus.T_Shop_Minus",
+    "PortraitFrame": "/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame",
+    "Ornament": "/Game/UI/RecruitmentShop/Textures/T_Shop_Ornament.T_Shop_Ornament",
+    "Coins": "/Game/UI/RecruitmentShop/Textures/T_Shop_Coins.T_Shop_Coins",
+    "Checkmark": "/Game/UI/RecruitmentShop/Textures/T_Shop_Checkmark.T_Shop_Checkmark",
+    "Recruit": "/Game/UI/RecruitmentShop/Textures/T_Shop_Recruit.T_Shop_Recruit",
+    "QuantityField": "/Game/UI/RecruitmentShop/Textures/T_Shop_QuantityField.T_Shop_QuantityField",
+    "Leadership": "/Game/UI/RecruitmentShop/Textures/T_Shop_Leadership.T_Shop_Leadership",
+    "Max": "/Game/UI/RecruitmentShop/Textures/T_Shop_Max.T_Shop_Max",
+    "Plus": "/Game/UI/RecruitmentShop/Textures/T_Shop_Plus.T_Shop_Plus",
+    "Panel": "/Game/UI/RecruitmentShop/Textures/T_Shop_Panel.T_Shop_Panel",
+    "RowFrame": "/Game/UI/RecruitmentShop/Textures/T_Shop_RowFrame.T_Shop_RowFrame",
+    "VerticalDivider": "/Game/UI/RecruitmentShop/Textures/T_Shop_VerticalDivider.T_Shop_VerticalDivider",
+    "HorizontalDivider": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+    "MiniCityGuard": "/Game/UI/RecruitmentShop/Textures/T_Shop_MiniCityGuard.T_Shop_MiniCityGuard",
+    "MiniArcher": "/Game/UI/RecruitmentShop/Textures/T_Shop_MiniArcher.T_Shop_MiniArcher",
+    "MiniMilitia": "/Game/UI/RecruitmentShop/Textures/T_Shop_MiniMilitia.T_Shop_MiniMilitia",
+    "ProfileFrame": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+    "Close": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0",
+    "CityGuardLarge": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_shphl4shphl4shph.Gemini_Generated_Image_shphl4shphl4shph"
+  },
+  "font": "/Game/UI/RecruitmentShop/Fonts/F_ShopSerif.F_ShopSerif",
+  "static_preview_only": true,
+  "event_handlers": 0,
+  "bindings": 0,
+  "gameplay_dependencies": 0,
+  "design_size": [
+    1356,
+    819
+  ],
+  "input_note": "Only full-screen UI hit-test blocker. Game input, focus and cursor are intentionally unconfigured."
+}

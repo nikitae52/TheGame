@@ -896,6 +896,24 @@ void ATGUnit::InitializeUnitFromData()
     	
     }
 }
+void ATGUnit::ApplyBattleInitialState(int32 InitialCount, int32 WoundedHealth, float FacingYaw)
+{
+	MaxUnitCount = FMath::Max(1, InitialCount);
+	UnitCount = MaxUnitCount;
+	Health = WoundedHealth > 0 ? FMath::Clamp(WoundedHealth, 1, MaxHealth) : MaxHealth;
+	CurrentMovementPoints = Speed;
+	CurrentRetaliations = MaxRetaliations;
+	BaseDefenseRating = DefenseRating;
+	TargetRotation = FRotator(0.f, FacingYaw, 0.f);
+	// Existing movement code stores world facing on the meshes, with a neutral actor root.
+	SetActorRotation(FRotator::ZeroRotator);
+	if (UnitMesh) UnitMesh->SetRelativeRotation(FRotator(0.f, FacingYaw - 90.f, 0.f));
+	UpdateSquadVisuals();
+	for (FSquadMemberVisual& Member : ExtraSquadVisuals)
+		if (Member.BodyMesh) Member.BodyMesh->SetRelativeRotation(FRotator(0.f, FacingYaw - 90.f, 0.f));
+	OnUnitCountChanged(UnitCount);
+}
+
 void ATGUnit::PrepareToDefend(ATGUnit* Attacker)
 {
 	if (Attacker)

@@ -1,4 +1,5 @@
 #include "JRPGPrototype.h"
+#include "QuestJournal/TGQuestJournalPresenter.h"
 
 #include "TGHexGridManager.h"
 #include "TGPlayerController.h"
@@ -320,6 +321,7 @@ void UJRPGPrototypeWidget::NativeTick(const FGeometry& Geometry, float DeltaSeco
 {
     Super::NativeTick(Geometry, DeltaSeconds);
     APlayerController* PC = GetOwningPlayer();
+    if (UTGQuestJournalLibrary::IsJournalOpen(PC)) return;
     if (!bBattle && PC && PC->WasInputKeyJustPressed(EKeys::Tab))
     {
         PC->bShowMouseCursor = !PC->bShowMouseCursor;

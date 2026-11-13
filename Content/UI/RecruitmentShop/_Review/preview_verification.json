@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": [
+    "8 action/row buttons and fullscreen blocker have no event listeners",
+    "Named buttons, texts, portrait and profile fields exposed",
+    "ScrollBox contains three static preview rows",
+    "Full-screen blocker is Visible and stretches to all viewport edges",
+    "No input-mode, cursor, gameplay or focus modifications",
+    "Rendered at 1920x1080 and 2560x1440",
+    "Rendered all eight button style brushes in Normal/Hovered/Pressed/Disabled on temporary instances",
+    "No physical mouse or world-input blocking test: integration is explicitly outside scope"
+  ],
+  "screenshots": [
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_1920x1080.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_hovered.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_pressed.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_disabled.png",
+    "..\\..\\..\\..\\..\\..\\Unreal projects\\TheGame\\Content\\UI\\RecruitmentShop\\_Review\\shop_2560x1440.png"
+  ],
+  "error": ""
+}

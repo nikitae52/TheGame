@@ -1,0 +1,37 @@
+{
+  "Archer": {
+    "difference_bounds": [
+      258,
+      305,
+      966,
+      427
+    ]
+  },
+  "CityGuard": {
+    "difference_bounds": [
+      258,
+      448,
+      966,
+      569
+    ]
+  },
+  "Militia": {
+    "difference_bounds": [
+      258,
+      590,
+      966,
+      711
+    ]
+  },
+  "changed_project_assets": [
+    "WBP_RecruitmentShop.uasset",
+    "WBP_RecruitmentUnitRow.uasset"
+  ],
+  "new_materials": [
+    "M_RecruitmentRowHover",
+    "M_MiniPortrait_Archer",
+    "M_MiniPortrait_CityGuard",
+    "M_MiniPortrait_Militia"
+  ],
+  "passed": true
+}

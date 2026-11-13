@@ -1,0 +1,1667 @@
+{
+  "/Game/UI/WBP_UnitProfileWindow": [
+    {
+      "name": "Border_0",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.CanvasPanel_80' (0x000002C29EBE9C00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "background": "<Struct 'SlateBrush' (0x000002C29EEC3320) {tint_color: {specified_color: {r: 0.686686, g: 0.341915, b: 0.004777, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC30D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29E7005E0) {x: 60.000000, y: 115.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29E7005E0) {x: 220.000000, y: 300.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834F40) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Border_201",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Overlay_0' (0x000002C29EBE9900) Class 'Overlay'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "background": "<Struct 'SlateBrush' (0x000002C29EEC0320) {tint_color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.600000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 26.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC00D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC0B868) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_BOTTOM: 3>"
+      }
+    },
+    {
+      "name": "Border_52",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.CanvasPanel_18' (0x000002C29EBE9F00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "background": "<Struct 'SlateBrush' (0x000002C29EEC5720) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Box, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC54D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29E764720) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29E764720) {x: 500.000000, y: 650.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835220) {minimum: {x: 0.500000, y: 0.000000}, maximum: {x: 0.500000, y: 0.000000}}>"
+    },
+    {
+      "name": "CanvasPanel_80",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Border_52' (0x000002C29EEC5400) Class 'Border'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBE9CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC844F0) {left: 4.000000, top: 20.000000, right: 4.000000, bottom: 2.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Overlay_0",
+      "class": "Overlay",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Border_0' (0x000002C29EEC3000) Class 'Border'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBE99D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84E20) {left: 3.000000, top: 3.000000, right: 3.000000, bottom: 3.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "CanvasPanel_18",
+      "class": "CanvasPanel",
+      "parent": "None",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBE9FD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>"
+    },
+    {
+      "name": "HorizontalBox_152",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Border_201' (0x000002C29EEC0000) Class 'Border'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBEB4D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC845D0) {left: 8.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Btn_Close",
+      "class": "Button",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.CanvasPanel_80' (0x000002C29EBE9C00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "widget_style": "<Struct 'ButtonStyle' (0x000002C29ED17AD0) {normal: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.695111, g: 0.695111, b: 0.695111, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, hovered: {tint_color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, pressed: {tint_color: {specified_color: {r: 0.384266, g: 0.384266, b: 0.384266, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_wyn0xxwyn0xxwyn0.Gemini_Generated_Image_wyn0xxwyn0xxwyn0'\", outline_settings: {corner_radii: {x: 4.000000, y: 4.000000, z: 4.000000, w: 4.000000}, color: {specified_color: {r: 0.724268, g: 0.724268, b: 0.724268, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.000000, rounding_type: FixedRadius, use_brush_transparency: True}}, disabled: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, normal_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, hovered_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, pressed_foreground: {specified_color: {r: 0.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, disabled_foreground: {specified_color: {r: 0.527115, g: 0.527115, b: 0.527115, a: 1.000000}, color_use_rule: UseColor_Specified}, normal_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_padding: {left: 12.000000, top: 1.500000, right: 12.000000, bottom: 1.500000}, pressed_slate_sound: {resource_object: None}, clicked_slate_sound: {resource_object: None}, hovered_slate_sound: {resource_object: None}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED178D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F31B3A0) {x: 494.000000, y: -20.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F31B3A0) {x: 100.000000, y: 100.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8356E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Stats_Container",
+      "class": "VerticalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.CanvasPanel_80' (0x000002C29EBE9C00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBEBAD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F31B460) {x: -50.000000, y: 115.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F31B460) {x: 150.000000, y: 350.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8346A0) {minimum: {x: 1.000000, y: 0.000000}, maximum: {x: 1.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Box_ActiveEffects",
+      "class": "WrapBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.CanvasPanel_80' (0x000002C29EBE9C00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBEBDD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F31B4A0) {x: 60.000000, y: 425.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F31B4A0) {x: 220.000000, y: 90.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8341A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_UnitName",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.CanvasPanel_80' (0x000002C29EBE9C00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC72D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F31B560) {x: 0.000000, y: 60.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F31B560) {x: 100.000000, y: 30.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835DE0) {minimum: {x: 0.500000, y: 0.000000}, maximum: {x: 0.500000, y: 0.000000}}>"
+    },
+    {
+      "name": "HorizontalBox",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBEC9D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC849C8) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC849C0) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_1",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBECCD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF70148) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF70140) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_130",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBECFD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84BF8) {left: 0.000000, top: 0.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84BF0) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_2",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBEC6D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83768) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83760) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_3",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBEC3D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83378) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83370) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_4",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBED2D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83148) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83140) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_5",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBED5D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83FB8) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83FB0) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "HorizontalBox_6",
+      "class": "HorizontalBox",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EBED8D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84178) {left: 0.000000, top: 5.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84170) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock_1213",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox' (0x000002C29EBEC900) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC7ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84AB0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84AA8) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Attack",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox' (0x000002C29EBEC900) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC84D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84A40) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84A38) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock_1340",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_1' (0x000002C29EBECC00) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC8AD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84880) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84878) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Defense",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_1' (0x000002C29EBECC00) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC90D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84810) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84808) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock_1044",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_130' (0x000002C29EBECF00) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC96D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84B20) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84B18) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Leadership",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_130' (0x000002C29EBECF00) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EEC9CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84B90) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84B88) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_79",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_152' (0x000002C29EBEB400) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED066C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.Gemini_Generated_Image_bxps9mbxps9mbxps'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED064D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_bxps9mbxps9mbxps.Gemini_Generated_Image_bxps9mbxps9mbxps",
+      "color": "<Struct 'LinearColor' (0x000002C29ED067B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=45.000000,Y=45.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84CE0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84CD8) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_UnitCount",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_152' (0x000002C29EBEB400) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECA2D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84D50) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84D48) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_CENTER: 2>"
+      }
+    },
+    {
+      "name": "TextBlock_1606",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_2' (0x000002C29EBEC600) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECA8D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83D20) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83D18) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Initiative",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_2' (0x000002C29EBEC600) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECAED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83C40) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83C38) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock_1762",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_3' (0x000002C29EBEC300) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECB4D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC830E0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC830D8) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Speed",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_3' (0x000002C29EBEC300) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECBAD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC82BA0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC82B98) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock_2031",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_4' (0x000002C29EBED200) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECC0D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC838C0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC838B8) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Health",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_4' (0x000002C29EBED200) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECC6D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83230) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83228) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock_2173",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_5' (0x000002C29EBED500) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECCCD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83E00) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83DF8) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_Damage",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_5' (0x000002C29EBED500) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECD2D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC83F50) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC83F48) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "TextBlock",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_6' (0x000002C29EBED800) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECD8D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC840A0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84098) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Text_ArmorPenetration",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.HorizontalBox_6' (0x000002C29EBED800) Class 'HorizontalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29EECDED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC84110) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EC84108) {value: 1.000000, size_rule: Fill}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_RIGHT: 3>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED07AC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED078D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED07BB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF70548) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF70540) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_1",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED07FC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED07DD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED080B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF70448) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF70440) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_130",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED084C0) {tint_color: {specified_color: {r: 0.686686, g: 0.341915, b: 0.004777, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED082D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED085B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=2.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF70348) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF70340) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_2",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED089C0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED087D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED08AB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF70248) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF70240) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_3",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED08EC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED08CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED08FB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF702C8) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF702C0) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_4",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED093C0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED091D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED094B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF71048) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF71040) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_5",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED098C0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED096D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED099B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF710C8) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF710C0) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Image_6",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Stats_Container' (0x000002C29EBEBA00) Class 'VerticalBox'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED09DC0) {tint_color: {specified_color: {r: 0.686686, g: 0.686686, b: 0.686686, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED09BD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED09EB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=1.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF71148) {left: 0.000000, top: -1.000000, right: 7.000000, bottom: 0.000000}>",
+        "size": "<Struct 'SlateChildSize' (0x000002C29EF71140) {value: 1.000000, size_rule: Automatic}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "Img_Portrait",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/WBP_UnitProfileWindow.WBP_UnitProfileWindow:WidgetTree.Overlay_0' (0x000002C29EBE9900) Class 'Overlay'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29ED0A2C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ED0A0D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": null,
+      "color": "<Struct 'LinearColor' (0x000002C29ED0A3B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=32.000000,Y=32.000000)",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EC0B6E8) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    }
+  ],
+  "/Game/UI/RecruitmentShop/WBP_RecruitmentShop": [
+    {
+      "name": "Selection_Archer",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Archer' (0x000002C357883000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.COLLAPSED: 1>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FF42120) {tint_color: {specified_color: {r: 0.008000, g: 0.036000, b: 0.120000, a: 0.800000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.950000, g: 0.580000, b: 0.100000, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.700000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF41ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3318A0) {x: 1.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3318A0) {x: 622.000000, y: 112.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8356E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Selection_CityGuard",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_CityGuard' (0x000002C357883900) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.COLLAPSED: 1>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FF43920) {tint_color: {specified_color: {r: 0.008000, g: 0.036000, b: 0.120000, a: 0.800000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.950000, g: 0.580000, b: 0.100000, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.700000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF436D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F331920) {x: 1.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331920) {x: 622.000000, y: 112.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836180) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Selection_Militia",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Militia' (0x000002C357883300) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.COLLAPSED: 1>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FF43320) {tint_color: {specified_color: {r: 0.008000, g: 0.036000, b: 0.120000, a: 0.800000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.950000, g: 0.580000, b: 0.100000, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.700000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF430D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3319A0) {x: 1.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3319A0) {x: 622.000000, y: 112.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836900) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "RowContent_Archer",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowSize_Archer' (0x000002C29ECC8F80) Class 'SizeBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3578830D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29F8A18C0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "RowContent_CityGuard",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowSize_CityGuard' (0x000002C29ECC9A00) Class 'SizeBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3578839D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29F8A1770) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "RowContent_Militia",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowSize_Militia' (0x000002C29ECC9D80) Class 'SizeBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3578833D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29EF779C0) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "MiniPortrait_Archer_Clip",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Archer' (0x000002C357883000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C35C9FBDD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F331CA0) {x: 15.000000, y: 8.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331CA0) {x: 128.000000, y: 89.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835CC0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortrait_CityGuard_Clip",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_CityGuard' (0x000002C357883900) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C35C9F36D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F331D20) {x: 15.000000, y: 8.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331D20) {x: 128.000000, y: 89.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835780) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortrait_Militia_Clip",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Militia' (0x000002C357883300) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C35C9F33D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F331DA0) {x: 15.000000, y: 8.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331DA0) {x: 128.000000, y: 89.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834420) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortrait_Archer",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.MiniPortrait_Archer_Clip' (0x000002C35C9FBD00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF543C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Material'/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_Archer.M_MiniPortrait_Archer'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF541D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_Archer.M_MiniPortrait_Archer",
+      "color": "<Struct 'LinearColor' (0x000002C29FF544B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1402.000000,Y=1122.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F331DE0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331DE0) {x: 128.000000, y: 89.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834F60) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortrait_CityGuard",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.MiniPortrait_CityGuard_Clip' (0x000002C35C9F3600) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF54DC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Material'/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_CityGuard.M_MiniPortrait_CityGuard'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF54BD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_CityGuard.M_MiniPortrait_CityGuard",
+      "color": "<Struct 'LinearColor' (0x000002C29FF54EB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1402.000000,Y=1122.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F331E60) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331E60) {x: 128.000000, y: 89.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8328C0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortrait_Militia",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.MiniPortrait_Militia_Clip' (0x000002C35C9F3300) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF552C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Material'/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_Militia.M_MiniPortrait_Militia'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF550D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Materials/M_MiniPortrait_Militia.M_MiniPortrait_Militia",
+      "color": "<Struct 'LinearColor' (0x000002C29FF553B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1402.000000,Y=1122.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F331EE0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331EE0) {x: 128.000000, y: 89.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8348A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "UnitRow_Archer",
+      "class": "WBP_RecruitmentUnitRow_C",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Archer' (0x000002C357883000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF44ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F331F60) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331F60) {x: 624.000000, y: 124.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834BA0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortraitFrame_Archer",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Archer' (0x000002C357883000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF589C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF587D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame",
+      "color": "<Struct 'LinearColor' (0x000002C29FF58AB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=139.000000,Y=101.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F331FE0) {x: 10.000000, y: 2.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F331FE0) {x: 139.000000, y: 101.000000}>",
+      "z": 3,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833AA0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "UnitRow_CityGuard",
+      "class": "WBP_RecruitmentUnitRow_C",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_CityGuard' (0x000002C357883900) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF460D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332060) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332060) {x: 624.000000, y: 124.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833740) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortraitFrame_CityGuard",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_CityGuard' (0x000002C357883900) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF593C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF591D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame",
+      "color": "<Struct 'LinearColor' (0x000002C29FF594B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=139.000000,Y=101.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3320A0) {x: 10.000000, y: 2.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3320A0) {x: 139.000000, y: 101.000000}>",
+      "z": 3,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834520) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "UnitRow_Militia",
+      "class": "WBP_RecruitmentUnitRow_C",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Militia' (0x000002C357883300) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF472D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332120) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332120) {x: 624.000000, y: 124.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834F60) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "MiniPortraitFrame_Militia",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentShop.WBP_RecruitmentShop:WidgetTree.RowContent_Militia' (0x000002C357883300) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF59DC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF59BD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_PortraitFrame.T_Shop_PortraitFrame",
+      "color": "<Struct 'LinearColor' (0x000002C29FF59EB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=139.000000,Y=101.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3321A0) {x: 10.000000, y: 2.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3321A0) {x: 139.000000, y: 101.000000}>",
+      "z": 3,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8340A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    }
+  ],
+  "/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow": [
+    {
+      "name": "Btn_SelectUnit",
+      "class": "Button",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow.WBP_RecruitmentUnitRow:WidgetTree.RowLayers' (0x000002C355388400) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.VISIBLE: 0>",
+      "widget_style": "<Struct 'ButtonStyle' (0x000002C29F887AD0) {normal: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, hovered: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Material'/Game/UI/RecruitmentShop/Materials/M_RecruitmentRowHover.M_RecruitmentRowHover'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, pressed: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Material'/Game/UI/RecruitmentShop/Materials/M_RecruitmentRowHover.M_RecruitmentRowHover'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, disabled: {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: NoDrawType, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}, normal_foreground: {specified_color: {r: 1.000000, g: 0.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Foreground}, hovered_foreground: {specified_color: {r: 1.000000, g: 0.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Foreground}, pressed_foreground: {specified_color: {r: 1.000000, g: 0.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Foreground}, disabled_foreground: {specified_color: {r: 1.000000, g: 0.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Foreground}, normal_padding: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, pressed_padding: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, pressed_slate_sound: {resource_object: None}, clicked_slate_sound: {resource_object: None}, hovered_slate_sound: {resource_object: None}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8878D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332260) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332260) {x: 624.000000, y: 112.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836540) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "RowLayers",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow.WBP_RecruitmentUnitRow:WidgetTree.RowDesignSize' (0x000002C29ECC9300) Class 'SizeBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3553884D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29F8A1620) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "CanvasPanel_0",
+      "class": "CanvasPanel",
+      "parent": "None",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C355384ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>"
+    },
+    {
+      "name": "RowDesignSize",
+      "class": "SizeBox",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow.WBP_RecruitmentUnitRow:WidgetTree.CanvasPanel_0' (0x000002C355384E00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ECC93D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332520) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332520) {x: 624.000000, y: 124.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835580) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Image_RowFrame",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentUnitRow.WBP_RecruitmentUnitRow:WidgetTree.RowLayers' (0x000002C355388400) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29FF539C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_RowFrame.T_Shop_RowFrame'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FF537D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_RowFrame.T_Shop_RowFrame",
+      "color": "<Struct 'LinearColor' (0x000002C29FF53AB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=624.000000,Y=112.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3325E0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3325E0) {x: 624.000000, y: 112.000000}>",
+      "z": 3,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8365A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    }
+  ],
+  "/Game/UI/RecruitmentShop/WBP_RecruitmentProfile": [
+    {
+      "name": "PortraitGoldOutline",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED0F20) {tint_color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.780000, g: 0.430000, b: 0.055000, a: 1.000000}, color_use_rule: UseColor_Specified}, width: 1.700000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED0CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3326A0) {x: 79.000000, y: 165.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3326A0) {x: 268.000000, y: 390.000000}>",
+      "z": 3,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8349A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Attack",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED1520) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED12D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332720) {x: 359.000000, y: 209.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332720) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834C40) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Damage",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED1B20) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED18D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3327A0) {x: 359.000000, y: 414.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3327A0) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835060) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Defence",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED2120) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED1ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332820) {x: 359.000000, y: 250.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332820) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836840) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Health",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED2720) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED24D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3328A0) {x: 359.000000, y: 373.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3328A0) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834600) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Initiative",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED2D20) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED2AD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332960) {x: 359.000000, y: 291.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332960) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836280) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Leadership",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED3320) {tint_color: {specified_color: {r: 0.110000, g: 0.071000, b: 0.012000, a: 0.680000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED30D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3329E0) {x: 359.000000, y: 168.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3329E0) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835420) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Penetration",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED3920) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED36D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332A60) {x: 359.000000, y: 455.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332A60) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833740) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatBackground_Speed",
+      "class": "Border",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "background": "<Struct 'SlateBrush' (0x000002C29FED3F20) {tint_color: {specified_color: {r: 0.004000, g: 0.010000, b: 0.018000, a: 0.380000}, color_use_rule: UseColor_Specified}, draw_as: RoundedBox, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: None, outline_settings: {corner_radii: {x: 6.000000, y: 6.000000, z: 6.000000, w: 6.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: FixedRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED3CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332AE0) {x: 359.000000, y: 332.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332AE0) {x: 201.000000, y: 39.000000}>",
+      "z": 1,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8366A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileLayout",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileDesignSize' (0x000002C29ECC7A80) Class 'SizeBox'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3121400D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "slot": {
+        "padding": "<Struct 'Margin' (0x000002C29F8A0200) {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}>",
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_FILL: 0>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_FILL: 0>"
+      }
+    },
+    {
+      "name": "CanvasPanel_0",
+      "class": "CanvasPanel",
+      "parent": "None",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C312141ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>"
+    },
+    {
+      "name": "Image_UnitPortrait_Clip",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C312142DD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332D20) {x: 81.000000, y: 167.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332D20) {x: 264.000000, y: 386.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833860) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C31595EDD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332DA0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332DA0) {x: 636.000000, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8357C0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_0_0",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C31595CFD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332E20) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332E20) {x: 129.091934, y: 176.880005}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835300) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_0_1",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C31595CCD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332EA0) {x: 0.000000, y: 176.880005}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332EA0) {x: 129.091934, y: 450.239990}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F830E00) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_0_2",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C31595C9D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332F20) {x: 0.000000, y: 627.119995}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332F20) {x: 129.091934, y: 176.880005}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834980) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_1_0",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C31595C6D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F332FA0) {x: 129.091934, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F332FA0) {x: 377.816132, y: 176.880005}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835680) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_1_1",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C32C16C6D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333020) {x: 129.091934, y: 176.880005}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333020) {x: 377.816132, y: 450.239990}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F832B00) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_1_2",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C32C16CFD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3330A0) {x: 129.091934, y: 627.119995}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3330A0) {x: 377.816132, y: 176.880005}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835780) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_2_0",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3123FDED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333120) {x: 506.908081, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333120) {x: 129.091934, y: 176.880005}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8354E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_2_1",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3123FFCD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3331A0) {x: 506.908081, y: 176.880005}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3331A0) {x: 129.091934, y: 450.239990}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8341E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Clip_2_2",
+      "class": "CanvasPanel",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice' (0x000002C31595ED00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C3123FE7D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333220) {x: 506.908081, y: 627.119995}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333220) {x: 129.091934, y: 176.880005}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833300) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileDesignSize",
+      "class": "SizeBox",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.CanvasPanel_0' (0x000002C312141E00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.SELF_HIT_TEST_INVISIBLE: 4>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ECC7B58) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3332A0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3332A0) {x: 636.000000, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8342E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Image_UnitPortrait_Cover",
+      "class": "ScaleBox",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.Image_UnitPortrait_Clip' (0x000002C312142D00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29ECC7ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333320) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333320) {x: 0.000000, y: 0.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836580) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 1.000000, y: 1.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_0_0",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_0_0' (0x000002C31595CF00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B2AC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B28D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B2BB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3333A0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3333A0) {x: 586.781494, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833AE0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_0_1",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_0_1' (0x000002C31595CC00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B20C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B1ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B21B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333420) {x: 0.000000, y: -176.880005}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333420) {x: 586.781494, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836080) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_0_2",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_0_2' (0x000002C31595C900) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B25C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B23D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B26B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3334A0) {x: 0.000000, y: -627.119995}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3334A0) {x: 586.781494, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8358A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_1_0",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_1_0' (0x000002C31595C600) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B2FC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B2DD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B30B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333520) {x: -148.427765, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333520) {x: 674.671692, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833300) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_1_1",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_1_1' (0x000002C32C16C600) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B34C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B32D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B35B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3335A0) {x: -148.427765, y: -176.880005}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3335A0) {x: 674.671692, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F831660) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_1_2",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_1_2' (0x000002C32C16CF00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B39C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B37D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B3AB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333620) {x: -148.427765, y: -627.119995}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333620) {x: 674.671692, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8328C0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_2_0",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_2_0' (0x000002C3123FDE00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B3EC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B3CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B3FB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3336A0) {x: -457.689575, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3336A0) {x: 586.781494, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8356E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_2_1",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_2_1' (0x000002C3123FFC00) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B43C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B41D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B44B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333720) {x: -457.689575, y: -176.880005}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333720) {x: 586.781494, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8344C0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "ProfileFrameNineSlice_Image_2_2",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileFrameNineSlice_Clip_2_2' (0x000002C3123FE700) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B48C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B46D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B49B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=1610.000000,Y=2206.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F3337A0) {x: -457.689575, y: -627.119995}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3337A0) {x: 586.781494, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8365A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Image_ProfileFrame",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.COLLAPSED: 1>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B4DC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Box, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.120000, top: 0.120000, right: 0.120000, bottom: 0.120000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B4BD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/Gemini_Generated_Image_hvnhvahvnhvahvnh.Gemini_Generated_Image_hvnhvahvnhvahvnh",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B4EB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=636.000000,Y=804.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333820) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333820) {x: 636.000000, y: 804.000000}>",
+      "z": 0,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835680) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_UnitName",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED7ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3338E0) {x: 73.000000, y: 91.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3338E0) {x: 480.000000, y: 58.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835680) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Attack",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED78D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F3339A0) {x: 518.000000, y: 211.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F3339A0) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8351A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Attack",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B52C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B50D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B53B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333A20) {x: 361.000000, y: 247.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333A20) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836A40) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Defence",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED84D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333AE0) {x: 365.000000, y: 252.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333AE0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834F60) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Defence",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED8AD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333BA0) {x: 518.000000, y: 252.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333BA0) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8356E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Defence",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B57C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B55D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B58B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333C20) {x: 361.000000, y: 288.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333C20) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836380) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Initiative",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED90D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333CA0) {x: 365.000000, y: 293.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333CA0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8363E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Initiative",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED96D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333D60) {x: 518.000000, y: 293.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333D60) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834460) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Initiative",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B5CC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B5AD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B5DB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333DE0) {x: 361.000000, y: 329.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333DE0) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834FC0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Speed",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FED9CD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333EA0) {x: 365.000000, y: 334.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333EA0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835540) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Speed",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDA2D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F333F60) {x: 518.000000, y: 334.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333F60) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835500) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Speed",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B61C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B5FD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B62B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F333FE0) {x: 361.000000, y: 370.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F333FE0) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834BE0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Health",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDA8D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C0E0) {x: 365.000000, y: 375.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C0E0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834BA0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Health",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDAED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C1A0) {x: 518.000000, y: 375.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C1A0) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835C20) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Health",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B66C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B64D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B67B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C220) {x: 361.000000, y: 411.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C220) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833180) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Damage",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDB4D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C2E0) {x: 365.000000, y: 416.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C2E0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8351C0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Damage",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDBAD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C3A0) {x: 518.000000, y: 416.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C3A0) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F833AE0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Damage",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B6BC0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B69D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B6CB0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C420) {x: 361.000000, y: 452.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C420) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F835300) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Penetration",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDC0D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C4A0) {x: 365.000000, y: 457.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C4A0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836900) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Penetration",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDC6D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C520) {x: 518.000000, y: 457.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C520) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8340A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Penetration",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B70C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B6ED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B71B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C5A0) {x: 361.000000, y: 493.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C5A0) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F834DE0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_SquadCapacity",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDCCD8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C620) {x: 80.000000, y: 587.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C620) {x: 268.000000, y: 49.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F831520) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Leadership",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDD2D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C6A0) {x: 365.000000, y: 170.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C6A0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8366A0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Text_Leadership",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDD8D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C760) {x: 518.000000, y: 170.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C760) {x: 37.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F8336E0) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "StatDivider_Leadership",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8B75C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8B73D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/RecruitmentShop/Textures/T_Shop_HorizontalDivider.T_Shop_HorizontalDivider",
+      "color": "<Struct 'LinearColor' (0x000002C29F8B76B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=196.000000,Y=2.000000)",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C7E0) {x: 361.000000, y: 206.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C7E0) {x: 196.000000, y: 2.000000}>",
+      "z": 2,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836080) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Label_Attack",
+      "class": "TextBlock",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.ProfileLayout' (0x000002C312140000) Class 'CanvasPanel'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29FEDDED8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "position": "<Struct 'Vector2D' (0x000002C29F35C8A0) {x: 365.000000, y: 211.000000}>",
+      "size": "<Struct 'Vector2D' (0x000002C29F35C8A0) {x: 151.000000, y: 37.000000}>",
+      "z": 5,
+      "anchors": "<Struct 'Anchors' (0x000002C29F836540) {minimum: {x: 0.000000, y: 0.000000}, maximum: {x: 0.000000, y: 0.000000}}>"
+    },
+    {
+      "name": "Image_UnitPortrait",
+      "class": "Image",
+      "parent": "<Object '/Game/UI/RecruitmentShop/WBP_RecruitmentProfile.WBP_RecruitmentProfile:WidgetTree.Image_UnitPortrait_Cover' (0x000002C29ECC7E00) Class 'ScaleBox'>",
+      "visibility": "<SlateVisibility.HIT_TEST_INVISIBLE: 3>",
+      "brush": "<Struct 'SlateBrush' (0x000002C29F8BD4C0) {tint_color: {specified_color: {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}, color_use_rule: UseColor_Specified}, draw_as: Image, tiling: NoTile, mirroring: NoMirror, image_size: {}, margin: {left: 0.000000, top: 0.000000, right: 0.000000, bottom: 0.000000}, resource_object: \"/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_shphl4shphl4shph.Gemini_Generated_Image_shphl4shphl4shph'\", outline_settings: {corner_radii: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}, color: {specified_color: {r: 0.000000, g: 0.000000, b: 0.000000, a: 0.000000}, color_use_rule: UseColor_Specified}, width: 0.000000, rounding_type: HalfHeightRadius, use_brush_transparency: False}}>",
+      "render_transform": "<Struct 'WidgetTransform' (0x000002C29F8BD2D8) {translation: {x: 0.000000, y: 0.000000}, scale: {x: 1.000000, y: 1.000000}, shear: {x: 0.000000, y: 0.000000}, angle: 0.000000}>",
+      "resource": "/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_shphl4shphl4shph.Gemini_Generated_Image_shphl4shphl4shph",
+      "color": "<Struct 'LinearColor' (0x000002C29F8BD5B0) {r: 1.000000, g: 1.000000, b: 1.000000, a: 1.000000}>",
+      "brush_size": "(X=500.000000,Y=600.000000)",
+      "slot": {
+        "horizontal_alignment": "<HorizontalAlignment.H_ALIGN_CENTER: 2>",
+        "vertical_alignment": "<VerticalAlignment.V_ALIGN_CENTER: 2>"
+      }
+    }
+  ]
+}

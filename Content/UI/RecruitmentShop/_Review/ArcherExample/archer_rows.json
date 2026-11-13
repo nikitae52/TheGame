@@ -1,0 +1,633 @@
+[
+  {
+    "Name": "Human_Archer",
+    "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"81A111FF4DA5F66DE67A67BDBF5B2AC8\", \"Archer\")",
+    "DefaultMesh": "/Script/Engine.SkeletalMesh'/Game/Characters/Archer/Ranger_mesh/SK_RoyalGuard_Body.SK_RoyalGuard_Body'",
+    "AppearanceProfiles": [
+      {
+        "HeadMesh": "/Script/Engine.SkeletalMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Cooper_FaceMesh.Cooper_FaceMesh'",
+        "CompatibleHairs": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Hair_S_Clean_CardsMesh_Group0_LOD3.Hair_S_Clean_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Hair_S_Messy_CardsMesh_Group0_LOD3.Hair_S_Messy_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Hair_S_SweptUp_CardsMesh_Group0_LOD3.Hair_S_SweptUp_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleBeards": [],
+        "CompatibleMustaches": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Mustache_S_Full_CardsMesh_Group0_LOD3.Mustache_S_Full_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0.4
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Mustache_M_Curly_CardsMesh_Group0_LOD3.Mustache_M_Curly_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": -0.2,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleEyebrows": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Eyebrows_M_FlatThick_CardsMesh_Group0_LOD3.Eyebrows_M_FlatThick_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "HeadMesh": "/Script/Engine.SkeletalMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Ettore_FaceMesh.Ettore_FaceMesh'",
+        "CompatibleHairs": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Hair_S_Clean_CardsMesh_Group0_LOD3.Hair_S_Clean_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Hair_S_Messy_CardsMesh_Group0_LOD3.Hair_S_Messy_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Hair_S_SweptUp_CardsMesh_Group0_LOD3.Hair_S_SweptUp_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleBeards": [],
+        "CompatibleMustaches": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Mustache_S_Full_CardsMesh_Group0_LOD3.Mustache_S_Full_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0.4
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Mustache_M_Curly_CardsMesh_Group0_LOD3.Mustache_M_Curly_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": -0.2,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleEyebrows": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Eyebrows_M_FlatThick_CardsMesh_Group0_LOD3.Eyebrows_M_FlatThick_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "HeadMesh": "/Script/Engine.SkeletalMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Kristofer_FaceMesh.Kristofer_FaceMesh'",
+        "CompatibleHairs": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Hair_S_Clean_CardsMesh_Group0_LOD3.Hair_S_Clean_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Hair_S_Messy_CardsMesh_Group0_LOD3.Hair_S_Messy_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Hair_S_SweptUp_CardsMesh_Group0_LOD3.Hair_S_SweptUp_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleBeards": [],
+        "CompatibleMustaches": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Kristofer/Mustache_S_Full_CardsMesh_Group0_LOD3.Mustache_S_Full_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0.4
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          },
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Ettore/Mustache_M_Curly_CardsMesh_Group0_LOD3.Mustache_M_Curly_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleEyebrows": [
+          {
+            "Mesh": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Ranger_mesh/Faces/Cooper/Eyebrows_M_FlatThick_CardsMesh_Group0_LOD3.Eyebrows_M_FlatThick_CardsMesh_Group0_LOD3'",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_2eyus32eyus32eyu_–_копія.Gemini_Generated_Image_2eyus32eyus32eyu_–_копія'",
+    "SkeletalHeadTransform": {
+      "Rotation": {
+        "X": 0.15788599956403535,
+        "Y": 0.6892546779976656,
+        "Z": -0.15788599956403537,
+        "W": 0.6892546779976657
+      },
+      "Translation": {
+        "X": -131.50762939453125,
+        "Y": 69.3011245727539,
+        "Z": 0.30000001192092896
+      },
+      "Scale3D": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      }
+    },
+    "DefaultMeshScale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "MeshWorldOffset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -21
+    },
+    "MaxVisualSoldiers": 4,
+    "Leadership": 20,
+    "MaxHealth": 12,
+    "Initiative": 14,
+    "Speed": 2,
+    "AttackRating": 5,
+    "MinDamage": 2,
+    "MaxDamage": 4,
+    "AttackRange": 10,
+    "ArmorPenetration": 1,
+    "CritChance": 0.2,
+    "CritMultiplier": 1.5,
+    "DefenseRating": 2,
+    "DodgeChance": 0.05,
+    "MaxRetaliations": 1,
+    "DefaultSquadSize": 4,
+    "MainWeapon": "None",
+    "OffhandWeapon": "None",
+    "BackpackItem": "/Script/Engine.StaticMesh'/Game/Characters/Archer/Quiver/SM_Quiver_Full.SM_Quiver_Full'",
+    "ProjectileClass": "/Script/Engine.BlueprintGeneratedClass'/Game/Blueprints/BP_Arrow.BP_Arrow_C'",
+    "RangedWeapon": "/Script/Engine.SkeletalMesh'/Game/Characters/Archer/Bow/bow.bow'",
+    "RangedWeaponAnimClass": "/Script/Engine.AnimBlueprintGeneratedClass'/Game/Characters/Archer/Bow/Animations/AnimBP_Bow.AnimBP_Bow_C'",
+    "MeleeActionClass": "None",
+    "RangedActionClass": "/Script/CoreUObject.Class'/Script/TheGame.TGCombatAction_Ranged'",
+    "UnitClass": "None",
+    "AttackMontage": "/Script/Engine.AnimMontage'/Game/Characters/Archer/Ranger_mesh/Animations/AM_ArcheryShot.AM_ArcheryShot'",
+    "HitMontage": "None",
+    "DeathMontage": "None"
+  },
+  {
+    "Name": "Skeli_Archer",
+    "UnitName": "NSLOCTEXT(\"DT_HumanUnits [8ED4342DE526E4297A0D99099E7A75FE]\", \"Skeli_Archer_UnitName\", \"Skeleton Archer\")",
+    "DefaultMesh": "/Script/Engine.SkeletalMesh'/Game/Characters/Skeli/skeli_rigged.skeli_rigged'",
+    "AppearanceProfiles": [
+      {
+        "HeadMesh": "None",
+        "CompatibleHairs": [
+          {
+            "Mesh": "None",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleBeards": [
+          {
+            "Mesh": "None",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleMustaches": [
+          {
+            "Mesh": "None",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ],
+        "CompatibleEyebrows": [
+          {
+            "Mesh": "None",
+            "RelativeOffset": {
+              "Rotation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              },
+              "Translation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0
+              },
+              "Scale3D": {
+                "X": 1,
+                "Y": 1,
+                "Z": 1
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Скелет-лучник_із_фіолетовою_кришталевою_стрілою.Скелет-лучник_із_фіолетовою_кришталевою_стрілою'",
+    "SkeletalHeadTransform": {
+      "Rotation": {
+        "X": 0.15788599956403535,
+        "Y": 0.6892546779976656,
+        "Z": -0.15788599956403537,
+        "W": 0.6892546779976657
+      },
+      "Translation": {
+        "X": -131.50762939453125,
+        "Y": 69.3011245727539,
+        "Z": 0.30000001192092896
+      },
+      "Scale3D": {
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      }
+    },
+    "DefaultMeshScale": {
+      "X": 2.3,
+      "Y": 2.3,
+      "Z": 2.3
+    },
+    "MeshWorldOffset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -21
+    },
+    "MaxVisualSoldiers": 4,
+    "Leadership": 10,
+    "MaxHealth": 10,
+    "Initiative": 10,
+    "Speed": 5,
+    "AttackRating": 5,
+    "MinDamage": 2,
+    "MaxDamage": 5,
+    "AttackRange": 10,
+    "ArmorPenetration": 0,
+    "CritChance": 0.15,
+    "CritMultiplier": 1.5,
+    "DefenseRating": 5,
+    "DodgeChance": 0.05,
+    "MaxRetaliations": 1,
+    "DefaultSquadSize": 4,
+    "MainWeapon": "/Script/Engine.StaticMesh'/Game/Characters/Skeli_Archer/Bow/SM_SK_Bow.SM_SK_Bow'",
+    "OffhandWeapon": "None",
+    "BackpackItem": "/Script/Engine.StaticMesh'/Game/Characters/Skeli_Archer/Quiver/SM_SK_Quiever_Full.SM_SK_Quiever_Full'",
+    "ProjectileClass": "/Script/Engine.BlueprintGeneratedClass'/Game/Characters/Skeli_Archer/Blueprints/BP_SK_Arrow.BP_SK_Arrow_C'",
+    "RangedWeapon": "None",
+    "RangedWeaponAnimClass": "None",
+    "MeleeActionClass": "None",
+    "RangedActionClass": "/Script/CoreUObject.Class'/Script/TheGame.TGCombatAction_Ranged'",
+    "UnitClass": "/Script/Engine.BlueprintGeneratedClass'/Game/Characters/Skeli_Archer/Blueprints/BP_Skeli_Archer.BP_Skeli_Archer_C'",
+    "AttackMontage": "/Script/Engine.AnimMontage'/Game/Characters/Skeli_Archer/Animations/SKA_AM_ArcheryShot.SKA_AM_ArcheryShot'",
+    "HitMontage": "None",
+    "DeathMontage": "None"
+  }
+]

@@ -26,6 +26,11 @@ public class TheGame : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetRegistry" });
+		}
+
 		PublicIncludePaths.AddRange(new string[] {
 			"TheGame",
 			"TheGame/Variant_Strategy",

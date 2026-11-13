@@ -1,0 +1,17 @@
+{
+  "button": "Btn_Close",
+  "before": [
+    1210.0,
+    7.0
+  ],
+  "after": [
+    1270.0,
+    -30.0
+  ],
+  "size_unchanged": [
+    132.0,
+    132.0
+  ],
+  "z_order_unchanged": 8,
+  "no_handlers_added": true
+}

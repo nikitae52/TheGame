@@ -33,6 +33,10 @@ struct FHexTileData
 	
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
 	bool bIsWalkable = true;
+
+	// Distinguishes generated obstacles from invalid terrain for constructor previews.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	bool bIsRandomObstacle = false;
 	
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
 	class ATGUnit* OccupyingUnit = nullptr;
