@@ -1,0 +1,159 @@
+{
+  "world": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "checks": {
+    "wall_detour": {
+      "expected_reachable": true,
+      "valid": true,
+      "partial": false,
+      "fully_reachable": true,
+      "passed": true,
+      "points": [
+        [
+          -2400.0,
+          -1900.0,
+          10.0
+        ],
+        [
+          -2641.0,
+          -646.0,
+          10.0
+        ],
+        [
+          -2622.0,
+          -570.0,
+          10.0
+        ],
+        [
+          -1800.0,
+          200.0,
+          10.0
+        ]
+      ]
+    },
+    "narrow_passage": {
+      "expected_reachable": true,
+      "valid": true,
+      "partial": false,
+      "fully_reachable": true,
+      "passed": true,
+      "points": [
+        [
+          -730.0,
+          650.0,
+          10.0
+        ],
+        [
+          -730.0,
+          2150.0,
+          10.0
+        ]
+      ]
+    },
+    "closed_courtyard": {
+      "expected_reachable": false,
+      "valid": true,
+      "partial": true,
+      "fully_reachable": false,
+      "passed": true,
+      "points": [
+        [
+          -2400.0,
+          -1900.0,
+          10.0
+        ],
+        [
+          -0.0,
+          -988.0,
+          10.0
+        ],
+        [
+          627.0,
+          -133.0,
+          10.0
+        ],
+        [
+          988.0,
+          -114.0,
+          10.0
+        ],
+        [
+          1213.8243626062322,
+          -119.37677053824362,
+          10.0
+        ]
+      ]
+    },
+    "isolated_island": {
+      "expected_reachable": false,
+      "valid": true,
+      "partial": true,
+      "fully_reachable": false,
+      "passed": true,
+      "points": [
+        [
+          -2400.0,
+          -1900.0,
+          10.0
+        ],
+        [
+          -988.0,
+          -988.0,
+          10.0
+        ],
+        [
+          627.0,
+          -133.0,
+          10.0
+        ],
+        [
+          988.0,
+          -0.0,
+          10.0
+        ],
+        [
+          2888.0,
+          1000.0,
+          10.0
+        ]
+      ]
+    }
+  },
+  "projection": {
+    "start": [
+      -2400.0,
+      -1900.0,
+      10.0
+    ],
+    "detour": [
+      -1800.0,
+      200.0,
+      10.0
+    ],
+    "courtyard": [
+      1200.0,
+      -700.0,
+      10.0
+    ],
+    "passage_entry": [
+      -730.0,
+      650.0,
+      10.0
+    ],
+    "passage_exit": [
+      -730.0,
+      2150.0,
+      10.0
+    ],
+    "island": [
+      4200.0,
+      1000.0,
+      10.0
+    ]
+  },
+  "all_targets_on_navmesh": true,
+  "passed": true,
+  "game_mode_defaults": {
+    "pawn": "/Game/Tests/GilbertLumi/IdleStance01/System/BP_Gilbert_LocomotionPlayer.BP_Gilbert_LocomotionPlayer_C",
+    "controller": "/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C"
+  }
+}

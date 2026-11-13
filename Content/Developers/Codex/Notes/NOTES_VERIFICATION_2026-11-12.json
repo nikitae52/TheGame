@@ -1,11 +1,12 @@
 {
   "date": "2026-11-12",
-  "user_messages": 27,
-  "assistant_final_answers": 23,
-  "verbatim_messages_checked": 50,
-  "transcript_sha256": "d16d7f945ed66af16e619a37799a048ef64bf47b2871034036cf59b8bc698b1e",
-  "last_graph_wiring_checked": true,
-  "active_nodes": 37,
-  "blueprint_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
-  "runtime_after_last_manual_fix_verified": false
+  "user_messages": 35,
+  "assistant_final_answers": 30,
+  "verbatim_messages_checked": 65,
+  "transcript_sha256": "9673a7b537bd001c4a078d20604aaea7e2343d5d8a022722b14d889beb71972f",
+  "historical_graph_audit_scope": "Before the battle hookup; retained unchanged, not a fresh audit",
+  "historical_active_nodes": 37,
+  "cpp_build": "Succeeded",
+  "battle_cycle_with_autovictory_confirmed_by_user": true,
+  "ordinary_victory_runtime_verified": false
 }
