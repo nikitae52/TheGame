@@ -1,0 +1,8 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "speed": 250.0,
+  "nav_path_valid": true,
+  "nav_path_partial": false,
+  "nav_points": 2,
+  "runtime_passed": true
+}

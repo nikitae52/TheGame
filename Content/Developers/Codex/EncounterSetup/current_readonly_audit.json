@@ -1,0 +1,996 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "errors": [],
+  "speed": 150.0,
+  "nodes": [
+    {
+      "name": "K2Node_Event_0",
+      "title": "Event BeginPlay",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_0.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_Event_1",
+      "title": "Event ActorBeginOverlap",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OtherActor",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_Event_2",
+      "title": "Event Tick",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_4.execute"
+          ]
+        },
+        {
+          "name": "DeltaSeconds",
+          "value": "0.0",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_AIMoveTo_0",
+      "title": "AI MoveTo",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_1.else",
+            "K2Node_VariableSet_4.then"
+          ]
+        },
+        {
+          "name": "Pawn",
+          "value": "",
+          "links": [
+            "K2Node_Self_0.self"
+          ]
+        },
+        {
+          "name": "Destination",
+          "value": "0, 0, 0",
+          "links": []
+        },
+        {
+          "name": "TargetActor",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "AcceptanceRadius",
+          "value": "120.0",
+          "links": []
+        },
+        {
+          "name": "bStopOnOverlap",
+          "value": "true",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OnSuccess",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        },
+        {
+          "name": "OnFail",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        },
+        {
+          "name": "MovementResult",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_0",
+      "title": "Delay",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.OnSuccess",
+            "K2Node_AIMoveTo_0.OnFail",
+            "K2Node_IfThenElse_0.then"
+          ]
+        },
+        {
+          "name": "Duration",
+          "value": "0.3",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_1.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_1",
+      "title": "GetPlayerCharacter",
+      "pins": [
+        {
+          "name": "PlayerIndex",
+          "value": "0",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.TargetActor",
+            "K2Node_CallFunction_9.OtherActor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_Self_0",
+      "title": "Self-Reference",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.Pawn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_ComponentBoundEvent_0",
+      "title": "On Component Begin Overlap (DetectionZone)",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_0.execute"
+          ]
+        },
+        {
+          "name": "OverlappedComponent",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OtherActor",
+          "value": "",
+          "links": [
+            "K2Node_PromotableOperator_0.A"
+          ]
+        },
+        {
+          "name": "OtherComp",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OtherBodyIndex",
+          "value": "0",
+          "links": []
+        },
+        {
+          "name": "bFromSweep",
+          "value": "false",
+          "links": []
+        },
+        {
+          "name": "SweepResult",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_2",
+      "title": "GetPlayerPawn",
+      "pins": [
+        {
+          "name": "PlayerIndex",
+          "value": "0",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_PromotableOperator_0.B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_PromotableOperator_0",
+      "title": "Equal (Object)",
+      "pins": [
+        {
+          "name": "A",
+          "value": "",
+          "links": [
+            "K2Node_ComponentBoundEvent_0.OtherActor"
+          ]
+        },
+        {
+          "name": "B",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_2.ReturnValue"
+          ]
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_0.Condition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_IfThenElse_0",
+      "title": "Branch",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_ComponentBoundEvent_0.then"
+          ]
+        },
+        {
+          "name": "Condition",
+          "value": "true",
+          "links": [
+            "K2Node_PromotableOperator_0.ReturnValue"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        },
+        {
+          "name": "else",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_3",
+      "title": "Get Actor Location",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_VariableSet_0.Home Location"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableSet_0",
+      "title": "Set Home Location",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_Event_0.then"
+          ]
+        },
+        {
+          "name": "Home Location",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_CallFunction_3.ReturnValue"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "Output_Get",
+          "value": "0, 0, 0",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_IfThenElse_1",
+      "title": "Branch",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.then"
+          ]
+        },
+        {
+          "name": "Condition",
+          "value": "true",
+          "links": [
+            "K2Node_VariableGet_0.IsReturning"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "else",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableGet_0",
+      "title": "Get IsReturning",
+      "pins": [
+        {
+          "name": "IsReturning",
+          "value": "false",
+          "links": [
+            "K2Node_IfThenElse_1.Condition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_4",
+      "title": "Get Actor Location",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_CallFunction_5.V1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableGet_1",
+      "title": "Get Home Location",
+      "pins": [
+        {
+          "name": "Home Location",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_CallFunction_5.V2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_5",
+      "title": "Distance (Vector)",
+      "pins": [
+        {
+          "name": "V1",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_CallFunction_4.ReturnValue"
+          ]
+        },
+        {
+          "name": "V2",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_VariableGet_1.Home Location"
+          ]
+        },
+        {
+          "name": "ReturnValue",
+          "value": "0.0",
+          "links": [
+            "K2Node_PromotableOperator_1.A",
+            "K2Node_PromotableOperator_6.A"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_PromotableOperator_1",
+      "title": "float > float",
+      "pins": [
+        {
+          "name": "A",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_5.ReturnValue"
+          ]
+        },
+        {
+          "name": "B",
+          "value": "1000.000000",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_2.Condition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_IfThenElse_2",
+      "title": "Branch",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_4.else"
+          ]
+        },
+        {
+          "name": "Condition",
+          "value": "true",
+          "links": [
+            "K2Node_PromotableOperator_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_1.execute"
+          ]
+        },
+        {
+          "name": "else",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_IfThenElse_4",
+      "title": "Branch",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_Event_2.then"
+          ]
+        },
+        {
+          "name": "Condition",
+          "value": "true",
+          "links": [
+            "K2Node_VariableGet_2.IsReturning"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_9.execute"
+          ]
+        },
+        {
+          "name": "else",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_2.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableGet_2",
+      "title": "Get IsReturning",
+      "pins": [
+        {
+          "name": "IsReturning",
+          "value": "false",
+          "links": [
+            "K2Node_IfThenElse_4.Condition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableSet_1",
+      "title": "Set IsReturning",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_2.then"
+          ]
+        },
+        {
+          "name": "IsReturning",
+          "value": "true",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_1.execute"
+          ]
+        },
+        {
+          "name": "Output_Get",
+          "value": "false",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_AIMoveTo_1",
+      "title": "AI MoveTo",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_1.then",
+            "K2Node_IfThenElse_8.then"
+          ]
+        },
+        {
+          "name": "Pawn",
+          "value": "",
+          "links": [
+            "K2Node_Self_1.self"
+          ]
+        },
+        {
+          "name": "Destination",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_VariableGet_3.Home Location"
+          ]
+        },
+        {
+          "name": "TargetActor",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "AcceptanceRadius",
+          "value": "30.000000",
+          "links": []
+        },
+        {
+          "name": "bStopOnOverlap",
+          "value": "false",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OnSuccess",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_2.execute"
+          ]
+        },
+        {
+          "name": "OnFail",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_6.execute"
+          ]
+        },
+        {
+          "name": "MovementResult",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_Self_1",
+      "title": "Self-Reference",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_1.Pawn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableGet_3",
+      "title": "Get Home Location",
+      "pins": [
+        {
+          "name": "Home Location",
+          "value": "0, 0, 0",
+          "links": [
+            "K2Node_AIMoveTo_1.Destination"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableSet_2",
+      "title": "Set IsReturning",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_1.OnSuccess"
+          ]
+        },
+        {
+          "name": "IsReturning",
+          "value": "false",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "Output_Get",
+          "value": "false",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_6",
+      "title": "Delay",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_1.OnFail"
+          ]
+        },
+        {
+          "name": "Duration",
+          "value": "1.000000",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_8.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_9",
+      "title": "GetDistanceTo",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OtherActor",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "ReturnValue",
+          "value": "0.0",
+          "links": [
+            "K2Node_PromotableOperator_4.A",
+            "K2Node_PromotableOperator_5.A"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_PromotableOperator_4",
+      "title": "float > float",
+      "pins": [
+        {
+          "name": "A",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_9.ReturnValue"
+          ]
+        },
+        {
+          "name": "B",
+          "value": "1200.000000",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CommutativeAssociativeBinaryOperator_1",
+      "title": "AND Boolean",
+      "pins": [
+        {
+          "name": "A",
+          "value": "false",
+          "links": [
+            "K2Node_PromotableOperator_5.ReturnValue"
+          ]
+        },
+        {
+          "name": "B",
+          "value": "false",
+          "links": [
+            "K2Node_PromotableOperator_6.ReturnValue"
+          ]
+        },
+        {
+          "name": "ReturnValue",
+          "value": "false",
+          "links": [
+            "K2Node_IfThenElse_9.Condition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_IfThenElse_8",
+      "title": "Branch",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_6.then"
+          ]
+        },
+        {
+          "name": "Condition",
+          "value": "true",
+          "links": [
+            "K2Node_VariableGet_5.IsReturning"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_1.execute"
+          ]
+        },
+        {
+          "name": "else",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableGet_5",
+      "title": "Get IsReturning",
+      "pins": [
+        {
+          "name": "IsReturning",
+          "value": "false",
+          "links": [
+            "K2Node_IfThenElse_8.Condition"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_PromotableOperator_5",
+      "title": "float < float",
+      "pins": [
+        {
+          "name": "A",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_9.ReturnValue"
+          ]
+        },
+        {
+          "name": "B",
+          "value": "300.000000",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_CommutativeAssociativeBinaryOperator_1.A"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_IfThenElse_9",
+      "title": "Branch",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_4.then"
+          ]
+        },
+        {
+          "name": "Condition",
+          "value": "true",
+          "links": [
+            "K2Node_CommutativeAssociativeBinaryOperator_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_4.execute"
+          ]
+        },
+        {
+          "name": "else",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableSet_4",
+      "title": "Set IsReturning",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_IfThenElse_9.then"
+          ]
+        },
+        {
+          "name": "IsReturning",
+          "value": "false",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.execute"
+          ]
+        },
+        {
+          "name": "Output_Get",
+          "value": "false",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_PromotableOperator_6",
+      "title": "float < float",
+      "pins": [
+        {
+          "name": "A",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_5.ReturnValue"
+          ]
+        },
+        {
+          "name": "B",
+          "value": "800.000000",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_CommutativeAssociativeBinaryOperator_1.B"
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "DetectionZone_GEN_VARIABLE",
+      "radius": 300.0,
+      "scale": "<Struct 'Vector' (0x000001A2C8DC94B0) {x: 1.000000, y: 1.000000, z: 1.000000}>",
+      "overlap": true,
+      "pawn_response": "<CollisionResponseType.ECR_OVERLAP: 1>"
+    }
+  ]
+}

@@ -34,6 +34,7 @@ public:
 
     void ExplorationReady();
     void BattleReady();
+    UFUNCTION(BlueprintPure, Category="Prototype")
     bool IsDefeated(FName Id) const { return DefeatedEncounters.Contains(Id); }
     bool IsInBattle() const { return bInBattle; }
     int32 GetVictoryCount() const { return VictoryCount; }

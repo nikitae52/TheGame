@@ -1,0 +1,198 @@
+{
+  "blueprint_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "nav_bounds": "(<Struct 'Vector' (0x000001A1742947E0) {x: 500.000000, y: 0.000000, z: 150.000000}>, <Struct 'Vector' (0x000001A174294BF0) {x: 1600.000000, y: 1400.000000, z: 300.000000}>)",
+  "nav_system": "<Object '/Game/Prototype/Maps/L_Exploration.L_Exploration:NavigationSystemV1_0' (0x000001A1A0B34800) Class 'NavigationSystemV1'>",
+  "nodes": [
+    {
+      "title": "Event BeginPlay",
+      "name": "K2Node_Event_0",
+      "position": "<Struct 'IntPoint' (0x000001A11775C8A8) {x: 0, y: 0}>",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Event ActorBeginOverlap",
+      "name": "K2Node_Event_1",
+      "position": "<Struct 'IntPoint' (0x000001A11775D930) {x: 0, y: 950}>",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OtherActor",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "title": "Event Tick",
+      "name": "K2Node_Event_2",
+      "position": "<Struct 'IntPoint' (0x000001A11775D670) {x: 0, y: 750}>",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "DeltaSeconds",
+          "value": "0.0",
+          "links": []
+        }
+      ]
+    },
+    {
+      "title": "AI MoveTo",
+      "name": "K2Node_AIMoveTo_0",
+      "position": "<Struct 'IntPoint' (0x000001A11775DEF0) {x: 680, y: 0}>",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.then"
+          ]
+        },
+        {
+          "name": "Pawn",
+          "value": "",
+          "links": [
+            "K2Node_Self_0.self"
+          ]
+        },
+        {
+          "name": "Destination",
+          "value": "0, 0, 0",
+          "links": []
+        },
+        {
+          "name": "TargetActor",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "AcceptanceRadius",
+          "value": "120.0",
+          "links": []
+        },
+        {
+          "name": "bStopOnOverlap",
+          "value": "true",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "OnSuccess",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        },
+        {
+          "name": "OnFail",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        },
+        {
+          "name": "MovementResult",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "title": "Delay",
+      "name": "K2Node_CallFunction_0",
+      "position": "<Struct 'IntPoint' (0x000001A11775D800) {x: 320, y: 0}>",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_Event_0.then",
+            "K2Node_AIMoveTo_0.OnSuccess",
+            "K2Node_AIMoveTo_0.OnFail"
+          ]
+        },
+        {
+          "name": "Duration",
+          "value": "0.3",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "GetPlayerCharacter",
+      "name": "K2Node_CallFunction_1",
+      "position": "<Struct 'IntPoint' (0x000001A11775E488) {x: 300, y: 350}>",
+      "pins": [
+        {
+          "name": "PlayerIndex",
+          "value": "0",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.TargetActor"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Self-Reference",
+      "name": "K2Node_Self_0",
+      "position": "<Struct 'IntPoint' (0x000001A11775A9A8) {x: 320, y: 230}>",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": [
+            "K2Node_AIMoveTo_0.Pawn"
+          ]
+        }
+      ]
+    }
+  ]
+}

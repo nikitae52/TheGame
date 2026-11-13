@@ -1,0 +1,132 @@
+Log started at 06.11.2026 0:03:30 (2026-11-05T23:03:30Z)
+Resolved project argument C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject to C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject
+No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Configuration will be read from:
+  C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Saved\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\docs\native_build.log
+
+Setting temp directory to 'C:\Users\Orsted\AppData\Local\Temp\UnrealBuildTool\eb6d2d82'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+Found Windows 10 SDK version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Found Universal CRT version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Win64 Installed SDK(s): MinVersion_Sdk=10.0.19041.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.26100.0, Version_AutoSdk=10.0.22621.0, CurrentVersion_AutoSdk=
+        Registering build platform: Win64 - buildable: True
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+Command line: "C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\tools\WorkspaceBuild\bin\Debug\net10.0\WorkspaceBuild.dll" "C:\Program Files\Epic Games\UE_5.8\Engine" "C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype" TheGameEditor Win64 Development "-rootdirectory=C:\Program Files\Epic Games\UE_5.8" "-Project=C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\TheGame.uproject" "-Log=C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\docs\native_build.log" -NoEngineChanges -NoHotReloadFromIDE -NoUBA -NoXGE -NoSNDBS -NoFASTBuild -MaxParallelActions=1
+Executing up to 1 actions based on MaxProcessorCount override
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
+C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Config\DefaultEngine.ini has been modified since makefile was built.
+Invalidating makefile for TheGameEditor (DefaultEngine.ini modified)
+Available x64 toolchains (1):
+ * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
+    (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
+Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
+Compiler: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cl.exe
+Linker: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\link.exe
+Library Manager: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\link.exe
+Resource Compiler: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\rc.exe
+Resource Converter: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cvtres.exe
+Using EngineIncludeOrderVersion.Unreal5_8 for target TheGameEditor.Target.cs
+Building UnrealEditor - TheGameEditor - Win64 - Development
+VerseVMBytecodeGenerator.Generate, generating CPP headers in: 'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMBytecodeOps.gen.h'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMBytecodesAndCaptures.gen.h'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMMakeCapturesFuncs.gen.h'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMCaptureSwitch.gen.h'
+Generated code is up to date.
+Found 5 shared PCH headers (listed in order of preference):
+	UnrealEd
+	Engine
+	Slate
+	CoreUObject
+	Core
+Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib
+Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Binaries\Win64\UnrealEditor-TheGame.pdb
+Building TheGameEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.51.36260 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Warning: Visual Studio compiler 14.51.36260 is not a preferred version
+[Adaptive Build] Excluded from TheGame unity file: TheGame.cpp, TheGameCharacter.cpp, TheGameGameMode.cpp, TheGamePlayerController.cpp, JRPGPrototype.cpp, TGCombatAction_Base.cpp, TGCombatAction_Melee.cpp, TGCombatAction_Ranged.cpp, TGEffect.cpp, TGEffect_Burning.cpp, TGEffect_Frostbite.cpp, TGEffect_FrozenRoot.cpp, TGEffect_Haste.cpp, TGEffect_Poison.cpp, TGEffect_Wet.cpp, TGGameMode.cpp, TGHexGridManager.cpp, TGIntroPromptWidget.cpp, TGIntroScreen.cpp, TGMainMenuWidget.cpp, TGPlayerController.cpp, TGProjectile.cpp, TGSpell.cpp, TGSpell_FirePillar.cpp, TGSpell_FrostMissile.cpp, TGSpell_Haste.cpp, TGSpell_Oil.cpp, TGSpell_Poison.cpp, TGSpell_Rain.cpp, TGUnit.cpp, StrategyGameMode.cpp, StrategyPawn.cpp, StrategyPlayerController.cpp, StrategyUnit.cpp, StrategyHUD.cpp, StrategyUI.cpp, TwinStickCharacter.cpp, TwinStickGameMode.cpp, TwinStickPlayerController.cpp, TwinStickAIController.cpp, TwinStickNPC.cpp, TwinStickNPCDestruction.cpp, TwinStickSpawner.cpp, TwinStickStateTreeUtility.cpp, TwinStickAoEAttack.cpp, TwinStickPickup.cpp, TwinStickProjectile.cpp, TwinStickUI.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 4 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 15,25 GB physical, 35,88 GB/47,94 GB committed
+  UBA Storage capacity 40 GB
+  UBA RootDir C:\Users\Orsted\Documents\Unreal Projects\JRPGPrototype\Saved\BuildAccelerator
+Cache bucket 1109350046 used. Action: Compile [x64] JRPGPrototype.cpp ()
+Cache bucket 416513229 used. Action: Link [x64] UnrealEditor-TheGame.dll ()
+All processes queued
+[1/4] Compile [x64] JRPGPrototype.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[2/4] Link [x64] UnrealEditor-TheGame.dll [NoUba]
+[3/4] Link [x64] UnrealEditor-TheGame.lib [NoUba]
+[4/4] WriteMetadata TheGameEditor.target [NoUba]
+
+Some action result store tasks did not succeed
+Total time in Unreal Build Accelerator local executor: 34.08 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Timeline:
+[  0.000]  +0.840 Main
+   0.043          [  0.043]  +0.186 Apply XmlConfig
+   0.258          [  0.257]  +0.246 AddTelemetry
+   0.561          [  0.560]  +0.279 RegisterPlatforms
+[  0.879]  +0.090 ParseCommandLine
+[  1.098]  +0.711 LoadMakefile
+[  1.841]  +0.005 FindPlugins
+   1.841          [  0.000]  +0.157 EngineRulesPlugins
+   1.851             0.010          [  0.010]  +0.408 MakefileValid
+[  1.846]  +0.458 <unknown>
+[  2.305]  +0.066 ProjectRulesAssembly
+[  2.371]  +0.147 CreateTargetRules
+[  2.585]  +0.019 CppDependencyCache
+[  2.611]  +3.376 TheGameEditor Win64 Development
+   2.611          [  0.000]  +1.473 <unknown>
+   4.085          [  1.473]  +0.131 UHTModules
+   4.216          [  1.604]  +0.312 <unknown>
+   4.529          [  1.917]  +0.067 UHTManifest
+   4.598          [  1.986]  +0.039 UHTTimestamps
+   4.637          [  2.025]  +1.304 <unknown>
+   5.941          [  3.329]  +0.000 WaitOnWrites
+[  5.988]  +0.693 SavingMakefile
+   5.989          [  0.000]  +0.004 UHTWait
+   6.023          [  0.034]  +0.036 CppDependencyCache
+   6.059          [  0.071]  +0.120 Preparing ActionGraph
+   6.070             0.082          [  0.011]  +0.012 LinkActions
+   6.083             0.095          [  0.023]  +0.000 GatherPrerequisiteActions
+   6.085             0.096          [  0.025]  +0.000 CppDependencyCacheWait
+   6.086             0.097          [  0.026]  +0.069 GatherOutdatedActions
+   6.160             0.171          [  0.100]  +0.006 LinkActions
+   6.167             0.178          [  0.107]  +0.002 DeleteOutdatedProducedItems
+   6.169             0.181          [  0.109]  +0.010 SaveActionHistory
+   6.180             0.191          [  0.120]  +0.000 CreateDirectoriesForProducedItems
+   6.191          [  0.202]  +0.360 GarbageCollect
+[  6.681] +33.595 <unknown>
+[ 40.276]  +0.000 Deploying targets
+[ 40.277]  +0.000 DisconnectCache
+[ 40.279]  +0.000 SaveCasTable
+[ 40.282]  +0.112 Saving caches
+[ 40.395]  +0.000 TelemetryService.FlushEvents
+[ 40.397]
+
+Result: Succeeded
+Total execution time: 40.40 seconds

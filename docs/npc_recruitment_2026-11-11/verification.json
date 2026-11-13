@@ -1,0 +1,7 @@
+{
+  "neck_error_cm": 1.5219128225458893e-05,
+  "socket": "neck_01",
+  "head_transform": "<Struct 'Transform' (0x000002B37BA94E70) {rotation: {x: 0.087853, y: 0.701628, z: -0.087853, w: 0.701628}, translation: {x: -141.085260, y: 37.650891, z: -0.000003}, scale3d: {x: 1.000000, y: 1.000000, z: 1.000000}}>",
+  "body_animation": "<Struct 'SingleAnimationPlayData' (0x000002B4A744D330) {anim_to_play: \"/Script/Engine.AnimSequence'/Game/Meshes/Ranger_mesh/Animations/royal_idle.royal_idle'\", saved_looping: True, saved_playing: True, saved_position: 0.000000, saved_play_rate: 1.000000}>",
+  "blueprint_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+}

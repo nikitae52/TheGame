@@ -1,0 +1,63 @@
+{
+  "map": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground",
+  "game_mode": "/Game/Prototype/NavigationTest/Blueprints/BP_NavigationPlaygroundGameMode",
+  "previous_world": "/Game/Prototype/Maps/L_Exploration.L_Exploration",
+  "actor_count": 30,
+  "geometry": [
+    "MainFloor_60x50m",
+    "Boundary_West",
+    "Boundary_East",
+    "Boundary_South",
+    "Boundary_North",
+    "01_DetourWall",
+    "01_ReachableTarget_BeyondWall",
+    "02_Courtyard_West",
+    "02_Courtyard_East",
+    "02_Courtyard_South",
+    "02_Courtyard_North",
+    "02_UnreachableTarget_ClosedCourtyard",
+    "03_Passage_LeftBlock",
+    "03_Passage_RightBlock",
+    "03_ReachableTarget_BeyondPassage",
+    "04_IslandFloor",
+    "04_UnreachableTarget_Island",
+    "StartMarker"
+  ],
+  "controller": "/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C",
+  "pawn": "/Game/Tests/GilbertLumi/IdleStance01/System/BP_Gilbert_LocomotionPlayer.BP_Gilbert_LocomotionPlayer_C",
+  "click_to_move_implemented": false,
+  "camera_toggle_implemented": false,
+  "targets": {
+    "start": [
+      -2400,
+      -1900,
+      0
+    ],
+    "detour": [
+      -1800,
+      200,
+      0
+    ],
+    "courtyard": [
+      1200,
+      -700,
+      0
+    ],
+    "passage_entry": [
+      -730,
+      650,
+      0
+    ],
+    "passage_exit": [
+      -730,
+      2150,
+      0
+    ],
+    "island": [
+      4200,
+      1000,
+      0
+    ]
+  },
+  "overview_camera": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground:PersistentLevel.CameraActor_0"
+}

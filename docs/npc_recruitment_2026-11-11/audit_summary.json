@@ -1,0 +1,11 @@
+{
+  "recorded_at": "2026-11-11T21:34:48.771766+01:00",
+  "working_project": "FriendGame",
+  "checks": {
+    "/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+    "/Game/Prototype/NPC/BP_RecruiterNPC": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+    "/Game/Prototype/UI/WBP_RecruitmentMenu": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+  },
+  "close_execution_chain_connected": true,
+  "final_runtime_cycle_verified": false
+}
