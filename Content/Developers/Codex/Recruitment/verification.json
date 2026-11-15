@@ -1,0 +1,33 @@
+{
+  "playing": false,
+  "dirty_content": [],
+  "dirty_maps": [],
+  "ui_and_table_unchanged": {
+    "Content/UI/RecruitmentShop/WBP_RecruitmentShop.uasset": true,
+    "Content/UI/RecruitmentShop/WBP_RecruitmentProfile.uasset": true,
+    "Content/UI/RecruitmentShop/WBP_RecruitmentUnitRow.uasset": true,
+    "Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset": true,
+    "Content/DT_HumanUnits.uasset": true
+  },
+  "npc_is_native_recruiter": true,
+  "npc_offers": [
+    [
+      "Human_Archer",
+      40
+    ],
+    [
+      "Human_Guard",
+      60
+    ],
+    [
+      "Human_Peasant",
+      25
+    ]
+  ],
+  "errors": {
+    "UserConstructionScript": [],
+    "EventGraph": []
+  },
+  "runtime_passed": true,
+  "passed": true
+}

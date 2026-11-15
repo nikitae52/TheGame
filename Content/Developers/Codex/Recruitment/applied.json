@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "UserConstructionScript": [],
+    "EventGraph": []
+  },
+  "offers": [
+    {
+      "unit": "Human_Archer",
+      "price": 40
+    },
+    {
+      "unit": "Human_Guard",
+      "price": 60
+    },
+    {
+      "unit": "Human_Peasant",
+      "price": 25
+    }
+  ],
+  "dirty_maps": []
+}

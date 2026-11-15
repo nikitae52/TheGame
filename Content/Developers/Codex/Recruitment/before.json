@@ -1,0 +1,13 @@
+{
+  "playing": false,
+  "dirty_content": [],
+  "dirty_maps": [],
+  "hashes": {
+    "Content/Prototype/NPC/BP_RecruiterNPC.uasset": "92ea2a3682fa7c79c979d6d03cd80022ee44426d1c67ca646daa6274c88829f5",
+    "Content/UI/RecruitmentShop/WBP_RecruitmentShop.uasset": "9559bcb0cb5a93e3b41b6dd53d3f0aa131f1a5a7ebd70bf2c1617caa4f95f32d",
+    "Content/UI/RecruitmentShop/WBP_RecruitmentProfile.uasset": "b73cf83df1b21852916bacca8593bd64f8c26f9b9a6ab8283541ead9da940778",
+    "Content/UI/RecruitmentShop/WBP_RecruitmentUnitRow.uasset": "20528c8319af89d9797e82b6b086c677cf6e1721dcec70365f21e5ce7669285a",
+    "Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset": "46832a6a04cac4b738a2b4de236b84320f363061a51c87576184c257b614992e",
+    "Content/DT_HumanUnits.uasset": "72ae266f34de71f8044dfa100d2a03e644a6ed836b005bcccc4f4fa04c9a555e"
+  }
+}

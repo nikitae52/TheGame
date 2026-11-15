@@ -1,0 +1,334 @@
+#include "TGExplorationHUDSubsystem.h"
+
+#include "JRPGPrototype.h"
+#include "TGClickNavigationComponent.h"
+#include "TGExplorationCameraComponent.h"
+#include "TGExplorationMenuHost.h"
+#include "TGHeroStateSubsystem.h"
+#include "TGRecruiter.h"
+#include "TGRecruitmentShopPresenter.h"
+#include "TGUnit.h"
+#include "QuestJournal/TGQuestJournalPresenter.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/Button.h"
+#include "Components/TextBlock.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "Engine/Texture2D.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "UObject/ConstructorHelpers.h"
+#include "UObject/StructOnScope.h"
+#include "UObject/UnrealType.h"
+#include "TimerManager.h"
+#include "Widgets/SWidget.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogTGExplorationHUD, Log, All);
+
+UTGExplorationHUDSubsystem::UTGExplorationHUDSubsystem()
+{
+    static ConstructorHelpers::FClassFinder<UUserWidget> HUD(TEXT("/Game/UI/OpenWorld/WBP_OpenWorldUI"));
+    static ConstructorHelpers::FClassFinder<UUserWidget> Army(TEXT("/Game/UI/OpenWorld/Army/WBP_HeroArmyPanel"));
+    OpenWorldHUDClass = HUD.Class;
+    ArmyPanelClass = Army.Class;
+    static ConstructorHelpers::FClassFinder<UUserWidget> Book(TEXT("/Game/UI/WBP_Spellbook"));
+    static ConstructorHelpers::FClassFinder<UUserWidget> Shop(TEXT("/Game/UI/RecruitmentShop/WBP_RecruitmentShop"));
+    SpellbookClass=Book.Class;RecruitmentClass=Shop.Class;
+    static ConstructorHelpers::FObjectFinder<UTexture2D> EmptyArtwork(TEXT("/Game/UI/UI_Images/OpenWorldUI/ArmyUI/WBG_Темно-синя_шкіряна_вставка_з_квітковим_тисненням"));
+    EmptyArmyPortrait=EmptyArtwork.Object;
+}
+
+void UTGExplorationHUDSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+    Super::Initialize(Collection);
+    FWorldDelegates::OnWorldBeginTearDown.AddUObject(this, &ThisClass::OnWorldBeginTearDown);
+}
+
+bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
+{
+    if (!PC || PC->GetLocalPlayer() != GetLocalPlayer() || !PC->IsLocalController()
+        || !PC->GetWorld() || !PC->GetWorld()->IsGameWorld()) return false;
+    if (const auto* GI = PC->GetGameInstance<UJRPGPrototypeGameInstance>(); GI && GI->IsInBattle()) return false;
+    if (OwnerController.Get() == PC && IsValid(OpenWorldHUD) && IsValid(ArmyPanel)
+        && OpenWorldHUD->IsInViewport() && ArmyPanel->IsInViewport()) return true;
+    HideHUD();
+    if (!OpenWorldHUDClass || !ArmyPanelClass)
+    {
+        UE_LOG(LogTGExplorationHUD, Error, TEXT("Open-world HUD or army panel class is missing."));
+        return false;
+    }
+    OwnerController = PC;
+    OpenWorldHUD = CreateWidget<UUserWidget>(PC, OpenWorldHUDClass);
+    ArmyPanel = CreateWidget<UUserWidget>(PC, ArmyPanelClass);
+    if (!OpenWorldHUD || !ArmyPanel)
+    {
+        HideHUD();
+        return false;
+    }
+    OpenWorldHUD->SetIsFocusable(false);
+    OpenWorldHUD->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+    ArmyPanel->SetIsFocusable(false);
+    // Reset presentation before applying the current campaign's army snapshot.
+    if (UFunction* Clear = ArmyPanel->FindFunction(TEXT("ClearAllSlots"))) ArmyPanel->ProcessEvent(Clear, nullptr);
+    // Keep the journal/book launchers reachable above modal backdrops for repeated clicks.
+    OpenWorldHUD->AddToPlayerScreen(10000);
+    ArmyPanel->AddToPlayerScreen(20);
+    if (!ApplyArmyPanelVisibility())
+    {
+        HideHUD();
+        return false;
+    }
+    // Existing Construct also binds this. AddUniqueDynamic in the presenter prevents duplicates.
+    UTGQuestJournalLibrary::BindOpenWorldJournalButton(OpenWorldHUD);
+    if(auto* Button=Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Spellbook"))))
+        Button->OnClicked.AddUniqueDynamic(this,&ThisClass::ToggleSpellbook);
+    bHUDShown = true;
+    ObservedHeroState=UTGHeroStateLibrary::GetHeroState(PC);
+    if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.AddUniqueDynamic(this,&ThisClass::RefreshHeroStatePresentation);
+    RefreshHeroStatePresentation();
+    UE_LOG(LogTGExplorationHUD, Display, TEXT("EXPLORATION_HUD_SHOWN map=%s party_visible=%d"),
+        *PC->GetWorld()->GetMapName(), bArmyPanelVisible);
+    return true;
+}
+
+bool UTGExplorationHUDSubsystem::ApplyArmyPanelVisibility()
+{
+    UFunction* Function = ArmyPanel ? ArmyPanel->FindFunction(TEXT("SetPanelVisible")) : nullptr;
+    FBoolProperty* Visible = Function ? FindFProperty<FBoolProperty>(Function, TEXT("Visible")) : nullptr;
+    if (!Function || !Visible)
+    {
+        UE_LOG(LogTGExplorationHUD, Error, TEXT("Army panel is missing SetPanelVisible(Visible)."));
+        return false;
+    }
+    FStructOnScope Parameters(Function);
+    Visible->SetPropertyValue_InContainer(Parameters.GetStructMemory(), bArmyPanelVisible);
+    ArmyPanel->ProcessEvent(Function, Parameters.GetStructMemory());
+    return true;
+}
+
+void UTGExplorationHUDSubsystem::ReleasePointerLookLock()
+{
+    if (APlayerController* PC = OwnerController.Get(); PC && bOwnsPointerLookLock) PC->SetIgnoreLookInput(false);
+    bOwnsPointerLookLock = false;
+    bPointerFreed = false;
+}
+
+void UTGExplorationHUDSubsystem::HideHUD()
+{
+    if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.RemoveDynamic(this,&ThisClass::RefreshHeroStatePresentation);
+    ObservedHeroState.Reset();
+    CloseMenuForTravel();
+    // Finish pending next-tick restoration while the old controller/world still exists.
+    if (auto* Journal = GetLocalPlayer()->GetSubsystem<UTGQuestJournalPresenter>()) Journal->CloseForTravel();
+    ReleasePointerLookLock();
+    if (IsValid(OpenWorldHUD)) OpenWorldHUD->RemoveFromParent();
+    if (IsValid(ArmyPanel)) ArmyPanel->RemoveFromParent();
+    OpenWorldHUD = nullptr;
+    ArmyPanel = nullptr;
+    OwnerController.Reset();
+    bHUDShown = false;
+}
+
+bool UTGExplorationHUDSubsystem::OpenMenu(TSubclassOf<UUserWidget> Class,FName CloseButton)
+{
+    auto* PC=OwnerController.Get();
+    if(!bHUDShown||!PC||!Class)return false;
+    if(const auto* GI=PC->GetGameInstance<UJRPGPrototypeGameInstance>();GI&&GI->IsInBattle())return false;
+    if(auto* Journal=GetLocalPlayer()->GetSubsystem<UTGQuestJournalPresenter>())Journal->CloseForTravel();
+    CloseMenuForTravel();
+    ActiveMenu=CreateWidget<UUserWidget>(PC,Class);
+    MenuHost=CreateWidget<UTGExplorationMenuHost>(PC);
+    if(!ActiveMenu||!MenuHost){CloseMenuForTravel();return false;}
+    MenuHost->SetMenuContent(ActiveMenu,CloseButton);
+    MenuHost->OnCloseRequested.AddUObject(this,&ThisClass::CloseMenu);
+    MenuHost->AddToPlayerScreen(9000);
+    // The shop fills this corner; keep its profile unobscured by the exploration HUD.
+    if(Class==RecruitmentClass&&OpenWorldHUD)OpenWorldHUD->SetVisibility(ESlateVisibility::Collapsed);
+    // There is no learned-spell source on the exploration controller yet. Clear designer cards.
+    if(Class==SpellbookClass)
+    {
+        if(auto* Spells=FindFProperty<FArrayProperty>(ActiveMenu->GetClass(),TEXT("PlayerSpells")))
+            FScriptArrayHelper(Spells,Spells->ContainerPtrToValuePtr<void>(ActiveMenu)).EmptyValues();
+        if(auto* Refresh=ActiveMenu->FindFunction(TEXT("UpdateBookPages")))ActiveMenu->ProcessEvent(Refresh,nullptr);
+    }
+    MenuInput.CaptureAndLock(PC,MenuHost);
+    RefreshHeroStatePresentation();
+    return true;
+}
+
+void UTGExplorationHUDSubsystem::RefreshHeroStatePresentation()
+{
+    auto* State=ObservedHeroState.Get();
+    if(!State)return;
+    if(ArmyPanel)
+    {
+        if(auto* Clear=ArmyPanel->FindFunction(TEXT("ClearAllSlots")))ArmyPanel->ProcessEvent(Clear,nullptr);
+        auto* Set=ArmyPanel->FindFunction(TEXT("SetSlotData"));
+        auto* Index=Set?FindFProperty<FIntProperty>(Set,TEXT("SlotIndex")):nullptr;
+        auto* Portrait=Set?FindFProperty<FObjectPropertyBase>(Set,TEXT("Portrait")):nullptr;
+        auto* Count=Set?FindFProperty<FIntProperty>(Set,TEXT("UnitCount")):nullptr;
+        auto* Occupied=Set?FindFProperty<FBoolProperty>(Set,TEXT("IsOccupied")):nullptr;
+        if(Index&&Portrait&&Count&&Occupied)
+        {
+            const auto Army=State->GetArmy();
+            for(int32 Slot=0;Slot<Army.Num();++Slot)
+            {
+                const auto* Row=State->FindUnitData(Army[Slot].UnitId);
+                FStructOnScope Params(Set);auto* Memory=Params.GetStructMemory();
+                Index->SetPropertyValue_InContainer(Memory,Slot);
+                // A missing unit portrait must not hide a real stack's count.
+                Portrait->SetObjectPropertyValue_InContainer(Memory,Row&&Row->UnitPortrait?Row->UnitPortrait:EmptyArmyPortrait.Get());
+                Count->SetPropertyValue_InContainer(Memory,Army[Slot].Count);
+                Occupied->SetPropertyValue_InContainer(Memory,true);
+                ArmyPanel->ProcessEvent(Set,Memory);
+            }
+        }
+        else UE_LOG(LogTGExplorationHUD,Error,TEXT("Army panel is missing SetSlotData(SlotIndex,Portrait,UnitCount,IsOccupied)."));
+    }
+}
+
+void UTGExplorationHUDSubsystem::ToggleSpellbook()
+{
+    if(ActiveMenu&&ActiveMenu->IsA(SpellbookClass)){CloseMenu();return;}
+    OpenMenu(SpellbookClass,TEXT("Btn_CloseBook"));
+}
+
+bool UTGExplorationHUDSubsystem::OpenRecruitment(AActor* Recruiter)
+{
+    auto* PC=OwnerController.Get();
+    auto* Seller=Cast<ATGRecruiter>(Recruiter);
+    if(!IsValid(Seller)||!Seller->bTradingEnabled||!PC||Recruiter->GetWorld()!=PC->GetWorld()||!PC->GetPawn())return false;
+    // Use the existing NPC overlap reference, and reject stale references after leaving its zone.
+    if(!Recruiter->IsOverlappingActor(PC->GetPawn()))return false;
+    if(ActiveMenu&&ActiveMenu->IsA(RecruitmentClass)&&ShopPresenter&&ShopPresenter->IsForRecruiter(Seller))return true;
+    if(!OpenMenu(RecruitmentClass,TEXT("Btn_Close")))return false;
+    ShopPresenter=NewObject<UTGRecruitmentShopPresenter>(this);
+    if(!ShopPresenter->Initialize(ActiveMenu,PC,Seller)){CloseMenu();return false;}
+    return true;
+}
+
+void UTGExplorationHUDSubsystem::CloseMenu()
+{
+    if(ShopPresenter){ShopPresenter->Shutdown();ShopPresenter=nullptr;}
+    if(!MenuHost)return;
+    auto* Closing=MenuHost.Get();MenuHost=nullptr;ActiveMenu=nullptr;
+    if(OpenWorldHUD)OpenWorldHUD->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+    Closing->OnCloseRequested.RemoveAll(this);Closing->RemoveFromParent();
+    // Keep UIOnly until the closing mouse-up has finished, avoiding a world click-through.
+    if(auto* World=MenuInput.GetWorld())MenuRestoreTimer=World->GetTimerManager().SetTimerForNextTick(
+        FTimerDelegate::CreateUObject(this,&ThisClass::RestoreMenuInput));
+    else RestoreMenuInput();
+}
+
+void UTGExplorationHUDSubsystem::RestoreMenuInput()
+{
+    if(auto* World=MenuInput.GetWorld())World->GetTimerManager().ClearTimer(MenuRestoreTimer);
+    MenuInput.Restore();
+}
+
+void UTGExplorationHUDSubsystem::CloseMenuForTravel()
+{
+    CloseMenu();RestoreMenuInput();
+}
+
+bool UTGExplorationHUDSubsystem::CanUseHUDKeys() const
+{
+    APlayerController* PC = OwnerController.Get();
+    const ULocalPlayer* LP = PC ? PC->GetLocalPlayer() : nullptr;
+    if (!bHUDShown || !PC || !LP || !LP->ViewportClient || LP->ViewportClient->IgnoreInput()) return false;
+    if (const auto* Navigation = PC->FindComponentByClass<UTGClickNavigationComponent>(); Navigation && Navigation->bUIBlocked) return false;
+    if (const auto* GI = PC->GetGameInstance<UJRPGPrototypeGameInstance>(); GI && GI->IsInBattle()) return false;
+    if (const auto* Journal = GetLocalPlayer()->GetSubsystem<UTGQuestJournalPresenter>(); Journal && Journal->IsJournalOpen()) return false;
+    if (FSlateApplication::IsInitialized())
+    {
+        TSharedPtr<SWidget> Focus = FSlateApplication::Get().GetUserFocusedWidget(LP->GetControllerId());
+        if (Focus.IsValid() && Focus->GetTypeAsString().Contains(TEXT("EditableText"))) return false;
+    }
+    return true;
+}
+
+void UTGExplorationHUDSubsystem::ToggleArmyPanel()
+{
+    if (!CanUseHUDKeys() || !ArmyPanel) return;
+    if (UFunction* Toggle = ArmyPanel->FindFunction(TEXT("TogglePanelVisible")))
+    {
+        ArmyPanel->ProcessEvent(Toggle, nullptr);
+        bArmyPanelVisible = ArmyPanel->IsVisible();
+    }
+}
+
+void UTGExplorationHUDSubsystem::TogglePointerMode()
+{
+    if (!CanUseHUDKeys()) return;
+    APlayerController* PC = OwnerController.Get();
+    if (const auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>(); Camera && Camera->bTopDownCameraEnabled) return;
+    if (bPointerFreed)
+    {
+        ReleasePointerLookLock();
+        PC->bShowMouseCursor = false;
+        FInputModeGameOnly Mode;
+        Mode.SetConsumeCaptureMouseDown(false);
+        PC->SetInputMode(Mode);
+    }
+    else
+    {
+        PC->SetIgnoreLookInput(true);
+        bOwnsPointerLookLock = true;
+        bPointerFreed = true;
+        PC->bShowMouseCursor = true;
+        FInputModeGameAndUI Mode;
+        Mode.SetHideCursorDuringCapture(false);
+        Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        PC->SetInputMode(Mode);
+    }
+}
+
+void UTGExplorationHUDSubsystem::ResetPointerMode(APlayerController* PC)
+{
+    if (OwnerController.Get() == PC) ReleasePointerLookLock();
+}
+
+void UTGExplorationHUDSubsystem::OnWorldBeginTearDown(UWorld* World)
+{
+    if (APlayerController* PC = OwnerController.Get(); PC && PC->GetWorld() == World) HideHUD();
+}
+
+void UTGExplorationHUDSubsystem::PlayerControllerChanged(APlayerController* NewController)
+{
+    if (OwnerController.Get() != NewController) HideHUD();
+    Super::PlayerControllerChanged(NewController);
+}
+
+void UTGExplorationHUDSubsystem::Deinitialize()
+{
+    FWorldDelegates::OnWorldBeginTearDown.RemoveAll(this);
+    HideHUD();
+    Super::Deinitialize();
+}
+
+UTGExplorationHUDSubsystem* UTGExplorationHUDLibrary::GetPresenter(APlayerController* PC)
+{
+    return PC && PC->GetLocalPlayer() ? PC->GetLocalPlayer()->GetSubsystem<UTGExplorationHUDSubsystem>() : nullptr;
+}
+
+void UTGExplorationHUDLibrary::ToggleArmyPanel(APlayerController* PC)
+{
+    if (auto* Owner = GetPresenter(PC)) Owner->ToggleArmyPanel();
+}
+
+void UTGExplorationHUDLibrary::TogglePointerMode(APlayerController* PC)
+{
+    if (auto* Owner = GetPresenter(PC)) Owner->TogglePointerMode();
+}
+
+void UTGExplorationHUDLibrary::ResetPointerMode(APlayerController* PC)
+{
+    if (auto* Owner = GetPresenter(PC)) Owner->ResetPointerMode(PC);
+}
+
+bool UTGExplorationHUDLibrary::OpenRecruitment(APlayerController* PC,AActor* Recruiter)
+{
+    auto* Presenter=GetPresenter(PC);return Presenter&&Presenter->OpenRecruitment(Recruiter);
+}

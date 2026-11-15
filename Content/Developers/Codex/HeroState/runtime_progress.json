@@ -1,0 +1,99 @@
+{
+  "phase": "main",
+  "started": 110160.25,
+  "checks": {
+    "fresh_campaign_is_empty_zero": true,
+    "three_supported_types": true,
+    "cannot_spend_missing_gold": true,
+    "gold_int64_boundary": true,
+    "minimum_int64_delta_rejected_without_overflow": true,
+    "gold_credit_and_debit": true,
+    "zero_leadership_blocks_reinforcement": true,
+    "leadership_set": true,
+    "capacity_uses_real_table_and_floor": true,
+    "unknown_type_rejected": true,
+    "nonpositive_count_rejected": true,
+    "first_stack_created": true,
+    "stack_gets_persistent_id": true,
+    "same_type_reinforces_existing_stack": true,
+    "query_snapshots_cannot_mutate_owner": true,
+    "different_types_have_independent_leadership": true,
+    "full_army_still_allows_same_type": true,
+    "fourth_type_rejected": true,
+    "stack_capacity_cannot_be_exceeded": true,
+    "failed_changes_are_atomic": true,
+    "full_type_reports_zero_free": true,
+    "negative_leadership_rejected": true,
+    "leadership_reduction_never_deletes_soldiers": true,
+    "cannot_remove_more_than_owned": true,
+    "partial_remove_keeps_stack": true,
+    "last_soldier_frees_slot": true,
+    "freed_slot_reusable": true,
+    "ids_unique_and_archer_preserved": true,
+    "hud_updates_from_state_events": true,
+    "missing_knight_portrait_still_displays_count": true,
+    "route_to_recruiter": true,
+    "shop_reads_campaign_values": true,
+    "open_shop_refreshes_on_state_change": true,
+    "encounter_starts": true,
+    "campaign_survives_entry_to_battle": true,
+    "battle_does_not_recreate_world_hud": true,
+    "same_campaign_and_ids_after_battle": true,
+    "rebuilt_hud_reads_existing_army": true,
+    "rebuilt_hud_receives_state_events": true
+  },
+  "since": 110178.484,
+  "route_result": "<TGClickMoveResult.ACCEPTED: 0>",
+  "navigation_enabled": true,
+  "navigation_blocked": false,
+  "before_travel": {
+    "owner": "/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_1.TGHeroStateSubsystem_0",
+    "gold": 1000,
+    "leadership": 401,
+    "army": [
+      {
+        "id": "Hero_C72CA5AF4F1581CB1D8F6F8BCEA6F89B",
+        "unit": "Human_Archer",
+        "count": 20,
+        "hp": 0
+      },
+      {
+        "id": "Hero_1577EC03445675F84C7B76ACD49DBB64",
+        "unit": "Human_Guard",
+        "count": 26,
+        "hp": 0
+      },
+      {
+        "id": "Hero_6E3A398C4AD0CED6CCDE7CA336947613",
+        "unit": "Human_Knight",
+        "count": 8,
+        "hp": 0
+      }
+    ]
+  },
+  "before_main": {
+    "owner": "/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_1.TGHeroStateSubsystem_0",
+    "gold": 1025,
+    "leadership": 401,
+    "army": [
+      {
+        "id": "Hero_C72CA5AF4F1581CB1D8F6F8BCEA6F89B",
+        "unit": "Human_Archer",
+        "count": 19,
+        "hp": 0
+      },
+      {
+        "id": "Hero_1577EC03445675F84C7B76ACD49DBB64",
+        "unit": "Human_Guard",
+        "count": 26,
+        "hp": 0
+      },
+      {
+        "id": "Hero_6E3A398C4AD0CED6CCDE7CA336947613",
+        "unit": "Human_Knight",
+        "count": 8,
+        "hp": 0
+      }
+    ]
+  }
+}

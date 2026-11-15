@@ -1,0 +1,14 @@
+{
+  "playing": false,
+  "editor_map": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "dirty_content": [],
+  "dirty_maps": [],
+  "asset_hashes_match": {
+    "Content/DT_HumanUnits.uasset": true,
+    "Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset": true,
+    "Content/UI/OpenWorld/Army/WBP_ArmyUnitSlot.uasset": true,
+    "Content/UI/RecruitmentShop/WBP_RecruitmentShop.uasset": true
+  },
+  "runtime_passed": true,
+  "passed": true
+}

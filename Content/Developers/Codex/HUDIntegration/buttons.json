@@ -1,0 +1,113 @@
+{
+  "Btn_Map": {
+    "size": [
+      0.0,
+      0.0
+    ],
+    "absolute": [
+      0.0,
+      0.0
+    ],
+    "pixel": [
+      -5.0,
+      -167.30177307128906
+    ],
+    "visibility": "<SlateVisibility.VISIBLE: 0>"
+  },
+  "Btn_Quests": {
+    "size": [
+      0.0,
+      0.0
+    ],
+    "absolute": [
+      0.0,
+      0.0
+    ],
+    "pixel": [
+      -5.0,
+      -167.30177307128906
+    ],
+    "visibility": "<SlateVisibility.VISIBLE: 0>"
+  },
+  "Btn_Spellbook": {
+    "size": [
+      0.0,
+      0.0
+    ],
+    "absolute": [
+      0.0,
+      0.0
+    ],
+    "pixel": [
+      -5.0,
+      -167.30177307128906
+    ],
+    "visibility": "<SlateVisibility.VISIBLE: 0>"
+  },
+  "Btn_Dig": {
+    "size": [
+      0.0,
+      0.0
+    ],
+    "absolute": [
+      0.0,
+      0.0
+    ],
+    "pixel": [
+      -5.0,
+      -167.30177307128906
+    ],
+    "visibility": "<SlateVisibility.VISIBLE: 0>"
+  },
+  "viewport_size": "<Struct 'Vector2D' (0x0000019209505AE0) {x: 1523.000000, y: 808.000000}>",
+  "all_buttons": [
+    {
+      "path": "/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Btn_Map",
+      "parent": "<Object '/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.MapAssembly' (0x000001923729A500) Class 'CanvasPanel'>",
+      "size": [
+        0.0,
+        0.0
+      ],
+      "pixel": [
+        -5.0,
+        -167.30177307128906
+      ]
+    },
+    {
+      "path": "/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Btn_Dig",
+      "parent": "<Object '/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Composition' (0x000001923729B700) Class 'CanvasPanel'>",
+      "size": [
+        0.0,
+        0.0
+      ],
+      "pixel": [
+        -5.0,
+        -167.30177307128906
+      ]
+    },
+    {
+      "path": "/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Btn_Spellbook",
+      "parent": "<Object '/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Composition' (0x000001923729B700) Class 'CanvasPanel'>",
+      "size": [
+        0.0,
+        0.0
+      ],
+      "pixel": [
+        -5.0,
+        -167.30177307128906
+      ]
+    },
+    {
+      "path": "/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Btn_Quests",
+      "parent": "<Object '/Engine/Transient.UnrealEdEngine_0:JRPGPrototypeGameInstance_3.WBP_OpenWorldUI_C_0.WidgetTree_0.Composition' (0x000001923729B700) Class 'CanvasPanel'>",
+      "size": [
+        0.0,
+        0.0
+      ],
+      "pixel": [
+        -5.0,
+        -167.30177307128906
+      ]
+    }
+  ]
+}

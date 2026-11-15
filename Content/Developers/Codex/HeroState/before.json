@@ -1,0 +1,69 @@
+{
+  "playing": false,
+  "dirty_content": [],
+  "dirty_maps": [],
+  "unit_rows": [
+    {
+      "Name": "Human_Peasant",
+      "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"71FF32ED4F53D7BF166FD5910B42C43C\", \"Peasant\")",
+      "Leadership": 5,
+      "MaxHealth": 8,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_s3xqhss3xqhss3xq.Gemini_Generated_Image_s3xqhss3xqhss3xq'"
+    },
+    {
+      "Name": "Human_Guard",
+      "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"03E2DFB543B8037A96406EB79BC9C118\", \"Guardian\")",
+      "Leadership": 15,
+      "MaxHealth": 25,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_shphl4shphl4shph.Gemini_Generated_Image_shphl4shphl4shph'"
+    },
+    {
+      "Name": "Human_Archer",
+      "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"81A111FF4DA5F66DE67A67BDBF5B2AC8\", \"Archer\")",
+      "Leadership": 20,
+      "MaxHealth": 12,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_2eyus32eyus32eyu_\u2013_\u043a\u043e\u043f\u0456\u044f.Gemini_Generated_Image_2eyus32eyus32eyu_\u2013_\u043a\u043e\u043f\u0456\u044f'"
+    },
+    {
+      "Name": "Human_Knight",
+      "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"C33ADDFD43C3542BEB4336A9BECE4AB9\", \"Knight\")",
+      "Leadership": 50,
+      "MaxHealth": 60,
+      "UnitPortrait": "None"
+    },
+    {
+      "Name": "Ghost",
+      "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"74435A2C4F00BC9FA3B1F28219D6A79D\", \"Ghost\")",
+      "Leadership": 10,
+      "MaxHealth": 10,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/\u041f\u0440\u0438\u0432\u0438\u0434_\u0443_\u0444\u0456\u043e\u043b\u0435\u0442\u043e\u0432\u0438\u0445_\u0440\u0443\u0457\u043d\u0430\u0445.\u041f\u0440\u0438\u0432\u0438\u0434_\u0443_\u0444\u0456\u043e\u043b\u0435\u0442\u043e\u0432\u0438\u0445_\u0440\u0443\u0457\u043d\u0430\u0445'"
+    },
+    {
+      "Name": "Skeli",
+      "UnitName": "NSLOCTEXT(\"[8ED4342DE526E4297A0D99099E7A75FE]\", \"B0D8169A4DAE332D788A9A9885F02E73\", \"Skeleton\")",
+      "Leadership": 10,
+      "MaxHealth": 10,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_p2z2xgp2z2xgp2z2.Gemini_Generated_Image_p2z2xgp2z2xgp2z2'"
+    },
+    {
+      "Name": "Zombie",
+      "UnitName": "NSLOCTEXT(\"DT_HumanUnits [8ED4342DE526E4297A0D99099E7A75FE]\", \"Zombie_UnitName\", \"Zombie\")",
+      "Leadership": 10,
+      "MaxHealth": 10,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/Gemini_Generated_Image_5vyfpl5vyfpl5vyf.Gemini_Generated_Image_5vyfpl5vyfpl5vyf'"
+    },
+    {
+      "Name": "Skeli_Archer",
+      "UnitName": "NSLOCTEXT(\"DT_HumanUnits [8ED4342DE526E4297A0D99099E7A75FE]\", \"Skeli_Archer_UnitName\", \"Skeleton Archer\")",
+      "Leadership": 10,
+      "MaxHealth": 10,
+      "UnitPortrait": "/Script/Engine.Texture2D'/Game/UI/UI_Images/ProfileUI/ProfileImages/\u0421\u043a\u0435\u043b\u0435\u0442-\u043b\u0443\u0447\u043d\u0438\u043a_\u0456\u0437_\u0444\u0456\u043e\u043b\u0435\u0442\u043e\u0432\u043e\u044e_\u043a\u0440\u0438\u0448\u0442\u0430\u043b\u0435\u0432\u043e\u044e_\u0441\u0442\u0440\u0456\u043b\u043e\u044e.\u0421\u043a\u0435\u043b\u0435\u0442-\u043b\u0443\u0447\u043d\u0438\u043a_\u0456\u0437_\u0444\u0456\u043e\u043b\u0435\u0442\u043e\u0432\u043e\u044e_\u043a\u0440\u0438\u0448\u0442\u0430\u043b\u0435\u0432\u043e\u044e_\u0441\u0442\u0440\u0456\u043b\u043e\u044e'"
+    }
+  ],
+  "asset_hashes": {
+    "Content/DT_HumanUnits.uasset": "72ae266f34de71f8044dfa100d2a03e644a6ed836b005bcccc4f4fa04c9a555e",
+    "Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset": "46832a6a04cac4b738a2b4de236b84320f363061a51c87576184c257b614992e",
+    "Content/UI/OpenWorld/Army/WBP_ArmyUnitSlot.uasset": "2604067d4ada610d30df419fd7dffbf973e456e67f679840d4c2ea9821d09ad4",
+    "Content/UI/RecruitmentShop/WBP_RecruitmentShop.uasset": "9559bcb0cb5a93e3b41b6dd53d3f0aa131f1a5a7ebd70bf2c1617caa4f95f32d"
+  }
+}

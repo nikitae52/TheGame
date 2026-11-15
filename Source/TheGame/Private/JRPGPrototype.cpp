@@ -2,6 +2,8 @@
 #include "QuestJournal/TGQuestJournalPresenter.h"
 #include "TGExplorationCameraComponent.h"
 #include "TGClickNavigationComponent.h"
+#include "TGExplorationHUDSubsystem.h"
+#include "Engine/LocalPlayer.h"
 
 #include "TGHexGridManager.h"
 #include "TGPlayerController.h"
@@ -98,6 +100,8 @@ bool UJRPGPrototypeGameInstance::BeginEncounter(FName Id, AActor* Traveller)
 void UJRPGPrototypeGameInstance::Travel(FName Map)
 {
     bTransitioning = true;
+    if (APlayerController* PC = GetFirstLocalPlayerController())
+        if (auto* HUD = UTGExplorationHUDLibrary::GetPresenter(PC)) HUD->HideHUD();
     RemoveOverlay();
     FTimerHandle Handle;
     GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Map]()
@@ -132,7 +136,9 @@ void UJRPGPrototypeGameInstance::ExplorationReady(bool bShowExplorationOverlay)
         if (Camera && View.bValid) Camera->RestoreViewState(View);
         if (bRestoreReturn) bHasReturn = false;
     }
-    if (bShowExplorationOverlay) ShowOverlay(false);
+    const bool bHUDShown = PC && UTGExplorationHUDLibrary::GetPresenter(PC)
+        && UTGExplorationHUDLibrary::GetPresenter(PC)->ShowHUD(PC);
+    if (bShowExplorationOverlay && !bHUDShown) ShowOverlay(false);
     else RemoveOverlay();
     UE_LOG(LogJRPGPrototype, Display, TEXT("EXPLORATION_READY victories=%d restored=%d topdown=%d"),
         VictoryCount, bRestoreReturn, PC && PC->FindComponentByClass<UTGExplorationCameraComponent>()

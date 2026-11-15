@@ -1,0 +1,29 @@
+{
+  "playing": false,
+  "editor_map": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "dirty_maps": [],
+  "dirty_content": [],
+  "controller_status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "key_bindings": {
+    "P": [
+      "K2Node_InputKey_6"
+    ],
+    "Tab": [
+      "K2Node_InputKey_7"
+    ]
+  },
+  "blueprint_errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "imported_widget_hash_matches": {
+    "Content/UI/OpenWorld/WBP_OpenWorldUI.uasset": true,
+    "Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset": true,
+    "Content/UI/OpenWorld/Army/WBP_ArmyUnitSlot.uasset": true
+  },
+  "runtime_passed": true,
+  "passed": true
+}
