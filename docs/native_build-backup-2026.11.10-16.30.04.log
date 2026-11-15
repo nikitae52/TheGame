@@ -1,0 +1,177 @@
+Log started at 15.11.2026 16:53:39 (2026-11-15T15:53:39Z)
+Resolved project argument C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject
+No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Configuration will be read from:
+  C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Saved\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build.log
+Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.05-22.08.22.log
+Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.05-22.08.22.json
+
+Setting temp directory to 'C:\Users\Orsted\AppData\Local\Temp\UnrealBuildTool\eb6d2d82'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+Found Windows 10 SDK version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Found Universal CRT version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Win64 Installed SDK(s): MinVersion_Sdk=10.0.19041.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.26100.0, Version_AutoSdk=10.0.22621.0, CurrentVersion_AutoSdk=
+        Registering build platform: Win64 - buildable: True
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+Command line: "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\tools\WorkspaceBuild\bin\Debug\net10.0\WorkspaceBuild.dll" "C:\Program Files\Epic Games\UE_5.8\Engine" "C:\Users\Orsted\Documents\Unreal Projects\FriendGame" TheGameEditor Win64 Development "-rootdirectory=C:\Program Files\Epic Games\UE_5.8" "-Project=C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject" "-Log=C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build.log" -NoEngineChanges -NoHotReloadFromIDE -NoUBA -NoXGE -NoSNDBS -NoFASTBuild -MaxParallelActions=1
+Executing up to 1 actions based on MaxProcessorCount override
+Using 'git status' to determine working set for adaptive non-unity build (C:\Users\Orsted\Documents\Unreal Projects\FriendGame).
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
+C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Source\TheGame\Private\TGClickNavigationComponent.cpp was not part of source working set and should be
+Invalidating makefile for TheGameEditor (working set of source files changed)
+Available x64 toolchains (1):
+ * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
+    (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
+Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
+Compiler: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cl.exe
+Linker: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\link.exe
+Library Manager: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\link.exe
+Resource Compiler: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\rc.exe
+Resource Converter: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cvtres.exe
+Using EngineIncludeOrderVersion.Unreal5_8 for target TheGameEditor.Target.cs
+Building UnrealEditor - TheGameEditor - Win64 - Development
+VerseVMBytecodeGenerator.Generate, generating CPP headers in: 'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMBytecodeOps.gen.h'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMBytecodesAndCaptures.gen.h'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMMakeCapturesFuncs.gen.h'
+	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMCaptureSwitch.gen.h'
+UnrealHeaderTool needs to run because SavedTimestamp is older than HeaderFileTimestamp (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Source\TheGame\Public\TGClickNavigationComponent.h) for module TheGame
+Found 5 shared PCH headers (listed in order of preference):
+	UnrealEd
+	Engine
+	Slate
+	CoreUObject
+	Core
+Parsing headers for TheGameEditor
+  Running Internal UnrealHeaderTool "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject" "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\TheGameEditor\TheGameEditor.uhtmanifest" -WarningsAsErrors -installed
+UHT compiled-in object format Default
+Step - Parse Headers
+Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.dll.rsp: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.dll.rsp.old.
+Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib.rsp: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib.rsp.old.
+Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\LiveCodingInfo.json: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\LiveCodingInfo.json.old.
+Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\Module.TheGame.cpp: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\Module.TheGame.cpp.old.
+Reading engine version from file: C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Launch\Resources\Version.h
+Got engine version 5.8.4
+Step - Populate symbol table
+Step - Exports
+       Exporter Stats skipped
+       Exporter Json skipped
+       Running exporter CodeGen
+UHT processed TheGameEditor in 15.6317278 seconds (3 generated files written)
+Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib
+Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Binaries\Win64\UnrealEditor-TheGame.pdb
+Building TheGameEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.51.36260 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Warning: Visual Studio compiler 14.51.36260 is not a preferred version
+[Adaptive Build] Excluded from TheGame unity file: TGClickNavigationComponent.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 5 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 15,25 GB physical, 28,21 GB/31,69 GB committed
+  UBA Storage capacity 40 GB
+  UBA RootDir C:\ProgramData\Epic\UnrealBuildAccelerator
+Cache bucket 1204867591 used. Action: Compile [x64] Module.TheGame.cpp ()
+Cache bucket 416513229 used. Action: Link [x64] UnrealEditor-TheGame.dll ()
+All processes queued
+[1/5] Compile [x64] Module.TheGame.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Particles\ParticleSystem.h(433,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
+	             ^
+C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\FX\Niagara\Source\Niagara\Classes\NiagaraSystem.h(421,27): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	NIAGARA_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
+	                         ^
+C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\FX\Niagara\Source\Niagara\Classes\NiagaraScript.h(1094,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
+	             ^
+C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\FX\Niagara\Source\Niagara\Classes\NiagaraEmitter.h(688,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
+	             ^
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\FontFace.h(56,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
+	             ^
+C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Source\TheGame\Private\TGProjectile.cpp(105,36): warning C4996: 'UGameplayStatics::SuggestProjectileVelocity': Deprecated parameter list. Please use FSuggestProjectileVelocityParameters instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	bool bSuccess = UGameplayStatics::SuggestProjectileVelocity(
+	                                  ^
+[2/5] Compile [x64] TGClickNavigationComponent.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[3/5] Link [x64] UnrealEditor-TheGame.dll [NoUba]
+[4/5] Link [x64] UnrealEditor-TheGame.lib [NoUba]
+[5/5] WriteMetadata TheGameEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 72.68 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Timeline:
+[  0.000]  +0.393 Main
+   0.028          [  0.028]  +0.090 Apply XmlConfig
+   0.139          [  0.139]  +0.055 AddTelemetry
+   0.215          [  0.215]  +0.177 RegisterPlatforms
+[  0.401]  +0.016 ParseCommandLine
+[  0.418]  +0.737 <unknown>
+[  1.155]  +0.407 LoadMakefile
+   1.206          [  0.050]  +0.129 EngineRulesPlugins
+   1.345          [  0.189]  +0.023 EngineRulesFetchDirs
+   1.385          [  0.229]  +0.018 EngineRulesAssembly
+   1.403          [  0.247]  +0.002 ProgramRulesAssembly
+   1.557          [  0.401]  +0.051 ProjectRulesAssembly
+   1.576             0.420          [  0.019]  +0.000 FindPlugins
+   1.580             0.424          [  0.023]  +0.024 MakefileValid
+[  1.608]  +0.100 CreateTargetRules
+[  1.759]  +0.001 CppDependencyCache
+[  1.777]  +2.673 TheGameEditor Win64 Development
+   1.777          [  0.000]  +0.895 <unknown>
+   2.673          [  0.895]  +0.078 UHTModules
+   2.751          [  0.974]  +0.224 <unknown>
+   2.976          [  1.198]  +0.190 UHTManifest
+   3.167          [  1.389] +15.634 UHT
+   3.167             1.389          [  0.000]  +1.241 <unknown>
+   4.408             2.630          [  1.241]  +0.000 WaitOnWrites
+   4.450             2.673          [  1.283]  +0.167 SavingMakefile
+   4.618             2.840          [  1.451] +14.182 <unknown>
+[  4.450] +14.352 <unknown>
+[ 18.803]  +0.091 UHTTimestamps
+  18.830          [  0.027]  +0.029 CppDependencyCache
+  18.860          [  0.056]  +0.104 Preparing ActionGraph
+  18.871             0.067          [  0.010]  +0.001 LinkActions
+  18.873             0.069          [  0.013]  +0.000 GatherPrerequisiteActions
+  18.875             0.071          [  0.014]  +0.000 CppDependencyCacheWait
+  18.876             0.072          [  0.015]  +0.074 GatherOutdatedActions
+  18.954             0.150          [  0.093]  +0.001 LinkActions
+  18.956             0.153          [  0.096]  +0.003 DeleteOutdatedProducedItems
+  18.959             0.156          [  0.099]  +0.004 SaveActionHistory
+  18.964             0.160          [  0.104]  +0.000 CreateDirectoriesForProducedItems
+[ 18.977]  +1.064 GarbageCollect
+[ 20.042] +71.613 <unknown>
+[ 91.655]  +0.000 Deploying targets
+[ 91.656]  +0.000 DisconnectCache
+[ 91.661]  +0.001 SaveCasTable
+[ 91.664]  +0.134 Saving caches
+[ 91.801]  +0.001 TelemetryService.FlushEvents
+[ 91.803]
+
+Result: Succeeded
+Total execution time: 91.80 seconds

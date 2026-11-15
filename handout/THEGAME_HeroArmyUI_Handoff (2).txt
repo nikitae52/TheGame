@@ -1,0 +1,438 @@
+﻿THEGAME — ПЕРЕДАЧА РАБОТЫ: НЕЗАВИСИМАЯ ПАНЕЛЬ СОСТАВА ГЕРОЯ
+Дата: 11.11.2026
+Проект: C:\Unreal projects\TheGame\TheGame.uproject
+Unreal Engine: 5.8
+Назначение документа: передать другому Codex точное устройство UI и границы
+выполненных изменений для дальнейшей сборки открытого мира.
+
+1. АКТУАЛЬНОЕ СОСТОЯНИЕ И ПРИНЯТЫЕ ТРЕБОВАНИЯ
+
+Создан только интерфейс отображения трёх отрядов. Игровой системы армии
+открытого мира в этой задаче нет, и её реализация не выполнялась.
+Интеграция в открытый мир и реальная обработка клавиши P НЕ выполнялись.
+Панель по умолчанию скрыта (Collapsed), все три карточки пустые.
+
+ВАЖНОЕ ПОСЛЕДНЕЕ УТОЧНЕНИЕ ПОЛЬЗОВАТЕЛЯ:
+надпись "Hero's party" на референсе служила только ориентиром.
+По прямому указанию пользователя она УДАЛЕНА из WBP_HeroArmyPanel.
+Не возвращать эту надпись при интеграции или пересборке.
+Имена ассетов WBP_HeroArmyPanel и WBP_ArmyUnitSlot сохранены.
+Положение карточек после удаления надписи не менялось.
+
+Нет найма, удаления/перестановки отрядов, Drag and Drop, окон улучшений,
+боевой логики, менеджеров армии или отдельного массива игрового состояния.
+Виджеты отображают только данные, которые передаёт внешний владелец UI.
+
+2. СОЗДАННЫЕ ПРОЕКТНЫЕ АССЕТЫ — РОВНО ТРИ
+
+Unreal-пути:
+  /Game/UI/OpenWorld/Army/WBP_ArmyUnitSlot
+  /Game/UI/OpenWorld/Army/WBP_HeroArmyPanel
+  /Game/UI/OpenWorld/Army/Materials/M_ArmyArtwork
+
+Файлы относительно корня проекта:
+  Content/UI/OpenWorld/Army/WBP_ArmyUnitSlot.uasset
+  Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset
+  Content/UI/OpenWorld/Army/Materials/M_ArmyArtwork.uasset
+
+Оба Widget Blueprint наследуются от штатного UserWidget.
+Материал M_ArmyArtwork — вспомогательный материал UMG, не игровая система.
+Новые C++-классы, модули и плагины не создавались.
+
+Создана и обновлена инструкция в проекте:
+  docs/UI/HeroArmyPanel.md
+
+3. РЕАЛЬНЫЕ ГРАФИЧЕСКИЕ ЗАВИСИМОСТИ
+
+Золотая рамка (Texture2D, 808 x 1403):
+  /Game/UI/UI_Images/OpenWorldUI/ArmyUI/WBG_Висока_орнаментальна_золота_рама_на_червоному_тлі
+
+Фон пустого слота (Texture2D, 698 x 1279):
+  /Game/UI/UI_Images/OpenWorldUI/ArmyUI/WBG_Темно-синя_шкіряна_вставка_з_квітковим_тисненням
+
+Это существовавшие до работы текстуры проекта. Они не редактировались,
+не переименовывались, не перемещались и не дублировались.
+
+В папке /Game/UI/UI_Images/ProfileUI/ProfileImages визуально определены:
+  Archer, лучник с луком:
+    Gemini_Generated_Image_2eyus32eyus32eyu_–_копія
+  Guard, стражник с алебардой:
+    Gemini_Generated_Image_shphl4shphl4shph
+  Peasant, селянин с вилами:
+    Gemini_Generated_Image_s3xqhss3xqhss3xq
+
+Эти три портрета используются только скриптом предпросмотра.
+Это не новая игровая таблица соответствий юнитов и портретов.
+Основные Widget Blueprint не выбирают тип юнита и не читают DataTable.
+Portrait передаётся снаружи как произвольная корректная Texture2D.
+
+4. УСТРОЙСТВО WBP_ArmyUnitSlot
+
+Иерархия:
+  CanvasPanel (корень)
+    CardAspectFit — ScaleBox, ScaleToFit
+      CardDesignSize — SizeBox, 144 x 250.039604
+        CardLayers — CanvasPanel
+          Artwork — Image, слой Z=0
+          GoldFrame — Image, слой Z=1
+          CountFit — ScaleBox, слой Z=2
+            UnitCountText — TextBlock
+
+CardAspectFit сохраняет исходные пропорции рамки даже при помещении карточки
+в контейнер с другим соотношением сторон. GoldFrame использует оригинальную
+текстуру рамки без непропорционального растяжения.
+
+Artwork использует M_ArmyArtwork. Параметр текстуры называется SourceImage.
+Для пустого слота это синий декоративный фон. Для заполненного — переданный
+портрет. Непрозрачный синий слой поверх портрета отсутствует.
+Рамка всегда находится поверх Artwork; число находится поверх рамки.
+
+Материал M_ArmyArtwork:
+  - Material Domain = User Interface (MD_UI);
+  - Blend Mode = Translucent;
+  - TextureObjectParameter SourceImage, по умолчанию синий фон;
+  - Custom HLSL получает размер исходной текстуры через GetDimensions;
+  - центральное кадрирование Cover под отношение 808/1403;
+  - пропорции портрета сохраняются, лишнее обрезается по центру;
+  - скруглённая маска внешнего контура скрывает углы изображения под рамкой;
+  - RGB выводится в Final Color/Emissive, Alpha — в Opacity.
+
+Каждый Artwork получает собственный Dynamic Material Instance через
+GetDynamicMaterial. Параметр SourceImage меняется только у выбранной карточки.
+Не следует изменять общий базовый материал ради обновления одного слота.
+
+UnitCountText:
+  - белый цвет RGBA (1,1,1,1);
+  - штатный SlateFontInfo: Bold, размер 24;
+  - настоящий Font Outline: размер 2, чёрный RGBA (0,0,0,1);
+  - выравнивание текста справа;
+  - формат Integer -> Text без группировки разрядов;
+  - CountFit привязан к правому нижнему углу, anchors=(1,1), alignment=(1,1);
+  - позиция CountFit=(-21,-27), размер=(103,31) в проектных UMG-единицах;
+  - ScaleToFit + DownOnly уменьшает слишком длинное число внутри отведённой
+    области, не допускает выхода за края карточки;
+  - у пустого слота текст пустой и Visibility=Collapsed.
+
+Публичные функции самой карточки:
+  SetSlotData(Portrait: Texture2D, UnitCount: Integer, IsOccupied: Boolean)
+  ClearSlot()
+
+Заполнение происходит только если одновременно:
+  IsOccupied == true, Portrait валиден, UnitCount > 0.
+В остальных случаях вызывается ClearSlot.
+ClearSlot возвращает синий SourceImage, скрывает и стирает число.
+Золотая рамка при заполнении и очистке не изменяется.
+
+5. УСТРОЙСТВО WBP_HeroArmyPanel
+
+Актуальная иерархия:
+  CanvasPanel (полноэкранный корень)
+    PartyRegion — ScaleBox, ScaleToFit, DownOnly
+      PartyDesignSize — SizeBox, 460 x 300
+        PartyComposition — CanvasPanel
+          ArmySlot_0 — WBP_ArmyUnitSlot
+          ArmySlot_1 — WBP_ArmyUnitSlot
+          ArmySlot_2 — WBP_ArmyUnitSlot
+
+PartyTitle удалён из композиции. В PartyComposition осталось три дочерних
+элемента. Публичных функций или привязок, зависящих от заголовка, нет.
+
+PartyRegion в корневом Canvas:
+  anchors minimum=(0.43,0.60), maximum=(0.75,1.0);
+  offsets=(left=0, top=0, right=24, bottom=20);
+  внутреннее выравнивание композиции — справа снизу.
+
+Позиции карточек внутри PartyComposition:
+  ArmySlot_0: position=(0,50),   size=(144,250.039604), Z=1;
+  ArmySlot_1: position=(158,50), size=(144,250.039604), Z=1;
+  ArmySlot_2: position=(316,50), size=(144,250.039604), Z=1.
+Промежутки равны 14 проектным единицам.
+После удаления заголовка Y=50 сохранён намеренно, чтобы карточки не сместились.
+Полноэкранный корень прозрачен; непрозрачного фона панели нет.
+Используется штатное масштабирование DPI UMG. Настройки DPI проекта не менялись.
+
+Панель рассчитана на расположение слева от существующего блока карты.
+Существующий отдельный виджет карты:
+  /Game/UI/OpenWorld/WBP_OpenWorldUI
+Он не включён в новую панель и не изменён.
+Его область BottomRightRegion имеет anchors=(0.76,0.60)-(1,1),
+отступы справа/снизу 24/20 и внутреннюю композицию 420 x 410.
+Новая панель занимает соседнюю область слева и не перемещает карту,
+кнопку квестов, книгу заклинаний или кнопку копания.
+
+6. ПУБЛИЧНЫЙ API WBP_HeroArmyPanel
+
+Все перечисленные функции созданы непосредственно в Blueprint и доступны
+внешнему Blueprint-коду на ссылке на экземпляр WBP_HeroArmyPanel.
+
+SetSlotData(SlotIndex: Integer, Portrait: Texture2D,
+            UnitCount: Integer, IsOccupied: Boolean)
+  SlotIndex=0,1,2 означает левую, среднюю и правую карточки.
+  Обновляет только соответствующую ArmySlot_N через её SetSlotData.
+  Передавать Texture2D, не SlateBrush и не MaterialInterface.
+  Недопустимые индексы безопасно игнорируются.
+  Отсутствующий портрет, число <=0 или IsOccupied=false очищают этот слот.
+
+ClearSlot(SlotIndex: Integer)
+  Очищает только выбранную карточку, индексы вне 0..2 игнорируются.
+
+ClearAllSlots()
+  Последовательно очищает все три карточки. Видимость панели не меняет.
+
+SetPanelVisible(Visible: Boolean)
+  true  -> Visibility=HitTestInvisible;
+  false -> Visibility=Collapsed.
+  Повторное присваивание того же значения безопасно.
+
+TogglePanelVisible()
+  Читает текущее IsVisible, инвертирует и передаёт в SetPanelVisible.
+  Не создаёт новые виджеты, не очищает данные и не запрашивает игровую армию.
+
+Данные разрешено передавать и в скрытую панель.
+После скрытия и повторного показа ранее переданные данные сохраняются
+в визуальном состоянии существующих карточек.
+
+7. ЧТО ДОЛЖЕН ПОДКЛЮЧИТЬ РАЗРАБОТЧИК ОТКРЫТОГО МИРА
+
+Эти действия являются будущей интеграцией, а не уже выполненными изменениями.
+
+1) Через существующий механизм UI проекта один раз создать WBP_HeroArmyPanel
+   с подходящим Owning Player и сохранить ссылку в существующем владельце UI.
+   Не создавать новый экземпляр при каждом нажатии P.
+
+2) Добавить панель в viewport либо в полноэкранный Canvas основного HUD.
+   При добавлении в Canvas: anchors=(0,0)-(1,1), offsets=0, alignment=(0,0).
+   Её собственная вложенная область PartyRegion уже задаёт позицию у карты.
+   Не помещать полноэкранную панель в маленький слот размером с одну карточку.
+   Можно сделать отдельную композиционную обёртку с существующим WBP_OpenWorldUI,
+   не переделывая внутреннее оформление карты.
+
+3) Брать состав, количество и портреты из настоящего игрового источника,
+   который реализует команда открытого мира. В этой работе такого источника нет.
+   Для полной смены состава сначала ClearAllSlots(), затем SetSlotData для
+   нужных индексов. Для изменения одного отряда достаточно одного SetSlotData.
+   Для удаления одного отображаемого отряда использовать ClearSlot.
+
+4) В существующей системе ввода проверить доступность латинской EKeys::P,
+   а затем на событии нажатия вызывать TogglePanelVisible на сохранённой ссылке.
+   Не добавлять второй глобальный обработчик клавиатуры внутри виджета.
+   Проверку фокуса текстового поля и допустимости действия выполнять у владельца
+   ввода. Сам виджет не обрабатывает клавиши, не получает фокус и не блокирует
+   мышь: показ использует HitTestInvisible, is_focusable=false.
+
+5) Если состав обновляется только при открытии, сначала передать актуальные
+   данные, затем показать панель. Можно вместо TogglePanelVisible явно ветвить
+   состояние и вызывать SetPanelVisible(true/false). Функция TogglePanelVisible
+   сама по себе данные не обновляет.
+
+6) В панели ровно три отображаемых места. Это не ограничение игровой армии.
+   Если игровая система допускает больше трёх отрядов, не отбрасывать их молча
+   и не менять правила армии ради UI. Согласовать с пользователем страницы
+   или прокрутку, сохранив оформление карточек.
+
+Никаких настоящих игровых чисел не вшито в эти Blueprint.
+Примеры Archer=52, Guard=67, Peasant=8 находятся только в изолированном
+скрипте проверки и не должны стать стартовым составом армии.
+
+8. ПРИМЕРЫ ВЫЗОВОВ ДЛЯ БУДУЩЕГО ВЛАДЕЛЬЦА UI
+
+Заполнить левую карточку настоящими данными:
+  HeroArmyPanel.SetSlotData(0, RealPortraitTexture, RealUnitCount, true)
+
+Очистить правую карточку:
+  HeroArmyPanel.ClearSlot(2)
+
+Очистить всё:
+  HeroArmyPanel.ClearAllSlots()
+
+Показать / скрыть:
+  HeroArmyPanel.SetPanelVisible(true)
+  HeroArmyPanel.SetPanelVisible(false)
+
+Переключить существующий экземпляр на латинскую P:
+  HeroArmyPanel.TogglePanelVisible()
+
+Это псевдокод вызовов Blueprint-функций, а не добавленный игровой код.
+
+9. ПРОВЕРКИ И ИХ ГРАНИЦЫ
+
+До удаления надписи выполнен изолированный runtime-предпросмотр на
+/Engine/Maps/Entry со стандартными GameModeBase и GameInstance, без сохранения
+игровых карт и общих ассетов. Скрипт создавал временные экземпляры панели,
+карты и временный общий контейнер для offscreen-отрисовки.
+
+Проверены все 12 сочетаний:
+  0, 1, 2, 3 заполненных карточки;
+  1920 x 1080, 2560 x 1440, 1280 x 720.
+
+Проверены:
+  - правильные портреты, синий пустой фон и рамки;
+  - одинаковые пропорции, размеры и интервалы;
+  - белые числа и настоящий чёрный Outline;
+  - обновление только адресованного слота;
+  - ClearSlot, ClearAllSlots;
+  - отсутствующий портрет, IsOccupied=false, нулевое и отрицательное число;
+  - недопустимые индексы -1, 3, 100;
+  - десятизначное число 2147483647 внутри карточки;
+  - SetPanelVisible, четыре цикла TogglePanelVisible;
+  - сохранение тех же экземпляров карточек и переданных данных;
+  - отсутствие перекрытия и изменений готовой группы карты.
+
+Растровые координаты карточек на 1920 x 1080:
+  X=956..1100, 1114..1258, 1272..1416; Y=810..1060; промежутки 14 px.
+На 2560 x 1440: ширина 192 px, высота 333 px, промежутки 18/19 px
+из-за округления после DPI. На 1280 x 720: ширина 96 px, высота 167 px,
+промежутки по 9 px. Все карточки находятся внутри экрана.
+
+После отдельного удаления надписи выполнены:
+  - проверка трёх дочерних карточек в PartyComposition;
+  - проверка неизменности позиций карточек;
+  - компиляция всех графов WBP_HeroArmyPanel без ошибок;
+  - успешное сохранение пакета.
+Повторная полная серия из 12 снимков после удаления надписи не выполнялась.
+Исходный текст PartyTitle очищен, элемент удалён из визуальной композиции.
+
+Старые PNG в Saved/HeroArmyUI показывают версию С НАДПИСЬЮ.
+Это исторические снимки проверки, а не актуальное требование к дизайну.
+Не восстанавливать заголовок по этим снимкам.
+
+10. ИЗМЕНЕНИЯ ОБЩИХ ФАЙЛОВ И GIT
+
+В рамках этой работы не изменялись:
+  JRPGPrototypeGameInstance;
+  L_Exploration и другие игровые карты;
+  существующий WBP_OpenWorldUI;
+  основной HUD, PlayerController, GameMode, Input Mapping;
+  DT_HumanUnits и структуры/таблицы данных;
+  существующие исходные текстуры и портреты;
+  Source, Config, .uproject, плагины.
+
+Никакой игровой интеграции, коммита или отправки в GitHub не было.
+В рабочей копии отсутствовал каталог .git, поэтому git status/diff недоступны.
+Для контроля сделан снимок размеров/времени файлов Content, Source, Config
+и SHA-256 для 210 существующих файлов UI, Blueprints, карт, исходников и настроек.
+При первоначальном завершении обнаружены только три новых .uasset;
+изменений или удалений существовавших до задачи проектных файлов не найдено.
+Последующее удаление надписи изменило только созданный здесь WBP_HeroArmyPanel
+и относящиеся к нему новые инструкции/вспомогательные скрипты.
+
+Для переноса результата в ветку напарника нужны три .uasset из раздела 2
+и документация docs/UI/HeroArmyPanel.md. Проверить наличие исходных текстур
+по точным путям раздела 3. В другой ветке они должны быть доступны отдельно.
+Не заменять общие файлы открытого мира пакетами из этой локальной копии.
+Перед слиянием проверить совпадение имён новых ассетов в другой ветке.
+Новые бинарные .uasset не предназначены для ручного текстового слияния.
+Saved, Intermediate, Binaries и DerivedDataCache переносить для работы UI не нужно.
+
+11. ВСПОМОГАТЕЛЬНЫЕ ФАЙЛЫ В ПРОЕКТЕ
+
+Папка: Saved/HeroArmyUI/ — локальные скрипты, отчёты, логи, снимки.
+Не требуется для работы готовых Widget Blueprint в игре.
+
+Основные скрипты:
+  build_army_ui.py — создание новых ассетов; отказывается перезаписывать
+    существующие Widget Blueprint. Не запускать вместо нормальной интеграции.
+    В текущем варианте скрипта создание текстового заголовка уже удалено.
+  inspect_ui.py — первоначальное изучение ассетов и структуры карты.
+  local_audit.py — исходная фиксация файлов и обзор изображений.
+    Повторный запуск перезапишет исходную точку сравнения.
+  refine_panel.py — установка DownOnly у PartyRegion.
+  preview_army_ui.py — временные демонстрационные данные и runtime-проверки;
+    заголовок больше не ожидается скриптом.
+  validate_assets.py — проверка компиляции новых Widget Blueprint.
+  audit_result.py — анализ снимков и сравнение с исходным файловым снимком.
+    Текущие исторические PNG относятся к версии до удаления надписи.
+  remove_panel_title.py — выполненное удаление надписи без перемещения карточек.
+
+Основные результаты:
+  build_report.json, asset_validation.json, verification.json,
+  baseline.json, baseline_hashes.json, file_manifest.json,
+  remove_title.log — успешное финальное удаление заголовка и сохранение.
+
+Снимки:
+  final_party_1920x1080.png, final_empty_1920x1080.png,
+  final_party_1280x720.png, final_large_count_1280x720.png,
+  party_<0..3>_slots_<разрешение>.png и map_only_1920x1080.png.
+
+В логах с суффиксом backup могут остаться ошибки промежуточных попыток
+автоматизации, ограничений песочницы или блокировки пакета открытым редактором.
+Они не означают, что финальные сохранённые Blueprint не скомпилированы.
+Последнее удаление надписи сохранено после закрытия редактора пользователем.
+
+Работа выполнялась через штатный Python API редактора Unreal и commandlet;
+изменения не требуют Python во время игры. Функции работают как Blueprint.
+
+12. ГДЕ ПОСМОТРЕТЬ В РЕДАКТОРЕ
+
+Content Browser -> Content -> UI -> OpenWorld -> Army.
+Открыть WBP_HeroArmyPanel -> Designer; при необходимости включить показ
+скрытых виджетов Designer, поскольку runtime-значение панели — Collapsed.
+Открыть Graph, чтобы увидеть публичные функции из раздела 6.
+В открытом мире и на клавише P панель сейчас сама не появляется —
+создание и ввод должен подключить разработчик открытого мира.
+
+КОНЕЦ ОСНОВНОЙ ИНСТРУКЦИИ.
+
+
+ПРИЛОЖЕНИЕ A. SHA-256 АКТУАЛЬНЫХ ТРЁХ АССЕТОВ
+Content/UI/OpenWorld/Army/WBP_ArmyUnitSlot.uasset
+  2604067d4ada610d30df419fd7dffbf973e456e67f679840d4c2ea9821d09ad4
+Content/UI/OpenWorld/Army/WBP_HeroArmyPanel.uasset
+  46832a6a04cac4b738a2b4de236b84320f363061a51c87576184c257b614992e
+Content/UI/OpenWorld/Army/Materials/M_ArmyArtwork.uasset
+  ae4b86016aa22dae2d841ac4d041b814802fd8c1cdeebb27277082dea4d8f0ff
+
+ПРИЛОЖЕНИЕ B. ПОЛНЫЙ СПИСОК ЛОКАЛЬНЫХ ФАЙЛОВ ЭТОЙ РАБОТЫ
+Saved/HeroArmyUI/THEGAME_HeroArmyUI_Handoff.txt
+Saved/HeroArmyUI/asset_contact_sheet.jpg
+Saved/HeroArmyUI/asset_validation.json
+Saved/HeroArmyUI/audit_result.py
+Saved/HeroArmyUI/baseline.json
+Saved/HeroArmyUI/baseline_hashes.json
+Saved/HeroArmyUI/build-backup-2026.11.11-20.09.18.log
+Saved/HeroArmyUI/build-backup-2026.11.11-20.09.49.log
+Saved/HeroArmyUI/build-backup-2026.11.11-20.10.15.log
+Saved/HeroArmyUI/build-backup-2026.11.11-20.11.59.log
+Saved/HeroArmyUI/build-backup-2026.11.11-20.12.28.log
+Saved/HeroArmyUI/build-backup-2026.11.11-20.13.56.log
+Saved/HeroArmyUI/build.log
+Saved/HeroArmyUI/build_army_ui.py
+Saved/HeroArmyUI/build_report.json
+Saved/HeroArmyUI/file_manifest.json
+Saved/HeroArmyUI/final_empty_1920x1080.png
+Saved/HeroArmyUI/final_large_count_1280x720.png
+Saved/HeroArmyUI/final_party_1280x720.png
+Saved/HeroArmyUI/final_party_1920x1080.png
+Saved/HeroArmyUI/graph_api.txt
+Saved/HeroArmyUI/inspect.log
+Saved/HeroArmyUI/inspect_ui.py
+Saved/HeroArmyUI/large_count_1280x720.png
+Saved/HeroArmyUI/local_audit.py
+Saved/HeroArmyUI/map_only_1920x1080.png
+Saved/HeroArmyUI/party_0_slots_1280x720.png
+Saved/HeroArmyUI/party_0_slots_1920x1080.png
+Saved/HeroArmyUI/party_0_slots_2560x1440.png
+Saved/HeroArmyUI/party_1_slots_1280x720.png
+Saved/HeroArmyUI/party_1_slots_1920x1080.png
+Saved/HeroArmyUI/party_1_slots_2560x1440.png
+Saved/HeroArmyUI/party_2_slots_1280x720.png
+Saved/HeroArmyUI/party_2_slots_1920x1080.png
+Saved/HeroArmyUI/party_2_slots_2560x1440.png
+Saved/HeroArmyUI/party_3_slots_1280x720.png
+Saved/HeroArmyUI/party_3_slots_1920x1080.png
+Saved/HeroArmyUI/party_3_slots_2560x1440.png
+Saved/HeroArmyUI/preview-backup-2026.11.11-20.16.14.log
+Saved/HeroArmyUI/preview-backup-2026.11.11-20.17.06.log
+Saved/HeroArmyUI/preview-backup-2026.11.11-20.18.37.log
+Saved/HeroArmyUI/preview-backup-2026.11.11-20.20.01.log
+Saved/HeroArmyUI/preview.log
+Saved/HeroArmyUI/preview_army_ui.py
+Saved/HeroArmyUI/refine.log
+Saved/HeroArmyUI/refine_panel.py
+Saved/HeroArmyUI/remove_panel_title.py
+Saved/HeroArmyUI/remove_title-backup-2026.11.11-20.36.22.log
+Saved/HeroArmyUI/remove_title.log
+Saved/HeroArmyUI/validate-backup-2026.11.11-20.16.17.log
+Saved/HeroArmyUI/validate.log
+Saved/HeroArmyUI/validate_assets.py
+Saved/HeroArmyUI/verification.json

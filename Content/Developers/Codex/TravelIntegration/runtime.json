@@ -1,0 +1,450 @@
+{
+  "started": 101216.968,
+  "phase": "post_return_movement",
+  "checks": {
+    "recruiter_and_encounter_spawn": true,
+    "recruiter_has_visible_placeholder_body": true,
+    "playground_uses_exploration_initialization": true,
+    "starts_without_exploration_debug_overlay": true,
+    "orbit_before_travel_available": true,
+    "route_to_recruiter_accepted": true,
+    "recruiter_overlap_populates_reference": true,
+    "e_opens_recruitment_menu": true,
+    "recruitment_menu_blocks_world_commands": true,
+    "recruitment_menu_blocks_camera": true,
+    "closing_menu_restores_topdown_input": true,
+    "route_to_real_encounter_accepted": true,
+    "battle_map_entered_1": true,
+    "victory_records_placed_encounter": true,
+    "defeated_encounter_removed": true,
+    "recruiter_still_present": true,
+    "traveller_position_restored_exactly": true,
+    "topdown_mode_restored": true,
+    "topdown_orbit_restored": true,
+    "topdown_zoom_restored": true,
+    "cursor_and_look_lock_restored": true,
+    "old_route_and_drag_do_not_resume": true,
+    "v_restores_saved_third_person_after_travel": true,
+    "second_encounter_starts_from_third_person": true,
+    "battle_map_entered_2": true,
+    "second_position_restored": true,
+    "third_person_mode_restored": true,
+    "third_person_angle_and_distance_restored": true,
+    "third_person_manual_controls_unlocked": true,
+    "inactive_topdown_preferences_survive_second_travel": true,
+    "movement_still_available_after_two_travels": true,
+    "hero_actually_moves_after_return": true
+  },
+  "samples": [
+    {
+      "wall": 101218.0,
+      "phase": "start",
+      "hero": [
+        -2400.0,
+        -1900.0,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101218.656,
+      "phase": "configure_view",
+      "hero": [
+        -2400.0,
+        -1900.0,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101219.328,
+      "phase": "approach_recruiter",
+      "hero": [
+        -2379.064000782233,
+        -1880.5246518904478,
+        58.14999897011114
+      ],
+      "speed": 150.0001249967373,
+      "active_move": true
+    },
+    {
+      "wall": 101220.0,
+      "phase": "approach_recruiter",
+      "hero": [
+        -2263.387390404253,
+        -1772.9185027016308,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363185,
+      "active_move": true
+    },
+    {
+      "wall": 101220.656,
+      "phase": "approach_recruiter",
+      "hero": [
+        -2141.281861958445,
+        -1659.3319646125103,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363185,
+      "active_move": true
+    },
+    {
+      "wall": 101221.312,
+      "phase": "approach_recruiter",
+      "hero": [
+        -2033.1446423566445,
+        -1558.7392021922296,
+        58.14999897011114
+      ],
+      "speed": 188.5552215576162,
+      "active_move": true
+    },
+    {
+      "wall": 101221.984,
+      "phase": "approach_recruiter",
+      "hero": [
+        -1989.2671749364242,
+        -1517.9229534292315,
+        58.14999897011114
+      ],
+      "speed": 59.584789276120745,
+      "active_move": false
+    },
+    {
+      "wall": 101222.656,
+      "phase": "menu_open",
+      "hero": [
+        -1988.2756187636824,
+        -1517.000575594123,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101223.312,
+      "phase": "menu_closed",
+      "hero": [
+        -1988.2756187636824,
+        -1517.000575594123,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101223.984,
+      "phase": "approach_encounter",
+      "hero": [
+        -1961.566029813399,
+        -1527.208652561654,
+        58.14999897011114
+      ],
+      "speed": 150.00020731075978,
+      "active_move": true
+    },
+    {
+      "wall": 101224.656,
+      "phase": "approach_encounter",
+      "hero": [
+        -1813.9890446461604,
+        -1583.6107644034919,
+        58.14999897011114
+      ],
+      "speed": 250.1522979736351,
+      "active_move": true
+    },
+    {
+      "wall": 101225.312,
+      "phase": "approach_encounter",
+      "hero": [
+        -1647.6315436027533,
+        -1585.7498104488607,
+        58.14999897011114
+      ],
+      "speed": 250.1522979736347,
+      "active_move": true
+    },
+    {
+      "wall": 101225.984,
+      "phase": "approach_encounter",
+      "hero": [
+        -1481.283410102526,
+        -1597.579838931264,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363074,
+      "active_move": true
+    },
+    {
+      "wall": 101226.656,
+      "phase": "approach_encounter",
+      "hero": [
+        -1314.9396516854572,
+        -1609.472406091835,
+        58.14999897011114
+      ],
+      "speed": 250.1522979736328,
+      "active_move": true
+    },
+    {
+      "wall": 101227.328,
+      "phase": "approach_encounter",
+      "hero": [
+        -1148.595806762716,
+        -1621.3650177892362,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363082,
+      "active_move": true
+    },
+    {
+      "wall": 101227.984,
+      "phase": "approach_encounter",
+      "hero": [
+        -982.2521105644648,
+        -1633.2576188777298,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363324,
+      "active_move": true
+    },
+    {
+      "wall": 101228.656,
+      "phase": "approach_encounter",
+      "hero": [
+        -815.9083102602679,
+        -1645.150227409204,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363324,
+      "active_move": true
+    },
+    {
+      "wall": 101229.312,
+      "phase": "approach_encounter",
+      "hero": [
+        -649.5646140620177,
+        -1657.0428284977124,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363324,
+      "active_move": true
+    },
+    {
+      "wall": 101229.984,
+      "phase": "approach_encounter",
+      "hero": [
+        -483.220858374655,
+        -1668.9354338393446,
+        58.14999897011114
+      ],
+      "speed": 250.1522979736324,
+      "active_move": true
+    },
+    {
+      "wall": 101230.656,
+      "phase": "approach_encounter",
+      "hero": [
+        -316.8771621764048,
+        -1680.828034927853,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363324,
+      "active_move": true
+    },
+    {
+      "wall": 101231.312,
+      "phase": "approach_encounter",
+      "hero": [
+        -150.53346597815468,
+        -1692.7206360163614,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363259,
+      "active_move": true
+    },
+    {
+      "wall": 101231.984,
+      "phase": "approach_encounter",
+      "hero": [
+        15.81023765623447,
+        -1704.6132376365103,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363284,
+      "active_move": true
+    },
+    {
+      "wall": 101232.656,
+      "phase": "approach_encounter",
+      "hero": [
+        182.15398590745798,
+        -1716.505842446502,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363259,
+      "active_move": true
+    },
+    {
+      "wall": 101233.328,
+      "phase": "approach_encounter",
+      "hero": [
+        348.4976895418472,
+        -1728.3984440666509,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363298,
+      "active_move": true
+    },
+    {
+      "wall": 101233.984,
+      "phase": "approach_encounter",
+      "hero": [
+        514.8413931762364,
+        -1740.2910456867999,
+        58.14999897011114
+      ],
+      "speed": 250.1522979736324,
+      "active_move": true
+    },
+    {
+      "wall": 101234.656,
+      "phase": "approach_encounter",
+      "hero": [
+        681.1850670660692,
+        -1752.183645180387,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363162,
+      "active_move": true
+    },
+    {
+      "wall": 101235.312,
+      "phase": "approach_encounter",
+      "hero": [
+        847.5287409559021,
+        -1764.076244673974,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363324,
+      "active_move": true
+    },
+    {
+      "wall": 101235.984,
+      "phase": "approach_encounter",
+      "hero": [
+        1013.8724371541523,
+        -1775.9688457624825,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363324,
+      "active_move": true
+    },
+    {
+      "wall": 101236.656,
+      "phase": "approach_encounter",
+      "hero": [
+        1180.216192841515,
+        -1787.8614511041158,
+        58.14999897011114
+      ],
+      "speed": 250.15229797363375,
+      "active_move": true
+    },
+    {
+      "wall": 101237.312,
+      "phase": "approach_encounter",
+      "hero": [
+        1251.3034634921714,
+        -1792.9437750613254,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101249.593,
+      "phase": "return_topdown",
+      "hero": [
+        1251.3034634921714,
+        -1792.9437750613254,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101252.75,
+      "phase": "return_third_person",
+      "hero": [
+        1251.3034634921714,
+        -1792.9437750613254,
+        58.14999897011114
+      ],
+      "speed": 0.0,
+      "active_move": false
+    },
+    {
+      "wall": 101253.421,
+      "phase": "post_return_movement",
+      "hero": [
+        1223.0108156065135,
+        -1797.08277528515,
+        58.14999897011114
+      ],
+      "speed": 150.00012499673855,
+      "active_move": true
+    }
+  ],
+  "phase_started": 101252.75,
+  "first_view": {
+    "valid": true,
+    "topdown": true,
+    "third_rotation": [
+      -19.0,
+      31.0,
+      0.0
+    ],
+    "third_arm": 345.0,
+    "has_topdown": true,
+    "top_rotation": [
+      -67.5,
+      61.0,
+      0.0
+    ],
+    "top_arm": 1340.0
+  },
+  "saved_return_1": [
+    1251.303,
+    -1792.944,
+    58.15
+  ],
+  "first_return_position_error": 0.0005151926444287132,
+  "second_view": {
+    "valid": true,
+    "topdown": false,
+    "third_rotation": [
+      -11.0,
+      123.0,
+      0.0
+    ],
+    "third_arm": 385.0,
+    "has_topdown": true,
+    "top_rotation": [
+      -67.5,
+      61.0,
+      0.0
+    ],
+    "top_arm": 1340.0
+  },
+  "saved_return_2": [
+    1251.303,
+    -1792.944,
+    58.15
+  ],
+  "passed": true
+}

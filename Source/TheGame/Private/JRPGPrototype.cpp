@@ -1,5 +1,7 @@
 #include "JRPGPrototype.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
+#include "TGExplorationCameraComponent.h"
+#include "TGClickNavigationComponent.h"
 
 #include "TGHexGridManager.h"
 #include "TGPlayerController.h"
@@ -67,9 +69,19 @@ bool UJRPGPrototypeGameInstance::BeginEncounter(FName Id, AActor* Traveller)
     ActiveEncounter = Id;
     ReturnMap = FName(*UGameplayStatics::GetCurrentLevelName(this, true));
     ReturnTransform = Traveller->GetActorTransform();
+    ReturnExplorationView = FTGExplorationViewState();
     if (APlayerController* PC = GetFirstLocalPlayerController())
     {
         ReturnCamera = PC->GetControlRotation();
+        if (UTGExplorationCameraComponent* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>())
+        {
+            ReturnExplorationView = Camera->CaptureViewState();
+            Camera->EndOrbit();
+        }
+        PC->StopMovement();
+        if (UTGClickNavigationComponent* Navigation = PC->FindComponentByClass<UTGClickNavigationComponent>())
+            Navigation->CancelClickMovement();
+        if (PC->GetPawn()) PC->GetPawn()->ConsumeMovementInputVector();
         PC->SetIgnoreMoveInput(true);
         PC->SetIgnoreLookInput(true);
     }
@@ -94,14 +106,19 @@ void UJRPGPrototypeGameInstance::Travel(FName Map)
     }), 0.15f, false);
 }
 
-void UJRPGPrototypeGameInstance::ExplorationReady()
+void UJRPGPrototypeGameInstance::ExplorationReady(bool bShowExplorationOverlay)
 {
     bInBattle = false;
     bTransitioning = false;
     APlayerController* PC = GetFirstLocalPlayerController();
+    const bool bRestoreReturn = bHasReturn && PC && PC->GetPawn()
+        && ReturnMap == FName(*UGameplayStatics::GetCurrentLevelName(this, true));
     if (PC)
     {
-        if (bHasReturn && PC->GetPawn())
+        UTGExplorationCameraComponent* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>();
+        FTGExplorationViewState View = bRestoreReturn ? ReturnExplorationView
+            : (Camera ? Camera->CaptureViewState() : FTGExplorationViewState());
+        if (bRestoreReturn)
         {
             PC->GetPawn()->SetActorTransform(ReturnTransform, false, nullptr, ETeleportType::TeleportPhysics);
             PC->SetControlRotation(ReturnCamera);
@@ -112,9 +129,14 @@ void UJRPGPrototypeGameInstance::ExplorationReady()
         PC->ResetIgnoreLookInput();
         PC->bShowMouseCursor = false;
         PC->SetInputMode(FInputModeGameOnly());
+        if (Camera && View.bValid) Camera->RestoreViewState(View);
+        if (bRestoreReturn) bHasReturn = false;
     }
-    ShowOverlay(false);
-    UE_LOG(LogJRPGPrototype, Display, TEXT("EXPLORATION_READY victories=%d restored=%d"), VictoryCount, bHasReturn);
+    if (bShowExplorationOverlay) ShowOverlay(false);
+    else RemoveOverlay();
+    UE_LOG(LogJRPGPrototype, Display, TEXT("EXPLORATION_READY victories=%d restored=%d topdown=%d"),
+        VictoryCount, bRestoreReturn, PC && PC->FindComponentByClass<UTGExplorationCameraComponent>()
+            ? PC->FindComponentByClass<UTGExplorationCameraComponent>()->bTopDownCameraEnabled : false);
 }
 
 void UJRPGPrototypeGameInstance::BattleReady()
@@ -194,7 +216,7 @@ void AJRPGExplorationGameMode::BeginPlay()
     FTimerHandle Handle;
     GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this]()
     {
-        if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>()) GI->ExplorationReady();
+        if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>()) GI->ExplorationReady(bShowExplorationOverlay);
     }), 0.25f, false);
 }
 

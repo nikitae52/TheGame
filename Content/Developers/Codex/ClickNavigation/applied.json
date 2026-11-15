@@ -1,0 +1,12 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "component": "/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C:ClickNavigation_GEN_VARIABLE",
+  "left_mouse_action": "Input|MouseEvents|LeftMouseButton"
+}

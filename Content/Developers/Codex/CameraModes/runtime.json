@@ -1,0 +1,134 @@
+{
+  "started": 96939.453,
+  "phase": 5,
+  "samples": [
+    {
+      "mode": false,
+      "cursor": false,
+      "ignore_look": false,
+      "arm": 230.0,
+      "rotation": [
+        -14.999999999999993,
+        34.99999999999997,
+        0.0
+      ],
+      "camera": [
+        -2581.9852265043314,
+        -2027.4274274411343,
+        143.07945806729413
+      ],
+      "collision": true,
+      "camera_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+      "phase": 0
+    },
+    {
+      "mode": true,
+      "cursor": true,
+      "ignore_look": true,
+      "arm": 1100.0,
+      "rotation": [
+        -60.0,
+        37.0,
+        0.0
+      ],
+      "camera": [
+        -2839.2495305260113,
+        -2230.9982627336267,
+        1035.7779431329936
+      ],
+      "collision": true,
+      "camera_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+      "phase": 1
+    },
+    {
+      "mode": true,
+      "cursor": true,
+      "ignore_look": true,
+      "arm": 1100.0,
+      "rotation": [
+        -60.0,
+        37.0,
+        0.0
+      ],
+      "camera": [
+        -2839.2495305260113,
+        -2230.9982627336267,
+        1035.7779431329936
+      ],
+      "collision": true,
+      "camera_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+      "phase": 2
+    },
+    {
+      "mode": false,
+      "cursor": false,
+      "ignore_look": false,
+      "arm": 317.0,
+      "rotation": [
+        -17.0,
+        37.0,
+        0.0
+      ],
+      "camera": [
+        -2642.1052428829234,
+        -2082.4393863255477,
+        175.8318293672187
+      ],
+      "collision": true,
+      "camera_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+      "phase": 3
+    },
+    {
+      "mode": false,
+      "cursor": false,
+      "ignore_look": false,
+      "arm": 317.0,
+      "rotation": [
+        -17.0,
+        37.0,
+        0.0
+      ],
+      "camera": [
+        -2642.1052428829234,
+        -2082.4393863255477,
+        175.8318293672187
+      ],
+      "collision": true,
+      "camera_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+      "phase": 4
+    },
+    {
+      "mode": false,
+      "cursor": false,
+      "ignore_look": false,
+      "arm": 317.0,
+      "rotation": [
+        343.0,
+        49.5,
+        0.0
+      ],
+      "camera": [
+        -2596.879271585994,
+        -2130.516009713014,
+        175.8318293672188
+      ],
+      "collision": true,
+      "camera_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+      "phase": 5
+    }
+  ],
+  "checks": {
+    "starts_in_third_person": true,
+    "topdown_settings": true,
+    "camera_collision_enabled": true,
+    "look_blocked_in_topdown": true,
+    "input_restore_keeps_topdown_cursor": true,
+    "third_person_restored": true,
+    "repeated_toggles_restore_state": true,
+    "third_person_look_resumes": true
+  },
+  "original_world": "/Game/Prototype/Maps/L_Exploration",
+  "ready": 0.33333349227905273,
+  "last": 4.333429276943207,
+  "passed": true
+}

@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "BP_ThirdPersonPlayerController": [],
+    "WBP_RecruitmentMenu": []
+  },
+  "status": {
+    "BP_ThirdPersonPlayerController": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+    "WBP_RecruitmentMenu": "<BlueprintStatus.BS_UP_TO_DATE: 3>"
+  }
+}

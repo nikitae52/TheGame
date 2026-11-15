@@ -1,0 +1,22 @@
+{
+  "world": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "recruiter": {
+    "name": "BP_RecruiterNPC_C_0",
+    "location": [
+      -1800,
+      -1500,
+      0
+    ],
+    "test_instance_manny_fallback": true
+  },
+  "encounter": {
+    "name": "BP_WorldEncounter_C_0",
+    "location": [
+      1500,
+      -1800,
+      88
+    ],
+    "id": "Navigation_Playground_Encounter_01"
+  },
+  "original_blueprints_modified": false
+}

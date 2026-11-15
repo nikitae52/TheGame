@@ -1,0 +1,222 @@
+{
+  "started": 99529.89,
+  "phase": 12,
+  "checks": {
+    "camera_controls_disabled_in_third_person": true,
+    "topdown_camera_enabled": true,
+    "springarm_collision_preserved": true,
+    "wheel_in_reduces_target_distance": true,
+    "zoom_changes_target_before_actual_arm": true,
+    "zoom_smoothly_reaches_target": true,
+    "rmb_begins_orbit": true,
+    "orbit_changes_yaw_and_pitch": true,
+    "orbit_upper_pitch_limited": true,
+    "orbit_lower_pitch_limited": true,
+    "rmb_release_restores_cursor": true,
+    "zoom_minimum_limited": true,
+    "zoom_reaches_minimum": true,
+    "zoom_maximum_limited": true,
+    "zoom_reaches_maximum": true,
+    "wheel_over_ui_ignored": true,
+    "rmb_over_ui_ignored": true,
+    "movement_click_over_ui_ignored": true,
+    "plain_click_command_accepted": true,
+    "default_command_runs": true,
+    "walking_command_accepted": true,
+    "walking_pace_persists_without_holding_ctrl": true,
+    "running_is_faster_than_walking": true,
+    "invalid_run_command_rejected": true,
+    "invalid_command_preserves_walking_pace": true,
+    "next_plain_command_accepted": true,
+    "next_plain_command_restores_running": true,
+    "third_person_angle_and_distance_restored": true,
+    "camera_and_route_disabled_in_third_person": true,
+    "third_person_manual_speed_preserved": true,
+    "topdown_zoom_and_orbit_remembered": true,
+    "orbit_before_modal_begins": true,
+    "modal_ui_aborts_orbit": true,
+    "modal_ui_retains_input_isolation": true,
+    "closing_ui_restores_camera_mode": true
+  },
+  "samples": [
+    {
+      "phase": 0,
+      "arm": 230.0,
+      "target_arm": 1100.0,
+      "rotation": [
+        -15.0,
+        34.99999999999997,
+        0.0
+      ],
+      "max_walk_speed": 94.51499938964844,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 1,
+      "arm": 1100.0,
+      "target_arm": 1100.0,
+      "rotation": [
+        -60.0,
+        37.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 2,
+      "arm": 980.0,
+      "target_arm": 980.0,
+      "rotation": [
+        -60.0,
+        37.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 3,
+      "arm": 400.0,
+      "target_arm": 400.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 4,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 5,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 6,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 250.15229797363284,
+      "walk_command": false
+    },
+    {
+      "phase": 7,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 94.51499938964844,
+      "velocity": 94.5149993896516,
+      "walk_command": true
+    },
+    {
+      "phase": 8,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 250.1522979736338,
+      "walk_command": false
+    },
+    {
+      "phase": 9,
+      "arm": 317.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -17.0,
+        37.0,
+        0.0
+      ],
+      "max_walk_speed": 94.51499938964844,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 10,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 11,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    },
+    {
+      "phase": 12,
+      "arm": 2200.0,
+      "target_arm": 2200.0,
+      "rotation": [
+        -50.0,
+        57.0,
+        0.0
+      ],
+      "max_walk_speed": 250.1522979736328,
+      "velocity": 0.0,
+      "walk_command": false
+    }
+  ],
+  "last": 13.07021015882492,
+  "zoom_in_target": 980.0,
+  "saved_orbit": [
+    -50,
+    57,
+    0
+  ],
+  "run_velocity": 250.15229797363284,
+  "walk_velocity": 94.5149993896516,
+  "passed": true
+}

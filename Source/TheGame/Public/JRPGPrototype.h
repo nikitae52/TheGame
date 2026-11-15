@@ -7,6 +7,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "Blueprint/UserWidget.h"
 #include "TGGameMode.h"
+#include "TGExplorationViewState.h"
 #include "JRPGPrototype.generated.h"
 
 class UButton;
@@ -32,7 +33,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Prototype")
     void ResetEncounter();
 
-    void ExplorationReady();
+    void ExplorationReady(bool bShowExplorationOverlay = true);
     void BattleReady();
     UFUNCTION(BlueprintPure, Category="Prototype")
     bool IsDefeated(FName Id) const { return DefeatedEncounters.Contains(Id); }
@@ -52,6 +53,7 @@ private:
     UPROPERTY(Transient) FName ReturnMap;
     FTransform ReturnTransform;
     FRotator ReturnCamera;
+    UPROPERTY(Transient) FTGExplorationViewState ReturnExplorationView;
     bool bHasReturn = false;
     bool bInBattle = false;
     bool bTransitioning = false;
@@ -72,6 +74,9 @@ class THEGAME_API AJRPGExplorationGameMode : public AGameModeBase
 public:
     virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
     virtual void BeginPlay() override;
+
+    UPROPERTY(EditDefaultsOnly, Category="Prototype")
+    bool bShowExplorationOverlay = true;
 };
 
 /** Retains the original tactical controller and RTS camera. */
