@@ -1,0 +1,22 @@
+{
+  "phase": "shop_closed",
+  "started": 112543.625,
+  "checks": {
+    "third_person_starts_captured": true,
+    "held_cursor_visible_and_look_blocked": true,
+    "repeated_hold_does_not_stack_locks": true,
+    "topdown_keeps_cursor_and_own_look_lock": true,
+    "alt_release_does_not_hide_topdown_cursor": true,
+    "v_back_has_no_extra_lock": true,
+    "release_during_journal_preserves_modal_cursor": true,
+    "journal_close_reconciles_released_alt": true,
+    "book_keeps_modal_cursor": true,
+    "hold_inside_modal_adds_no_pointer_lock": true,
+    "book_close_has_no_stale_cursor_or_lock": true,
+    "poll_clears_pointer_without_release_event": true,
+    "navigation_still_works": true,
+    "shop_release_does_not_hide_cursor": true,
+    "purchase_still_works": true
+  },
+  "since": 112555.25
+}

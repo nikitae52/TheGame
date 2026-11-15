@@ -24,6 +24,7 @@
 #include "UObject/UnrealType.h"
 #include "TimerManager.h"
 #include "Widgets/SWidget.h"
+#include "Widgets/SViewport.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTGExplorationHUD, Log, All);
 
@@ -88,6 +89,7 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     ObservedHeroState=UTGHeroStateLibrary::GetHeroState(PC);
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.AddUniqueDynamic(this,&ThisClass::RefreshHeroStatePresentation);
     RefreshHeroStatePresentation();
+    SynchronizePointerMode();
     UE_LOG(LogTGExplorationHUD, Display, TEXT("EXPLORATION_HUD_SHOWN map=%s party_visible=%d"),
         *PC->GetWorld()->GetMapName(), bArmyPanelVisible);
     return true;
@@ -117,6 +119,7 @@ void UTGExplorationHUDSubsystem::ReleasePointerLookLock()
 
 void UTGExplorationHUDSubsystem::HideHUD()
 {
+    bHUDShown=false;
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.RemoveDynamic(this,&ThisClass::RefreshHeroStatePresentation);
     ObservedHeroState.Reset();
     CloseMenuForTravel();
@@ -259,14 +262,25 @@ void UTGExplorationHUDSubsystem::ToggleArmyPanel()
     }
 }
 
-void UTGExplorationHUDSubsystem::TogglePointerMode()
+void UTGExplorationHUDSubsystem::SetPointerHeld(bool bHeld)
 {
-    if (!CanUseHUDKeys()) return;
     APlayerController* PC = OwnerController.Get();
-    if (const auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>(); Camera && Camera->bTopDownCameraEnabled) return;
-    if (bPointerFreed)
+    if (!PC || !CanUseHUDKeys())
+    {
+        // Modal UI owns its own cursor and look lock; relinquish only our additional lock.
+        ReleasePointerLookLock();
+        return;
+    }
+    if (const auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>(); Camera && Camera->bTopDownCameraEnabled)
     {
         ReleasePointerLookLock();
+        return;
+    }
+    if (!bHeld)
+    {
+        const bool bNeedsRecapture=bPointerFreed || PC->bShowMouseCursor;
+        ReleasePointerLookLock();
+        if (!bNeedsRecapture) return;
         PC->bShowMouseCursor = false;
         FInputModeGameOnly Mode;
         Mode.SetConsumeCaptureMouseDown(false);
@@ -274,8 +288,9 @@ void UTGExplorationHUDSubsystem::TogglePointerMode()
     }
     else
     {
-        PC->SetIgnoreLookInput(true);
-        bOwnsPointerLookLock = true;
+        if (bPointerFreed && PC->bShowMouseCursor) return;
+        if (!bOwnsPointerLookLock) PC->SetIgnoreLookInput(true);
+        bOwnsPointerLookLock=true;
         bPointerFreed = true;
         PC->bShowMouseCursor = true;
         FInputModeGameAndUI Mode;
@@ -285,9 +300,32 @@ void UTGExplorationHUDSubsystem::TogglePointerMode()
     }
 }
 
+void UTGExplorationHUDSubsystem::SynchronizePointerMode()
+{
+    auto* PC=OwnerController.Get();
+    auto* LP=PC?PC->GetLocalPlayer():nullptr;
+    const auto Viewport=LP&&LP->ViewportClient?LP->ViewportClient->GetGameViewportWidget():TSharedPtr<SViewport>();
+    // Slate's platform modifiers survive FlushPressedKeys and UIOnly; they cover either Alt key.
+    const bool bHeld=FSlateApplication::IsInitialized()&&FSlateApplication::Get().IsActive()
+        &&Viewport.IsValid()&&Viewport->HasAnyUserFocusOrFocusedDescendants()
+        &&FSlateApplication::Get().GetModifierKeys().IsAltDown();
+    SetPointerHeld(bHeld);
+}
+
+void UTGExplorationHUDSubsystem::Tick(float DeltaTime) { SynchronizePointerMode(); }
+bool UTGExplorationHUDSubsystem::IsTickable() const { return !IsTemplate()&&bHUDShown&&OwnerController.IsValid(); }
+TStatId UTGExplorationHUDSubsystem::GetStatId() const
+{ RETURN_QUICK_DECLARE_CYCLE_STAT(UTGExplorationHUDSubsystem,STATGROUP_Tickables); }
+UWorld* UTGExplorationHUDSubsystem::GetTickableGameObjectWorld() const
+{ return OwnerController.IsValid()?OwnerController->GetWorld():nullptr; }
+
 void UTGExplorationHUDSubsystem::ResetPointerMode(APlayerController* PC)
 {
-    if (OwnerController.Get() == PC) ReleasePointerLookLock();
+    if (OwnerController.Get() == PC)
+    {
+        ReleasePointerLookLock();
+        SynchronizePointerMode();
+    }
 }
 
 void UTGExplorationHUDSubsystem::OnWorldBeginTearDown(UWorld* World)
@@ -316,11 +354,6 @@ UTGExplorationHUDSubsystem* UTGExplorationHUDLibrary::GetPresenter(APlayerContro
 void UTGExplorationHUDLibrary::ToggleArmyPanel(APlayerController* PC)
 {
     if (auto* Owner = GetPresenter(PC)) Owner->ToggleArmyPanel();
-}
-
-void UTGExplorationHUDLibrary::TogglePointerMode(APlayerController* PC)
-{
-    if (auto* Owner = GetPresenter(PC)) Owner->TogglePointerMode();
 }
 
 void UTGExplorationHUDLibrary::ResetPointerMode(APlayerController* PC)

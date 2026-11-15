@@ -4,6 +4,7 @@
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "TGModalInputState.h"
+#include "Tickable.h"
 #include "TGExplorationHUDSubsystem.generated.h"
 
 class APlayerController;
@@ -11,7 +12,7 @@ class UUserWidget;
 
 /** Owns presentation instances for the current exploration world, never army/economy data. */
 UCLASS()
-class THEGAME_API UTGExplorationHUDSubsystem : public ULocalPlayerSubsystem
+class THEGAME_API UTGExplorationHUDSubsystem : public ULocalPlayerSubsystem, public FTickableGameObject
 {
     GENERATED_BODY()
 public:
@@ -19,6 +20,11 @@ public:
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual void Deinitialize() override;
     virtual void PlayerControllerChanged(APlayerController* NewController) override;
+    virtual void Tick(float DeltaTime) override;
+    virtual bool IsTickable() const override;
+    virtual bool IsTickableWhenPaused() const override { return true; }
+    virtual TStatId GetStatId() const override;
+    virtual UWorld* GetTickableGameObjectWorld() const override;
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     bool ShowHUD(APlayerController* PlayerController);
@@ -30,7 +36,9 @@ public:
     void ToggleArmyPanel();
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
-    void TogglePointerMode();
+    void SetPointerHeld(bool bHeld);
+    /** Reconcile the held key after camera policy or modal input restoration. */
+    void SynchronizePointerMode();
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     void ToggleSpellbook();
@@ -102,9 +110,6 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     static void ToggleArmyPanel(APlayerController* PlayerController);
-
-    UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
-    static void TogglePointerMode(APlayerController* PlayerController);
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     static void ResetPointerMode(APlayerController* PlayerController);

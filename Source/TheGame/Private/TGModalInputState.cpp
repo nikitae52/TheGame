@@ -2,6 +2,7 @@
 #include "TGClickNavigationComponent.h"
 #include "TGExplorationCameraComponent.h"
 #include "TGPlayerController.h"
+#include "TGExplorationHUDSubsystem.h"
 #include "Blueprint/UserWidget.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -58,6 +59,8 @@ void FTGModalInputState::Restore()
         Viewport->SetIgnoreInput(bIgnore);Viewport->SetMouseCaptureMode(Capture);Viewport->SetMouseLockMode(Lock);Viewport->SetHideCursorDuringCapture(bHideCursor);
         PC->bShowMouseCursor=bCursor;PC->bEnableClickEvents=bClick;PC->bEnableMouseOverEvents=bHover;
         if(SavedFocus)FSlateApplication::Get().SetUserFocus(LP->GetControllerId(),SavedFocus,EFocusCause::SetDirectly);
+        // Alt may have been released while UIOnly consumed the key-up. Use its current state.
+        if(auto* HUD=UTGExplorationHUDLibrary::GetPresenter(PC))HUD->SynchronizePointerMode();
     }
     bLocked=false;Controller.Reset();World.Reset();Focus.Reset();
 }
