@@ -19,6 +19,7 @@ void UTGHeroStateSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 void UTGHeroStateSubsystem::ResetToInitialState()
 {
+    if(IsArmyBattleLocked())return;
     State=FTGHeroState();
     State.Gold=FMath::Max(int64(0),InitialGold);
     State.Leadership=FMath::Max(0,InitialLeadership);
@@ -61,6 +62,7 @@ int32 UTGHeroStateSubsystem::GetFreeUnitCapacity(FName UnitId) const
 
 ETGHeroStateResult UTGHeroStateSubsystem::TryChangeGold(int64 Delta)
 {
+    if(IsArmyBattleLocked())return ETGHeroStateResult::GameplayBlocked;
     // Compare against -Gold, never negate the requested delta (which may be MIN_int64).
     if(Delta<0&&Delta < -State.Gold)return ETGHeroStateResult::InsufficientGold;
     if(Delta>0&&State.Gold>MAX_int64-Delta)return ETGHeroStateResult::GoldOverflow;
@@ -70,6 +72,7 @@ ETGHeroStateResult UTGHeroStateSubsystem::TryChangeGold(int64 Delta)
 
 ETGHeroStateResult UTGHeroStateSubsystem::TrySetLeadership(int32 Leadership)
 {
+    if(IsArmyBattleLocked())return ETGHeroStateResult::GameplayBlocked;
     if(Leadership<0)return ETGHeroStateResult::InvalidLeadership;
     // Do not silently discard soldiers if a caller tries to lower the capacity.
     for(const auto& Stack:State.Army)
@@ -91,6 +94,7 @@ ETGHeroStateResult UTGHeroStateSubsystem::TryAddUnits(FName UnitId,int32 Count)
 
 ETGHeroStateResult UTGHeroStateSubsystem::ValidateAddUnits(FName UnitId,int32 Count) const
 {
+    if(IsArmyBattleLocked())return ETGHeroStateResult::GameplayBlocked;
     if(Count<=0)return ETGHeroStateResult::InvalidAmount;
     const auto* Row=FindUnitData(UnitId);
     if(!Row)return ETGHeroStateResult::UnknownUnit;
@@ -119,6 +123,7 @@ FTGRecruitmentQuote UTGHeroStateSubsystem::GetRecruitmentQuote(APlayerController
 {
     FTGRecruitmentQuote Quote;Quote.UnitId=UnitId;
     Quote.OwnedCount=GetUnitCount(UnitId);Quote.Capacity=GetUnitCapacity(UnitId);
+    if(IsArmyBattleLocked()){Quote.Result=ETGHeroStateResult::GameplayBlocked;return Quote;}
     if(!IsValid(Buyer)||!Buyer->IsLocalController()||Buyer->GetGameInstance()!=GetGameInstance()
         ||!IsValid(Recruiter)||!Recruiter->bTradingEnabled||Recruiter->GetWorld()!=Buyer->GetWorld()
         ||!Buyer->GetPawn()||!Recruiter->IsOverlappingActor(Buyer->GetPawn()))return Quote;
@@ -160,6 +165,7 @@ ETGHeroStateResult UTGHeroStateSubsystem::TryRecruit(APlayerController* Buyer,AT
 
 ETGHeroStateResult UTGHeroStateSubsystem::TryRemoveUnits(FName UnitId,int32 Count)
 {
+    if(IsArmyBattleLocked())return ETGHeroStateResult::GameplayBlocked;
     if(Count<=0)return ETGHeroStateResult::InvalidAmount;
     const int32 Index=FindStack(UnitId);
     if(Index==INDEX_NONE)return ETGHeroStateResult::SquadNotFound;
@@ -168,6 +174,67 @@ ETGHeroStateResult UTGHeroStateSubsystem::TryRemoveUnits(FName UnitId,int32 Coun
     Stack.Count-=Count;
     if(Stack.Count==0)State.Army.RemoveAt(Index);
     OnHeroStateChanged.Broadcast();return ETGHeroStateResult::Success;
+}
+
+TArray<FTGBattleSquad> UTGHeroStateSubsystem::BuildBattleArmy() const
+{
+    TArray<FTGBattleSquad> Army;
+    for(const auto& Stack:State.Army)
+    {
+        FTGBattleSquad Squad;Squad.SquadId=Stack.SquadId;Squad.UnitId=Stack.UnitId;
+        Squad.Count=Stack.Count;Squad.WoundedUnitHealth=Stack.WoundedUnitHealth;
+        Army.Add(Squad);
+    }
+    return Army;
+}
+
+bool UTGHeroStateSubsystem::LockArmyForBattle(FName EncounterId)
+{
+    if(EncounterId.IsNone()||IsArmyBattleLocked()||State.Army.IsEmpty())return false;
+    BattleEncounter=EncounterId;BattleArmy=State.Army;return true;
+}
+
+void UTGHeroStateSubsystem::CancelBattleSnapshot()
+{BattleEncounter=NAME_None;BattleArmy.Reset();}
+
+bool UTGHeroStateSubsystem::ApplyBattleResults(FName EncounterId,const TArray<FTGBattleSquadResult>& Results,TArray<FString>& Errors)
+{
+    Errors.Reset();
+    if(!IsArmyBattleLocked()||EncounterId!=BattleEncounter)
+    {Errors.Add(TEXT("No matching campaign battle snapshot."));return false;}
+    if(State.Army.Num()!=BattleArmy.Num())
+    {Errors.Add(TEXT("Campaign army changed during battle."));return false;}
+    TMap<FName,const FTGBattleSquadResult*> AlliedResults;
+    for(const auto& Result:Results)
+    {
+        if(Result.TeamId==1)continue;
+        if(Result.TeamId!=0||AlliedResults.Contains(Result.SquadId))
+        {Errors.Add(TEXT("Battle results contain an invalid side or duplicate allied squad."));return false;}
+        AlliedResults.Add(Result.SquadId,&Result);
+    }
+    if(AlliedResults.Num()!=BattleArmy.Num())
+    {Errors.Add(TEXT("Battle results do not cover the complete campaign army."));return false;}
+    TArray<FTGHeroArmyStack> Survivors;
+    for(int32 Index=0;Index<BattleArmy.Num();++Index)
+    {
+        const auto& Before=BattleArmy[Index];const auto& Current=State.Army[Index];
+        if(Current.SquadId!=Before.SquadId||Current.UnitId!=Before.UnitId||Current.Count!=Before.Count||Current.WoundedUnitHealth!=Before.WoundedUnitHealth)
+        {Errors.Add(TEXT("Campaign army no longer matches its battle snapshot."));return false;}
+        const auto* Found=AlliedResults.Find(Before.SquadId);const auto* Result=Found?*Found:nullptr;
+        const auto* Row=FindUnitData(Before.UnitId);
+        if(!Result||!Row||Result->UnitId!=Before.UnitId||Result->InitialCount!=Before.Count
+            ||Result->SurvivingCount<0||Result->SurvivingCount>Before.Count
+            ||Result->WoundedUnitHealth<0||Result->WoundedUnitHealth>Row->MaxHealth
+            ||(Result->SurvivingCount==0&&Result->WoundedUnitHealth!=0))
+        {Errors.Add(TEXT("An allied battle result has invalid identity, count or wounded health."));return false;}
+        if(Result->SurvivingCount>0)
+        {
+            auto Stack=Before;Stack.Count=Result->SurvivingCount;
+            Stack.WoundedUnitHealth=Result->WoundedUnitHealth==Row->MaxHealth?0:Result->WoundedUnitHealth;
+            Survivors.Add(Stack);
+        }
+    }
+    State.Army=MoveTemp(Survivors);CancelBattleSnapshot();OnHeroStateChanged.Broadcast();return true;
 }
 
 UTGHeroStateSubsystem* UTGHeroStateLibrary::GetHeroState(const UObject* WorldContextObject)

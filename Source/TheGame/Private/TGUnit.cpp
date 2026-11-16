@@ -672,6 +672,7 @@ void ATGUnit::PlayDeath()
 					{
 						GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули."));
 					}
+					if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>()) GI->CheckBattleOutcome();
 				}
 				else if (EnemyAlive == 0)
 				{
@@ -682,7 +683,8 @@ void ATGUnit::PlayDeath()
 
 					if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>())
 					{
-						GI->AutoVictory();
+						if (GI->IsCampaignBattle()) GI->CheckBattleOutcome();
+						else GI->AutoVictory();
 					}
 				}
 			}

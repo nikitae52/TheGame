@@ -8,6 +8,7 @@
 #include "Blueprint/UserWidget.h"
 #include "TGGameMode.h"
 #include "TGExplorationViewState.h"
+#include "Battle/TGBattleScenario.h"
 #include "JRPGPrototype.generated.h"
 
 class UButton;
@@ -15,8 +16,11 @@ class USphereComponent;
 class USkeletalMeshComponent;
 class UTextRenderComponent;
 
+UENUM(BlueprintType)
+enum class ETGCampaignBattleOutcome : uint8 { None, Victory, Defeat, PreparationFailed };
+
 /** Session state survives the hard travel between exploration and the tactical map. */
-UCLASS()
+UCLASS(Config=Game)
 class THEGAME_API UJRPGPrototypeGameInstance : public UGameInstance
 {
     GENERATED_BODY()
@@ -26,6 +30,13 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Prototype")
     bool BeginEncounter(FName EncounterId, AActor* Traveller);
+    UFUNCTION(BlueprintCallable, Category="Prototype")
+    bool BeginEncounterWithScenario(FName EncounterId,AActor* Traveller,UTGBattleScenario* Scenario);
+    /** Called by the real unit-death path; determines the outcome from managed squads. */
+    void CheckBattleOutcome();
+    bool IsCampaignBattle() const { return bCampaignBattle; }
+    UPROPERTY(BlueprintReadOnly, Category="Prototype") ETGCampaignBattleOutcome LastBattleOutcome = ETGCampaignBattleOutcome::None;
+    UPROPERTY(BlueprintReadOnly, Category="Prototype") FString LastEncounterError;
 
     UFUNCTION(BlueprintCallable, Category="Prototype")
     void AutoVictory();
@@ -43,7 +54,12 @@ public:
 private:
     void ShowOverlay(bool Battle);
     void RemoveOverlay();
-    void Travel(FName Map);
+    void Travel(FName Map,bool bBattleTravel=false);
+    bool RejectEncounter(const FString& Error);
+    void FinishCampaignBattle(bool bVictory,const TArray<FTGBattleSquadResult>& Results);
+    void AbortCampaignBattle(const FString& Error);
+    void FreezeBattle();
+    UFUNCTION() void HandleBattlePrepared(bool bSucceeded,const TArray<FString>& Errors);
     bool SmokeTick(float DeltaSeconds);
     void FinishSmokeTest(bool Passed, const FString& Detail);
 
@@ -54,6 +70,9 @@ private:
     FTransform ReturnTransform;
     FRotator ReturnCamera;
     UPROPERTY(Transient) FTGExplorationViewState ReturnExplorationView;
+    UPROPERTY(Config) TSoftObjectPtr<UTGBattleScenario> DefaultBattleScenario = TSoftObjectPtr<UTGBattleScenario>(FSoftObjectPath(TEXT("/Game/BattleConstructor/Scenarios/DA_BattleDemo_Automatic.DA_BattleDemo_Automatic")));
+    bool bCampaignBattle = false;
+    double EncounterBlockedUntil = 0.0;
     bool bHasReturn = false;
     bool bInBattle = false;
     bool bTransitioning = false;

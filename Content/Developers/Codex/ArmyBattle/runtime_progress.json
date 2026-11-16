@@ -1,0 +1,141 @@
+{
+  "phase": "failure_depart",
+  "started": 115077.75,
+  "checks": {
+    "empty_army_does_not_enter_battle": true,
+    "route_to_recruiter": true,
+    "real_recruitment_shop_open": true,
+    "purchase_type_0": true,
+    "purchase_type_1": true,
+    "purchase_type_2": true,
+    "real_purchase_cost": true,
+    "invalid_enemy_request_rejected_before_travel": true,
+    "live_army_encounter_starts": true,
+    "constructor_has_only_purchased_allied_ids": true,
+    "deployment_counts_exact_including_one_soldier": true,
+    "legacy_demo_units_replaced": true,
+    "campaign_locked_during_battle": true,
+    "all_campaign_mutations_blocked": true,
+    "new_game_cannot_reset_active_battle": true,
+    "wrong_battle_result_rejected": true,
+    "missing_squad_result_rejected": true,
+    "duplicate_squad_result_rejected": true,
+    "resurrection_result_rejected": true,
+    "invalid_results_keep_army_and_lock": true,
+    "archer_alive_for_controlled_damage": true,
+    "real_damage_changes_count_and_wounded_health": true,
+    "campaign_not_partially_committed_before_end": true,
+    "last_enemy_death_marks_real_victory": true,
+    "victory_applies_losses_and_preserves_ids": true,
+    "victory_preserves_gold_and_unlocks": true,
+    "return_camera_preserved": true,
+    "return_position_preserved": true,
+    "hud_displays_survivors": true,
+    "same_result_cannot_be_applied_twice": true,
+    "route_to_placed_encounter": true,
+    "survivor_ids_used_next_battle": true,
+    "wounded_health_survives_next_deployment": true,
+    "last_ally_death_marks_defeat": true,
+    "defeat_returns_empty_army_same_gold": true,
+    "defeated_player_does_not_defeat_encounter": true,
+    "real_encounter_still_present_after_defeat": true,
+    "defeat_restores_world_controls": true,
+    "empty_army_cannot_immediately_reenter": true,
+    "can_walk_back_to_recruiter": true,
+    "can_rehire_after_defeat": true,
+    "remaining_encounter_can_be_retried": true,
+    "rehired_single_soldier_stays_one": true,
+    "auto_victory_keeps_real_army": true,
+    "won_encounter_marked_and_removed": true,
+    "invalid_deployment_reaches_preparation": true
+  },
+  "since": 115122.265,
+  "view": {
+    "top": true,
+    "arm": 1100.0,
+    "yaw": 35.0,
+    "pitch": -60.0
+  },
+  "position": [
+    -1989.2671424787118,
+    -1517.9229232360133,
+    58.149999966609634
+  ],
+  "before_first": {
+    "gold": 2035,
+    "leadership": 400,
+    "army": [
+      {
+        "id": "Hero_429CB5C14292CFE5282C59B8E442EC56",
+        "unit": "Human_Archer",
+        "count": 5,
+        "hp": 0
+      },
+      {
+        "id": "Hero_A2EB25614E9ED419F6FB95A583B324A7",
+        "unit": "Human_Guard",
+        "count": 4,
+        "hp": 0
+      },
+      {
+        "id": "Hero_3D67487C43B75F299AF620B1F7D48227",
+        "unit": "Human_Peasant",
+        "count": 1,
+        "hp": 0
+      }
+    ]
+  },
+  "spawned_initial": [
+    {
+      "id": "Hero_429CB5C14292CFE5282C59B8E442EC56",
+      "unit": "Human_Archer",
+      "count": 5,
+      "max_count": 5,
+      "hp": 12
+    },
+    {
+      "id": "Hero_A2EB25614E9ED419F6FB95A583B324A7",
+      "unit": "Human_Guard",
+      "count": 4,
+      "max_count": 4,
+      "hp": 25
+    },
+    {
+      "id": "Hero_3D67487C43B75F299AF620B1F7D48227",
+      "unit": "Human_Peasant",
+      "count": 1,
+      "max_count": 1,
+      "hp": 8
+    }
+  ],
+  "after_first": {
+    "gold": 2035,
+    "leadership": 400,
+    "army": [
+      {
+        "id": "Hero_429CB5C14292CFE5282C59B8E442EC56",
+        "unit": "Human_Archer",
+        "count": 3,
+        "hp": 7
+      },
+      {
+        "id": "Hero_A2EB25614E9ED419F6FB95A583B324A7",
+        "unit": "Human_Guard",
+        "count": 4,
+        "hp": 0
+      }
+    ]
+  },
+  "before_failed": {
+    "gold": 1995,
+    "leadership": 400,
+    "army": [
+      {
+        "id": "Hero_5E412FDA45228D30792B25B44FA4ABEB",
+        "unit": "Human_Archer",
+        "count": 1,
+        "hp": 0
+      }
+    ]
+  }
+}

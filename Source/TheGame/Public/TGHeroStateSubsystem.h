@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "Battle/TGBattleScenario.h"
 #include "TGHeroStateSubsystem.generated.h"
 
 class UDataTable;
@@ -93,6 +94,14 @@ public:
     /** Revalidates the live offer and interaction; gold and army change together with one notification. */
     UFUNCTION(BlueprintCallable, Category="Recruitment")
     ETGHeroStateResult TryRecruit(APlayerController* Buyer, ATGRecruiter* Recruiter, FName UnitId, int32 Count);
+    UFUNCTION(BlueprintPure, Category="Hero State|Battle") TArray<FTGBattleSquad> BuildBattleArmy() const;
+    UFUNCTION(BlueprintPure, Category="Hero State|Battle") bool IsArmyBattleLocked() const { return !BattleEncounter.IsNone(); }
+    /** Called only after a request has successfully queued, before leaving the exploration world. */
+    bool LockArmyForBattle(FName EncounterId);
+    void CancelBattleSnapshot();
+    /** Validates the complete allied result set before changing any campaign data. Consumed once. */
+    UFUNCTION(BlueprintCallable, Category="Hero State|Battle")
+    bool ApplyBattleResults(FName EncounterId,const TArray<FTGBattleSquadResult>& Results,TArray<FString>& Errors);
     /** Explicit new-game operation; never called when entering a map or resetting an encounter. */
     UFUNCTION(BlueprintCallable, Category="Hero State") void ResetToInitialState();
     UPROPERTY(BlueprintAssignable, Category="Hero State") FTGHeroStateChanged OnHeroStateChanged;
@@ -102,6 +111,8 @@ public:
 private:
     UPROPERTY(Transient) FTGHeroState State;
     UPROPERTY(Transient) TObjectPtr<UDataTable> UnitTable;
+    UPROPERTY(Transient) FName BattleEncounter;
+    UPROPERTY(Transient) TArray<FTGHeroArmyStack> BattleArmy;
     UPROPERTY(Config) int64 InitialGold = 0;
     UPROPERTY(Config) int32 InitialLeadership = 0;
     /** Current HUD has three cards. More types require a presentation change first. */

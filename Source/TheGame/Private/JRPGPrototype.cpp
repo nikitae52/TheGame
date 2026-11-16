@@ -3,6 +3,9 @@
 #include "TGExplorationCameraComponent.h"
 #include "TGClickNavigationComponent.h"
 #include "TGExplorationHUDSubsystem.h"
+#include "TGHeroStateSubsystem.h"
+#include "Battle/TGBattleSessionSubsystem.h"
+#include "Battle/TGBattleWorldSubsystem.h"
 #include "Engine/LocalPlayer.h"
 
 #include "TGHexGridManager.h"
@@ -67,12 +70,38 @@ void UJRPGPrototypeGameInstance::Shutdown()
 
 bool UJRPGPrototypeGameInstance::BeginEncounter(FName Id, AActor* Traveller)
 {
-    if (!Traveller || Id.IsNone() || bInBattle || bTransitioning || IsDefeated(Id)) return false;
+    return BeginEncounterWithScenario(Id,Traveller,DefaultBattleScenario.LoadSynchronous());
+}
+
+bool UJRPGPrototypeGameInstance::RejectEncounter(const FString& Error)
+{
+    LastEncounterError=Error;
+    UE_LOG(LogJRPGPrototype,Warning,TEXT("ENCOUNTER_REJECTED %s"),*Error);
+    if(GEngine)GEngine->AddOnScreenDebugMessage(0x54474152,5.f,FColor::Orange,Error);
+    return false;
+}
+
+bool UJRPGPrototypeGameInstance::BeginEncounterWithScenario(FName Id,AActor* Traveller,UTGBattleScenario* Scenario)
+{
+    if(!Traveller||Id.IsNone()||bInBattle||bTransitioning||IsDefeated(Id)||FPlatformTime::Seconds()<EncounterBlockedUntil)return false;
+    auto* PC=GetFirstLocalPlayerController();
+    if(!PC||Traveller!=PC->GetPawn()||Traveller->GetWorld()!=GetWorld())return RejectEncounter(TEXT("The travelling hero is not available."));
+    auto* Hero=GetSubsystem<UTGHeroStateSubsystem>();
+    if(!Hero||Hero->GetArmy().IsEmpty())return RejectEncounter(TEXT("Recruit at least one squad before entering battle."));
+    if(!Scenario)return RejectEncounter(TEXT("The encounter has no battle scenario."));
+    FTGBattleRequest Request=Scenario->Battle;
+    Request.EncounterId=Id;Request.Allies=Hero->BuildBattleArmy();
+    Request.Placement=ETGBattlePlacement::Automatic;Request.bReplaceLevelUnits=true;
+    auto* Session=GetSubsystem<UTGBattleSessionSubsystem>();TArray<FString> Errors;
+    if(!Session||!Session->QueueBattle(Request,Errors))return RejectEncounter(FString::Join(Errors,TEXT("; ")));
+    if(!Hero->LockArmyForBattle(Id))
+    {Session->CancelQueuedBattle();return RejectEncounter(TEXT("The campaign army is already in a battle."));}
+    LastEncounterError.Reset();LastBattleOutcome=ETGCampaignBattleOutcome::None;bCampaignBattle=true;
     ActiveEncounter = Id;
     ReturnMap = FName(*UGameplayStatics::GetCurrentLevelName(this, true));
     ReturnTransform = Traveller->GetActorTransform();
     ReturnExplorationView = FTGExplorationViewState();
-    if (APlayerController* PC = GetFirstLocalPlayerController())
+    if (PC)
     {
         ReturnCamera = PC->GetControlRotation();
         if (UTGExplorationCameraComponent* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>())
@@ -93,25 +122,32 @@ bool UJRPGPrototypeGameInstance::BeginEncounter(FName Id, AActor* Traveller)
     bInBattle = true;
     UE_LOG(LogJRPGPrototype, Display, TEXT("ENCOUNTER_START id=%s return=%s position=%s"),
         *Id.ToString(), *ReturnMap.ToString(), *ReturnTransform.GetLocation().ToString());
-    Travel(JRPGPrototype::BattleMap);
+    Travel(FName(*Request.ArenaMap.ToSoftObjectPath().GetLongPackageName()),true);
     return true;
 }
 
-void UJRPGPrototypeGameInstance::Travel(FName Map)
+void UJRPGPrototypeGameInstance::Travel(FName Map,bool bBattleTravel)
 {
     bTransitioning = true;
     if (APlayerController* PC = GetFirstLocalPlayerController())
         if (auto* HUD = UTGExplorationHUDLibrary::GetPresenter(PC)) HUD->HideHUD();
     RemoveOverlay();
     FTimerHandle Handle;
-    GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Map]()
+    GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, Map,bBattleTravel]()
     {
-        UGameplayStatics::OpenLevel(this, Map);
+        UGameplayStatics::OpenLevel(this,Map,true,bBattleTravel?TEXT("game=/Script/TheGame.JRPGPrototypeBattleGameMode"):TEXT(""));
     }), 0.15f, false);
 }
 
 void UJRPGPrototypeGameInstance::ExplorationReady(bool bShowExplorationOverlay)
 {
+    // Direct arena exits abandon only the pending snapshot; never guess at missing results.
+    if(bCampaignBattle)
+    {
+        if(auto* Hero=GetSubsystem<UTGHeroStateSubsystem>())Hero->CancelBattleSnapshot();
+        if(auto* Session=GetSubsystem<UTGBattleSessionSubsystem>())Session->CancelQueuedBattle();
+        bCampaignBattle=false;
+    }
     bInBattle = false;
     bTransitioning = false;
     APlayerController* PC = GetFirstLocalPlayerController();
@@ -147,16 +183,82 @@ void UJRPGPrototypeGameInstance::ExplorationReady(bool bShowExplorationOverlay)
 
 void UJRPGPrototypeGameInstance::BattleReady()
 {
+    if(bCampaignBattle)
+    {
+        auto* Battle=GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>();
+        if(!Battle||Battle->State==ETGBattlePreparation::Failed||Battle->State==ETGBattlePreparation::Unmanaged)
+        {AbortCampaignBattle(Battle?FString::Join(Battle->PreparationErrors,TEXT("; ")):TEXT("Battle constructor is missing."));return;}
+        if(!Battle->IsBattleReady())
+        {Battle->OnBattlePrepared.AddUniqueDynamic(this,&ThisClass::HandleBattlePrepared);return;}
+        Battle->OnBattlePrepared.RemoveDynamic(this,&ThisClass::HandleBattlePrepared);
+    }
     bInBattle = true;
     bTransitioning = false;
     ShowOverlay(true);
     UE_LOG(LogJRPGPrototype, Display, TEXT("BATTLE_READY id=%s"), *ActiveEncounter.ToString());
+    if(bCampaignBattle)CheckBattleOutcome();
+}
+
+void UJRPGPrototypeGameInstance::HandleBattlePrepared(bool bSucceeded,const TArray<FString>& Errors)
+{
+    if(!bCampaignBattle)return;
+    if(bSucceeded)BattleReady();else AbortCampaignBattle(FString::Join(Errors,TEXT("; ")));
+}
+
+void UJRPGPrototypeGameInstance::CheckBattleOutcome()
+{
+    if(!bCampaignBattle||!bInBattle||bTransitioning)return;
+    auto* Battle=GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>();
+    if(!Battle||!Battle->IsBattleReady())return;
+    const auto Results=Battle->CaptureResults();bool bAllies=false,bEnemies=false;
+    for(const auto& Result:Results)
+    {
+        if(Result.SurvivingCount<=0)continue;
+        if(Result.TeamId==0)bAllies=true;else if(Result.TeamId==1)bEnemies=true;
+    }
+    if(!bAllies||!bEnemies)FinishCampaignBattle(bAllies,Results);
+}
+
+void UJRPGPrototypeGameInstance::FinishCampaignBattle(bool bVictory,const TArray<FTGBattleSquadResult>& Results)
+{
+    if(!bCampaignBattle||!bInBattle||bTransitioning)return;
+    bTransitioning=true;
+    auto* Hero=GetSubsystem<UTGHeroStateSubsystem>();TArray<FString> Errors;
+    if(!Hero||!Hero->ApplyBattleResults(ActiveEncounter,Results,Errors))
+    {AbortCampaignBattle(FString::Join(Errors,TEXT("; ")));return;}
+    LastBattleOutcome=bVictory?ETGCampaignBattleOutcome::Victory:ETGCampaignBattleOutcome::Defeat;
+    if(bVictory&&!DefeatedEncounters.Contains(ActiveEncounter))
+    {DefeatedEncounters.Add(ActiveEncounter);++VictoryCount;}
+    bCampaignBattle=false;FreezeBattle();
+    UE_LOG(LogJRPGPrototype,Display,TEXT("CAMPAIGN_BATTLE_FINISHED id=%s victory=%d survivors=%d"),*ActiveEncounter.ToString(),bVictory,Hero->GetArmy().Num());
+    Travel(ReturnMap);
+}
+
+void UJRPGPrototypeGameInstance::AbortCampaignBattle(const FString& Error)
+{
+    if(!bCampaignBattle)return;
+    if(auto* Battle=GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>())Battle->OnBattlePrepared.RemoveDynamic(this,&ThisClass::HandleBattlePrepared);
+    if(auto* Hero=GetSubsystem<UTGHeroStateSubsystem>())Hero->CancelBattleSnapshot();
+    if(auto* Session=GetSubsystem<UTGBattleSessionSubsystem>())Session->CancelQueuedBattle();
+    LastBattleOutcome=ETGCampaignBattleOutcome::PreparationFailed;
+    LastEncounterError=Error.IsEmpty()?TEXT("Battle preparation did not finish."):Error;
+    bCampaignBattle=false;EncounterBlockedUntil=FPlatformTime::Seconds()+2.0;
+    UE_LOG(LogJRPGPrototype,Error,TEXT("CAMPAIGN_BATTLE_ABORTED %s"),*Error);
+    FreezeBattle();Travel(ReturnMap);
 }
 
 void UJRPGPrototypeGameInstance::AutoVictory()
 {
     // The transition guard makes double clicks and late callbacks harmless.
     if (!bInBattle || bTransitioning) return;
+    if(bCampaignBattle)
+    {
+        auto* Battle=GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>();
+        if(!Battle||!Battle->IsBattleReady())return;
+        const auto Results=Battle->CaptureResults();
+        const bool bAnyAlly=Results.ContainsByPredicate([](const FTGBattleSquadResult& Result){return Result.TeamId==0&&Result.SurvivingCount>0;});
+        FinishCampaignBattle(bAnyAlly,Results);return;
+    }
     if (!bHasReturn)
     {
         ReturnMap = JRPGPrototype::ExplorationMap;
@@ -167,6 +269,13 @@ void UJRPGPrototypeGameInstance::AutoVictory()
         DefeatedEncounters.Add(ActiveEncounter);
         ++VictoryCount;
     }
+    FreezeBattle();
+    UE_LOG(LogJRPGPrototype, Display, TEXT("AUTO_VICTORY id=%s victories=%d"), *ActiveEncounter.ToString(), VictoryCount);
+    Travel(ReturnMap);
+}
+
+void UJRPGPrototypeGameInstance::FreezeBattle()
+{
     if (ATGPlayerController* PC = Cast<ATGPlayerController>(GetFirstLocalPlayerController()))
     {
         PC->GetWorldTimerManager().ClearTimer(PC->BattleStartTimerHandle);
@@ -179,8 +288,6 @@ void UJRPGPrototypeGameInstance::AutoVictory()
     TArray<AActor*> Units;
     UGameplayStatics::GetAllActorsOfClass(this, ATGUnit::StaticClass(), Units);
     for (AActor* Unit : Units) Unit->SetActorTickEnabled(false);
-    UE_LOG(LogJRPGPrototype, Display, TEXT("AUTO_VICTORY id=%s victories=%d"), *ActiveEncounter.ToString(), VictoryCount);
-    Travel(ReturnMap);
 }
 
 void UJRPGPrototypeGameInstance::ResetEncounter()
