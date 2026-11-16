@@ -1,0 +1,360 @@
+{
+  "BlueprintEditorLibrary": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "change_member_variable_type": "X.change_member_variable_type(blueprint, variable_name, new_type) -> None\r\nChanges the specified member variable's type - inherited variables must have their type changed at the point of declaration\r\n\r\nArgs:\r\n    blueprint (Blueprint): \r\n    variable_name (Name): \r\n    new_type (EdGraphPinType):",
+    "find_data_input_pin": "X.find_data_input_pin(node) -> BlueprintGraphPin\r\nReturns the single data input pin associated with this node, returning default pin if there are multiple or no input(s)\r\n\r\nArgs:\r\n    node (K2Node): \r\n\r\nReturns:\r\n    BlueprintGraphPin:",
+    "get_array_type": "X.get_array_type(contained_type) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    contained_type (EdGraphPinType): \r\n\r\nReturns:\r\n    EdGraphPinType: a array of ContainedType type - returns 'int' type if invalid type is provided",
+    "get_basic_type_by_name": "X.get_basic_type_by_name(type_name) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    type_name (Name): \r\n\r\nReturns:\r\n    EdGraphPinType: a pintype for 'int', 'byte', 'bool', 'real', 'name', 'string' or 'text' - returns 'int' type if invalid type is provided",
+    "get_class_reference_type": "X.get_class_reference_type(class_type) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    class_type (type(Class)): \r\n\r\nReturns:\r\n    EdGraphPinType: a class reference pintype for the provided class - returns 'int' type if invalid class is provided",
+    "get_map_type": "X.get_map_type(key_type, value_type) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    key_type (EdGraphPinType): \r\n    value_type (EdGraphPinType): \r\n\r\nReturns:\r\n    EdGraphPinType: a map of KeyType to ValueType type - returns 'int' type if invalid type is provided",
+    "get_member_variable_type": "X.get_member_variable_type(blueprint, member_variable_name) -> Optional[EdGraphPinType]\r\nReturns the type of a member variable, unset if no variable is found. Inherited variables can be requested using a fully qualified name to avoid ambiguities.\r\n\r\nArgs:\r\n    blueprint (Blueprint): \r\n    member_variable_name (str): \r\n\r\nReturns:\r\n    Optional[EdGraphPinType]:",
+    "get_object_reference_type": "X.get_object_reference_type(object_type) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    object_type (type(Class)): \r\n\r\nReturns:\r\n    EdGraphPinType: a object reference pintype for the provided class - returns 'int' type if invalid object type is provided",
+    "get_set_type": "X.get_set_type(contained_type) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    contained_type (EdGraphPinType): \r\n\r\nReturns:\r\n    EdGraphPinType: a set of ContainedType type - returns 'int' type if invalid type is provided",
+    "get_struct_type": "X.get_struct_type(struct_type) -> EdGraphPinType\r\n\r\n\r\nArgs:\r\n    struct_type (ScriptStruct): \r\n\r\nReturns:\r\n    EdGraphPinType: a pintype for the provided struct - returns 'int' type if invalid struct is provided",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)",
+    "pin_type_to_json_schema": "X.pin_type_to_json_schema(pin_type, self_context) -> str\r\n\r\nA: json schema string describing the type\r\n\r\nArgs:\r\n    pin_type (EdGraphPinType): \r\n    self_context (type(Class)): \r\n\r\nReturns:\r\n    str:"
+  },
+  "BlueprintGraphEditor": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "get_graph_editor": "X.get_graph_editor(graph) -> BlueprintGraphEditor\r\nreturns a new UBlueprintGraphEditor for the provided graph - useful for editing graphs that already exist\r\n\r\nArgs:\r\n    graph (EdGraph): \r\n\r\nReturns:\r\n    BlueprintGraphEditor:",
+    "get_graph_editor_by_name": "X.get_graph_editor_by_name(blueprint, graph_name) -> BlueprintGraphEditor\r\nreturns a new UBlueprintGraphEditor for a graph in InBlueprint named GraphName - useful for editing graphs that already exist\r\n\r\nArgs:\r\n    blueprint (Blueprint): \r\n    graph_name (Name): \r\n\r\nReturns:\r\n    BlueprintGraphEditor:",
+    "get_local_variable_type": "x.get_local_variable_type(local_variable_name) -> Optional[EdGraphPinType]\r\nReturns the type of a local variable, unset if no variable is found.\r\n\r\nArgs:\r\n    local_variable_name (str): \r\n\r\nReturns:\r\n    Optional[EdGraphPinType]:",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)"
+  },
+  "SubobjectDataSubsystem": {
+    "add_new_subobject": "x.add_new_subobject(params) -> (SubobjectDataHandle, fail_reason=Text)\r\nAdd a new subobject as a child to the given parent object\r\n\r\nArgs:\r\n    params (AddNewSubobjectParams): Options to consider when adding this subobject\r\n\r\nReturns:\r\n    Text: FSubobjectDataHandle          Handle to the newly created subobject, Invalid handle if creation failed\r\n\r\n    fail_reason (Text):",
+    "attach_subobject": "x.attach_subobject(owner_handle, child_to_add_handle) -> bool\r\nAdd the given subobject to a new owner. This will remove the subobject from its previous\nowner if necessary.\r\n\r\nArgs:\r\n    owner_handle (SubobjectDataHandle): The new owner to attach to\r\n    child_to_add_handle (SubobjectDataHandle): Handle to the subobject that will become a child of the owner\r\n\r\nReturns:\r\n    bool: true if the child was added successfully",
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "can_copy_subobjects": "x.can_copy_subobjects(handles) -> bool\r\nReturns true if the given array of handles represents subobjects that\ncan be copied.\r\n\r\nArgs:\r\n    handles (Array[SubobjectDataHandle]): \r\n\r\nReturns:\r\n    bool:",
+    "can_paste_subobjects": "x.can_paste_subobjects(root_handle, bp_context=None) -> bool\r\nCan Paste Subobjects\r\n\r\nArgs:\r\n    root_handle (SubobjectDataHandle): \r\n    bp_context (Blueprint): \r\n\r\nReturns:\r\n    bool:",
+    "change_subobject_class": "x.change_subobject_class(handle, new_class) -> bool\r\nAttempts to change the subclass of a native component\r\n\r\nArgs:\r\n    handle (SubobjectDataHandle): Handle to the subobject to change class of\r\n    new_class (type(Class)): The new class that is desired for the given subobject\r\n\r\nReturns:\r\n    bool: True if the class change was successful, false otherwise.",
+    "copy_subobjects": "x.copy_subobjects(handles, bp_context) -> None\r\nCopy Subobjects\r\n\r\nArgs:\r\n    handles (Array[SubobjectDataHandle]): \r\n    bp_context (Blueprint):",
+    "delete_subobject": "x.delete_subobject(context_handle, subobject_to_delete, bp_context=None) -> int32\r\nAttempts to delete the given subobject from its blueprint context\r\n\r\nArgs:\r\n    context_handle (SubobjectDataHandle): The owning context of the subobjects that should be removed\r\n    subobject_to_delete (SubobjectDataHandle): The subobject handles that should be deleted\r\n    bp_context (Blueprint): The blueprint context for the given\r\n\r\nReturns:\r\n    int32: The number of subobjects successfully deleted",
+    "delete_subobjects": "x.delete_subobjects(context_handle, subobjects_to_delete, bp_context=None) -> int32\r\nAttempts to delete the given array of subobjects from their context\r\n\r\nArgs:\r\n    context_handle (SubobjectDataHandle): The owning context of the subobjects that should be removed\r\n    subobjects_to_delete (Array[SubobjectDataHandle]): Array of subobject handles that should be deleted\r\n    bp_context (Blueprint): The blueprint context for the given\r\n\r\nReturns:\r\n    int32: The number of subobjects successfully deleted",
+    "detach_subobject": "x.detach_subobject(owner_handle, child_to_remove) -> bool\r\nRemove the child subobject from the owner\r\n\r\nArgs:\r\n    owner_handle (SubobjectDataHandle): \r\n    child_to_remove (SubobjectDataHandle): \r\n\r\nReturns:\r\n    bool: True if the child was successfully removed.",
+    "duplicate_subobjects": "x.duplicate_subobjects(context, subobjects_to_dup, bp_context) -> Array[SubobjectDataHandle]\r\nDuplicate the given array of subobjects on the context.\r\n\r\nArgs:\r\n    context (SubobjectDataHandle): The owning context that the subobjects to dup come from\r\n    subobjects_to_dup (Array[SubobjectDataHandle]): Array of handles of existing subobjects you would like to have duplicated\r\n    bp_context (Blueprint): Pointer to the current blueprint context if necessary. Use nullptr if dealing with instances\r\n\r\nReturns:\r\n    Array[SubobjectDataHandle]: \r\n\r\n    out_new_subobjects (Array[SubobjectDataHandle]): Array that will be populated with any newly created subobjects",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)",
+    "k2_delete_subobject_from_instance": "x.k2_delete_subobject_from_instance(context_handle, subobject_to_delete) -> int32\r\nAttempts to delete the given subobject from its context\r\n\r\nArgs:\r\n    context_handle (SubobjectDataHandle): The owning context of the subobjects that should be removed\r\n    subobject_to_delete (SubobjectDataHandle): The subobject handles that should be deleted\r\n\r\nReturns:\r\n    int32: The number of subobjects successfully deleted",
+    "k2_delete_subobjects_from_instance": "x.k2_delete_subobjects_from_instance(context_handle, subobjects_to_delete) -> int32\r\nAttempts to delete the given array of subobjects from their context\r\n\r\nArgs:\r\n    context_handle (SubobjectDataHandle): The owning context of the subobjects that should be removed\r\n    subobjects_to_delete (Array[SubobjectDataHandle]): Array of subobject handles that should be deleted\r\n\r\nReturns:\r\n    int32: The number of subobjects successfully deleted",
+    "k2_find_subobject_data_from_handle": "x.k2_find_subobject_data_from_handle(handle) -> SubobjectData or None\r\nAttempt to find the subobject data for a given handle. OutData will only\nbe valid if the function returns true.\r\n\r\nArgs:\r\n    handle (SubobjectDataHandle): Handle of the subobject data you want to acquire\r\n\r\nReturns:\r\n    SubobjectData or None: bool          true if the data was found\r\n\r\n    out_data (SubobjectData): Reference to the subobject data to populate",
+    "k2_gather_subobject_data_for_blueprint": "x.k2_gather_subobject_data_for_blueprint(context) -> Array[SubobjectDataHandle]\r\nGather all subobjects that the given Blueprint context has. Populates an array of\nhandles that will have the given context and all it's subobjects.\r\n\r\nArgs:\r\n    context (Blueprint): Object to gather subobjects for\r\n\r\nReturns:\r\n    Array[SubobjectDataHandle]: \r\n\r\n    out_array (Array[SubobjectDataHandle]): Array to populate (will be emptied first)",
+    "k2_gather_subobject_data_for_instance": "x.k2_gather_subobject_data_for_instance(context) -> Array[SubobjectDataHandle]\r\nGather all subobjects that the given actor instance has. Populates an array of\nhandles that will have the given context and all it's subobjects.\r\n\r\nArgs:\r\n    context (Actor): Object to gather subobjects for\r\n\r\nReturns:\r\n    Array[SubobjectDataHandle]: \r\n\r\n    out_array (Array[SubobjectDataHandle]): Array to populate (will be emptied first)",
+    "paste_subobjects": "x.paste_subobjects(paste_to_context, new_parent_handles, bp_context) -> Array[SubobjectDataHandle]\r\nPastes the given subobjects to the PasteToContext.\r\n\r\nArgs:\r\n    paste_to_context (SubobjectDataHandle): The subobject to paste things onto\r\n    new_parent_handles (Array[SubobjectDataHandle]): Array of Subobject Handles that you would like to paste\r\n    bp_context (Blueprint): Blueprint to use, if you are pasting to a blueprint. Null if pasting to an instanced object\r\n\r\nReturns:\r\n    Array[SubobjectDataHandle]: \r\n\r\n    out_pasted_handles (Array[SubobjectDataHandle]): Array populated with the handles to the newly pasted subobjects",
+    "rename_subobject": "x.rename_subobject(handle, new_name) -> bool\r\nAttempts to rename the given subobject to the new name.\r\n\r\nArgs:\r\n    handle (SubobjectDataHandle): Handle to the subobject to rename\r\n    new_name (Text): The new name that is desired for the given subobject\r\n\r\nReturns:\r\n    bool: True if the rename was successful, false otherwise.",
+    "rename_subobject_member_variable": "X.rename_subobject_member_variable(bp_context, handle, new_name) -> None\r\nRename Subobject Member Variable\r\n\r\nArgs:\r\n    bp_context (Blueprint): \r\n    handle (SubobjectDataHandle): \r\n    new_name (Name):",
+    "reparent_subobject": "x.reparent_subobject(params, to_reparent_handle) -> bool\r\nAttempts to reparent the given subobject to the new parent\r\n\r\nArgs:\r\n    params (ReparentSubobjectParams): \r\n    to_reparent_handle (SubobjectDataHandle): The handle of the subobject that will get moved\r\n\r\nReturns:\r\n    bool: True if the reparent was successful, false otherwise.",
+    "reparent_subobjects": "x.reparent_subobjects(params, handles_to_move) -> bool\r\nAttempts to reparent all subobjects in the HandlesToMove array to the new parent handle.\r\n\r\nArgs:\r\n    params (ReparentSubobjectParams): \r\n    handles_to_move (Array[SubobjectDataHandle]): \r\n\r\nReturns:\r\n    bool:"
+  },
+  "SubobjectDataBlueprintFunctionLibrary": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "get_data": "X.get_data(data_handle) -> SubobjectData\r\nGet Data\r\n\r\nArgs:\r\n    data_handle (SubobjectDataHandle): \r\n\r\nReturns:\r\n    SubobjectData: \r\n\r\n    out_data (SubobjectData):",
+    "get_display_name": "X.get_display_name(data) -> Text\r\nGet Display Name\r\n\r\nArgs:\r\n    data (SubobjectData): \r\n\r\nReturns:\r\n    Text:",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)"
+  },
+  "Object": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)"
+  },
+  "EditorLevelLibrary": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "editor_end_play": "X.editor_end_play() -> None\r\nEditor End Play",
+    "editor_play_simulate": "X.editor_play_simulate() -> None\r\nEditor Play Simulate\r\ndeprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Level Editor Subsystem",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)"
+  },
+  "LevelEditorSubsystem": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "editor_play_simulate": "x.editor_play_simulate() -> None\r\nEditor Play Simulate",
+    "editor_request_begin_play": "x.editor_request_begin_play() -> None\r\nEditor Request Begin Play",
+    "editor_request_end_play": "x.editor_request_end_play() -> None\r\nEditor Request End Play",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)",
+    "is_in_play_in_editor": "x.is_in_play_in_editor() -> bool\r\nIs in Play in Editor\r\n\r\nReturns:\r\n    bool:"
+  },
+  "PlayerController": {
+    "call_method": "call_method(self, name: str, *args: Tuple[object, ...], **kwargs: Mapping[str, object]) -> Any -- call a method on this object via Unreal reflection using the given ordered (a tuple passed as args) or named (a dict passed as kwargs) argument data - allows calling methods that don't have Python glue",
+    "can_restart_player": "x.can_restart_player() -> bool\r\nReturns true if this controller thinks it's able to restart. Called from GameModeBase::PlayerCanRestart\r\n\r\nReturns:\r\n    bool:",
+    "client_play_camera_shake": "deprecated: 'client_play_camera_shake' was renamed to 'client_start_camera_shake'.",
+    "client_play_camera_shake_from_source": "deprecated: 'client_play_camera_shake_from_source' was renamed to 'client_start_camera_shake_from_source'.",
+    "client_play_force_feedback": "deprecated: 'client_play_force_feedback' was renamed to 'k2_client_play_force_feedback'.",
+    "create_pcg_data_from_actor": "x.create_pcg_data_from_actor(parse_actor=True) -> PCGData\r\nCreate PCGData from Actor\r\n\r\nArgs:\r\n    parse_actor (bool): \r\n\r\nReturns:\r\n    PCGData:",
+    "data_layers": "(Array[ActorDataLayer]):  [Read-Write]\r\ndeprecated: Use DataLayerAssets instead.",
+    "get_input_key_time_down": "x.get_input_key_time_down(key) -> float\r\nReturns how long the given key/button has been down.  Returns 0 if it's up or it just went down this frame.\r\n\r\nArgs:\r\n    key (Key): \r\n\r\nReturns:\r\n    float:",
+    "get_override_player_input_class": "x.get_override_player_input_class() -> type(Class)\r\nGet Override Player Input Class\r\n\r\nReturns:\r\n    type(Class):",
+    "get_player_view_point": "x.get_player_view_point() -> (location=Vector, rotation=Rotator)\r\nReturns Player's Point of View\nFor the AI this means the Pawn's 'Eyes' ViewPoint\nFor a Human player, this means the Camera's ViewPoint\r\noutput: out_Location, view location of player\r\noutput: out_rotation, view rotation of player\r\n\r\nReturns:\r\n    tuple: \r\n\r\n    location (Vector): \r\n\r\n    rotation (Rotator):",
+    "get_typed_outer": "get_typed_outer(self, type: Union[Class, type]) -> Any -- get the first outer object of the given type from this instance (if any)",
+    "is_input_key_down": "x.is_input_key_down(key) -> bool\r\nReturns true if the given key/button is pressed on the input of the controller (if present)\r\n\r\nArgs:\r\n    key (Key): \r\n\r\nReturns:\r\n    bool:",
+    "is_local_player_controller": "x.is_local_player_controller() -> bool\r\nReturns whether this Controller is a locally controlled PlayerController.\r\n\r\nReturns:\r\n    bool:",
+    "is_player_controller": "x.is_player_controller() -> bool\r\nReturns whether this Controller is a PlayerController.\r\n\r\nReturns:\r\n    bool:",
+    "is_primary_player": "x.is_primary_player() -> bool\r\nWrapper for determining whether this player is the first player on their console.\r\n\r\nReturns:\r\n    bool: true if this player is not using splitscreen, or is the first player in the split-screen layout.",
+    "k2_client_play_force_feedback": "x.k2_client_play_force_feedback(force_feedback_effect, tag, looping, ignore_time_dilation, play_while_paused) -> None\r\nPlay a force feedback pattern on the player's controller\r\n\r\nArgs:\r\n    force_feedback_effect (ForceFeedbackEffect): The force feedback pattern to play\r\n    tag (Name): A tag that allows stopping of an effect.  If another effect with this Tag is playing, it will be stopped and replaced\r\n    looping (bool): Whether the pattern should be played repeatedly or be a single one shot\r\n    ignore_time_dilation (bool): Whether the pattern should ignore time dilation\r\n    play_while_paused (bool): Whether the pattern should continue to play while the game is paused",
+    "on_end_play": "(ActorEndPlaySignature):  [Read-Write] Event triggered when the actor is being deleted or removed from a level.",
+    "play_dynamic_force_feedback": "x.play_dynamic_force_feedback(intensity, duration=-1.000000, affects_left_large=True, affects_left_small=True, affects_right_large=True, affects_right_small=True, action, latent_info) -> None\r\nLatent action that controls the playing of force feedback\nBegins playing when Start is called.  Calling Update or Stop if the feedback is not active will have no effect.\nCompleted will execute when Stop is called or the duration ends.\nWhen Update is called the Intensity, Duration, and affect values will be updated with the current inputs\r\n\r\nArgs:\r\n    intensity (float): How strong the feedback should be.  Valid values are between 0.0 and 1.0\r\n    duration (float): How long the feedback should play for.  If the value is negative it will play until stopped\r\n    affects_left_large (bool): Whether the intensity should be applied to the large left servo\r\n    affects_left_small (bool): Whether the intensity should be applied to the small left servo\r\n    affects_right_large (bool): Whether the intensity should be applied to the large right servo\r\n    affects_right_small (bool): Whether the intensity should be applied to the small right servo\r\n    action (DynamicForceFeedbackAction): \r\n    latent_info (LatentActionInfo):",
+    "play_haptic_effect": "x.play_haptic_effect(haptic_effect, hand, scale=1.000000, loop=False) -> None\r\nPlay a haptic feedback curve on the player's controller\r\n\r\nArgs:\r\n    haptic_effect (HapticFeedbackEffect_Base): The haptic effect to play\r\n    hand (ControllerHand): Which hand to play the effect on\r\n    scale (float): Scale between 0.0 and 1.0 on the intensity of playback\r\n    loop (bool):",
+    "player_camera": "deprecated: 'player_camera' was renamed to 'player_camera_manager'.",
+    "player_camera_class": "deprecated: 'player_camera_class' was renamed to 'player_camera_manager_class'.",
+    "player_camera_manager": "(PlayerCameraManager):  [Read-Only] Camera manager associated with this Player Controller.",
+    "player_camera_manager_class": "(type(Class)):  [Read-Only] PlayerCamera class should be set for each game, otherwise Engine.PlayerCameraManager is used",
+    "player_is_waiting": "(bool):  [Read-Only] True if PlayerController is currently waiting for the match to start or to respawn. Only valid in Spectating state.",
+    "player_replication_info": "deprecated: 'player_replication_info' was renamed to 'player_state'.",
+    "player_state": "(PlayerState):  [Read-Only] PlayerState containing replicated information about the player using this controller (only exists for players, not NPCs).",
+    "receive_begin_play": "x.receive_begin_play() -> None\r\nEvent when play begins for this actor.",
+    "receive_end_play": "x.receive_end_play(end_play_reason) -> None\r\nEvent to notify blueprints this actor is being deleted or removed from a level.\r\n\r\nArgs:\r\n    end_play_reason (EndPlayReason):",
+    "was_input_key_just_pressed": "x.was_input_key_just_pressed(key) -> bool\r\nReturns true if the given key/button was up last frame and down this frame.\r\n\r\nArgs:\r\n    key (Key): \r\n\r\nReturns:\r\n    bool:",
+    "was_input_key_just_released": "x.was_input_key_just_released(key) -> bool\r\nReturns true if the given key/button was down last frame and up this frame.\r\n\r\nArgs:\r\n    key (Key): \r\n\r\nReturns:\r\n    bool:"
+  },
+  "actions": [
+    "Actor|GetComponentbyClass",
+    "AI|Navigation|StopMovement",
+    "Input|SetIgnoreLookInput",
+    "Input|ResetIgnoreLookInput",
+    "Movement|RequestStopMovement",
+    "Movement|RequestStopMovement(Message)",
+    "Components|Movement|StopMovementImmediately",
+    "Class|SpringArmComponent|GetTargetArmLength",
+    "Class|SpringArmComponent|SetTargetArmLength",
+    "Utilities|Casting|CastToSpringArmComponent",
+    "Utilities|Casting|CastToSpringArmComponentClass",
+    "AI|Movement|StopMovementKeepPathing",
+    "AI|Movement|StopMovementKeepPathing(Message)"
+  ],
+  "subobjects": [
+    {
+      "name": "Default__BP_Gilbert_LocomotionPlayer_C",
+      "class": "BP_Gilbert_LocomotionPlayer_C"
+    },
+    {
+      "name": "Clothing_GEN_VARIABLE",
+      "class": "ChaosClothComponent"
+    },
+    {
+      "name": "CameraComponent_0__CCE3C0B4",
+      "class": "CameraComponent"
+    },
+    {
+      "name": "CameraComponent_0__CCE3C0B4",
+      "class": "CameraComponent"
+    },
+    {
+      "name": "CharacterMesh0",
+      "class": "SkeletalMeshComponent"
+    },
+    {
+      "name": "SpringArmComponent_0__A9892D03",
+      "class": "SpringArmComponent",
+      "properties": {
+        "target_arm_length": "230.0",
+        "use_pawn_control_rotation": "True",
+        "do_collision_test": "True",
+        "probe_channel": "<CollisionChannel.ECC_CAMERA: 4>",
+        "probe_size": "12.0",
+        "relative_rotation": "<Struct 'Rotator' (0x000001F09346C598) {pitch: 0.000000, yaw: 0.000000, roll: 0.000000}>",
+        "enable_camera_lag": "True"
+      }
+    },
+    {
+      "name": "CollisionCylinder",
+      "class": "CapsuleComponent"
+    },
+    {
+      "name": "Arrow",
+      "class": "ArrowComponent"
+    },
+    {
+      "name": "CharMoveComp",
+      "class": "CharacterMovementComponent"
+    }
+  ],
+  "menu": [
+    {
+      "name": "K2Node_Event_0",
+      "title": "Event PreConstruct",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "IsDesignTime",
+          "value": "false",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_Event_1",
+      "title": "Event Construct",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_Event_2",
+      "title": "Event Tick",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "MyGeometry",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "InDeltaTime",
+          "value": "0.0",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_ComponentBoundEvent_0",
+      "title": "On Clicked (BTN_Close)",
+      "pins": [
+        {
+          "name": "OutputDelegate",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_0",
+      "title": "RemoveFromParent",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_ComponentBoundEvent_0.then"
+          ]
+        },
+        {
+          "name": "self",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_0.execute"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_1",
+      "title": "GetOwningPlayer",
+      "pins": [
+        {
+          "name": "self",
+          "value": "",
+          "links": []
+        },
+        {
+          "name": "ReturnValue",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_0.self",
+            "K2Node_CallFunction_2.PlayerController"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K2Node_VariableSet_0",
+      "title": "Set bShowMouseCursor",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_0.then"
+          ]
+        },
+        {
+          "name": "bShowMouseCursor",
+          "value": "false",
+          "links": []
+        },
+        {
+          "name": "self",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_2.execute"
+          ]
+        },
+        {
+          "name": "Output_Get",
+          "value": "false",
+          "links": []
+        }
+      ]
+    },
+    {
+      "name": "K2Node_CallFunction_2",
+      "title": "SetInputMode_GameOnly",
+      "pins": [
+        {
+          "name": "execute",
+          "value": "",
+          "links": [
+            "K2Node_VariableSet_0.then"
+          ]
+        },
+        {
+          "name": "PlayerController",
+          "value": "",
+          "links": [
+            "K2Node_CallFunction_1.ReturnValue"
+          ]
+        },
+        {
+          "name": "bFlushInput",
+          "value": "false",
+          "links": []
+        },
+        {
+          "name": "then",
+          "value": "",
+          "links": []
+        }
+      ]
+    }
+  ]
+}

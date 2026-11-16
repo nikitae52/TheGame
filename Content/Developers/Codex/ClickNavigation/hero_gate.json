@@ -1,0 +1,13 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "errors": {
+    "UserConstructionScript": [],
+    "Move": [],
+    "Aim": [],
+    "InitializeClothing": [],
+    "UpdateStrafe": [],
+    "MathExpression": [],
+    "TrySharpTurn": [],
+    "EventGraph": []
+  }
+}

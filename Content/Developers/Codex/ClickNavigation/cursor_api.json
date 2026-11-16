@@ -1,0 +1,21 @@
+{
+  "PlayerController": {
+    "set_mouse_location": "x.set_mouse_location(x, y) -> None\r\nPositions the mouse cursor in screen space, in pixels.\r\n\r\nArgs:\r\n    x (int32): \r\n    y (int32):",
+    "project_world_location_to_screen": "x.project_world_location_to_screen(world_location, player_viewport_relative=False) -> Vector2D or None\r\nConvert a World Space 3D position into a 2D Screen Space position.\r\n\r\nArgs:\r\n    world_location (Vector): \r\n    player_viewport_relative (bool): \r\n\r\nReturns:\r\n    Vector2D or None: true if the world coordinate was successfully projected to the screen.\r\n\r\n    screen_location (Vector2D):",
+    "get_mouse_position": "x.get_mouse_position() -> (location_x=float, location_y=float) or None\r\nRetrieves the X and Y screen coordinates of the mouse cursor. Returns false if there is no associated mouse device\r\n\r\nReturns:\r\n    tuple or None: \r\n\r\n    location_x (float): \r\n\r\n    location_y (float):"
+  },
+  "WidgetLibrary": {},
+  "WidgetLayoutLibrary": {
+    "get_viewport_size": "X.get_viewport_size(world_context_object) -> Vector2D\r\nGets the size of the game viewport.\r\n\r\nArgs:\r\n    world_context_object (Object): \r\n\r\nReturns:\r\n    Vector2D:",
+    "get_viewport_widget_geometry": "X.get_viewport_widget_geometry(world_context_object) -> Geometry\r\nGets the geometry of the widget holding all widgets added to the \"Viewport\".  You\ncan use this geometry to convert between absolute and local space of widgets held on this\nwidget.\r\n\r\nArgs:\r\n    world_context_object (Object): \r\n\r\nReturns:\r\n    Geometry:"
+  },
+  "SlateLibrary": {
+    "local_to_absolute": "X.local_to_absolute(geometry, local_coordinate) -> Vector2D\r\nTransforms local coordinates into absolute coordinates\n\nAbsolute coordinates could be either desktop or window space depending on what space the root of the widget hierarchy is in.\r\n\r\nArgs:\r\n    geometry (Geometry): \r\n    local_coordinate (Vector2D): \r\n\r\nReturns:\r\n    Vector2D: Absolute coordinates",
+    "absolute_to_viewport": "X.absolute_to_viewport(world_context_object, absolute_desktop_coordinate) -> (pixel_position=Vector2D, viewport_position=Vector2D)\r\nTranslates absolute coordinate in desktop space of the geometry provided into local viewport coordinates.\r\n\r\nArgs:\r\n    world_context_object (Object): \r\n    absolute_desktop_coordinate (Vector2D): \r\n\r\nReturns:\r\n    tuple: \r\n\r\n    pixel_position (Vector2D): The position in the game's viewport, usable for line traces and other uses where you need a coordinate in the space of viewport resolution units.\r\n\r\n    viewport_position (Vector2D): The position in the space of other widgets in the viewport.  Like if you wanted to add another widget to the viewport at the same position in viewport space as this location, this is what you would use.",
+    "get_local_size": "X.get_local_size(geometry) -> Vector2D\r\nReturns the size of the geometry in local space.\r\n\r\nArgs:\r\n    geometry (Geometry): \r\n\r\nReturns:\r\n    Vector2D:"
+  },
+  "Widget": {
+    "get_cached_geometry": "x.get_cached_geometry() -> Geometry\r\nGets the last geometry used to Tick the widget.  This data may not exist yet if this call happens prior to\nthe widget having been ticked/painted, or it may be out of date, or a frame behind.\n\nWe recommend not to use this data unless there's no other way to solve your problem.  Normally in Slate we\ntry and handle these issues by making a dependent widget part of the hierarchy, as to avoid frame behind\nor what are referred to as hysteresis problems, both caused by depending on geometry from the previous frame\nbeing used to advise how to layout a dependent object the current frame.\r\n\r\nReturns:\r\n    Geometry:"
+  },
+  "bound_event": {}
+}

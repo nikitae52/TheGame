@@ -1,0 +1,77 @@
+{
+  "phase": "main",
+  "started": 111591.031,
+  "checks": {
+    "approved_start_resources": true,
+    "no_purchase_away_from_seller": true,
+    "approach_route_accepted": true,
+    "e_opens_bound_shop": true,
+    "same_seller_reuses_open_shop": true,
+    "authored_mini_portrait_preserved": true,
+    "default_selection_and_max": true,
+    "resource_text_is_real": true,
+    "guard_profile_uses_actual_table": true,
+    "names_and_prices_from_offers": true,
+    "selection_highlight_updates": true,
+    "max_respects_leadership": true,
+    "minus_changes_quantity": true,
+    "plus_cannot_exceed_max": true,
+    "first_purchase_exact_gold_and_soldiers": true,
+    "capacity_displays_owned_not_quantity": true,
+    "repeat_purchase_merges_without_duplicate": true,
+    "second_type_purchased": true,
+    "leadership_remains_independent": true,
+    "max_respects_gold": true,
+    "third_type_and_exact_last_gold": true,
+    "zero_gold_disables_purchase": true,
+    "disabled_purchase_changes_nothing": true,
+    "full_army_allows_reinforcement": true,
+    "fourth_type_disabled": true,
+    "fourth_type_transaction_rejected": true,
+    "stale_price_setup": true,
+    "transaction_rechecks_live_price_atomically": true,
+    "invalid_count_rejected": true,
+    "oversized_count_rejected": true,
+    "unlisted_unit_rejected": true,
+    "zero_price_rejected": true,
+    "duplicate_offers_rejected": true,
+    "extreme_price_cannot_overflow": true,
+    "disabled_seller_rejected": true,
+    "all_failed_transactions_preserve_campaign": true,
+    "close_restores_input": true,
+    "army_hud_displays_purchased_soldiers": true,
+    "reopen_reads_owned_army": true,
+    "reopen_has_no_double_purchase": true,
+    "encounter_with_open_shop": true,
+    "purchased_army_survives_battle_entry": true,
+    "travel_releases_shop": true,
+    "purchase_and_ids_survive_return": true,
+    "rebuilt_hud_displays_purchases": true,
+    "direct_travel_keeps_purchases": true,
+    "new_campaign_uses_approved_defaults": true
+  },
+  "since": 111613.218,
+  "archer_id": "Hero_622794734A7C3B473F9C7A9A816199E8",
+  "before_travel": {
+    "gold": 60,
+    "leadership": 400,
+    "army": [
+      {
+        "id": "Hero_622794734A7C3B473F9C7A9A816199E8",
+        "unit": "Human_Archer",
+        "count": 7
+      },
+      {
+        "id": "Hero_230A6D2640F63C0A66CEA481B2729251",
+        "unit": "Human_Guard",
+        "count": 10
+      },
+      {
+        "id": "Hero_FAF773A74489D0CB0311BFB75A0AABAF",
+        "unit": "Human_Peasant",
+        "count": 68
+      }
+    ]
+  },
+  "passed": true
+}

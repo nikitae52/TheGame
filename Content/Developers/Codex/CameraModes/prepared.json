@@ -1,0 +1,364 @@
+{
+  "pawn": {
+    "name": "K2Node_CallFunction_0",
+    "title": "Get Controlled Pawn",
+    "pins": [
+      {
+        "name": "self",
+        "value": ""
+      },
+      {
+        "name": "ReturnValue",
+        "value": ""
+      }
+    ]
+  },
+  "component": {
+    "name": "K2Node_CallFunction_1",
+    "title": "GetComponentByClass",
+    "pins": [
+      {
+        "name": "self",
+        "value": ""
+      },
+      {
+        "name": "ComponentClass",
+        "value": "/Script/Engine.ActorComponent"
+      },
+      {
+        "name": "ReturnValue",
+        "value": ""
+      }
+    ]
+  },
+  "rotation": {
+    "name": "K2Node_CallFunction_2",
+    "title": "GetControlRotation",
+    "pins": [
+      {
+        "name": "self",
+        "value": ""
+      },
+      {
+        "name": "ReturnValue",
+        "value": "0, 0, 0"
+      }
+    ]
+  },
+  "set_rotation": {
+    "name": "K2Node_CallFunction_3",
+    "title": "SetControlRotation",
+    "pins": [
+      {
+        "name": "execute",
+        "value": ""
+      },
+      {
+        "name": "self",
+        "value": ""
+      },
+      {
+        "name": "NewRotation",
+        "value": "0, 0, 0"
+      },
+      {
+        "name": "then",
+        "value": ""
+      }
+    ]
+  },
+  "make_rotator": {
+    "name": "K2Node_CallFunction_4",
+    "title": "MakeRotator",
+    "pins": [
+      {
+        "name": "Roll",
+        "value": "0.0"
+      },
+      {
+        "name": "Pitch",
+        "value": "0.0"
+      },
+      {
+        "name": "Yaw",
+        "value": "0.0"
+      },
+      {
+        "name": "ReturnValue",
+        "value": "0, 0, 0"
+      }
+    ]
+  },
+  "break_rotator": {
+    "name": "K2Node_CallFunction_5",
+    "title": "BreakRotator",
+    "pins": [
+      {
+        "name": "InRot",
+        "value": "0, 0, 0"
+      },
+      {
+        "name": "Roll",
+        "value": "0.0"
+      },
+      {
+        "name": "Pitch",
+        "value": "0.0"
+      },
+      {
+        "name": "Yaw",
+        "value": "0.0"
+      }
+    ]
+  },
+  "stop": {
+    "name": "K2Node_CallFunction_6",
+    "title": "StopMovement",
+    "pins": [
+      {
+        "name": "execute",
+        "value": ""
+      },
+      {
+        "name": "self",
+        "value": ""
+      },
+      {
+        "name": "then",
+        "value": ""
+      }
+    ]
+  },
+  "ignore": {
+    "name": "K2Node_CallFunction_7",
+    "title": "SetIgnoreLookInput",
+    "pins": [
+      {
+        "name": "execute",
+        "value": ""
+      },
+      {
+        "name": "self",
+        "value": ""
+      },
+      {
+        "name": "bNewLookInput",
+        "value": "false"
+      },
+      {
+        "name": "then",
+        "value": ""
+      }
+    ]
+  },
+  "cast": {
+    "name": "K2Node_DynamicCast_0",
+    "title": "Cast To SpringArmComponent",
+    "pins": [
+      {
+        "name": "execute",
+        "value": ""
+      },
+      {
+        "name": "Object",
+        "value": ""
+      },
+      {
+        "name": "then",
+        "value": ""
+      },
+      {
+        "name": "CastFailed",
+        "value": ""
+      },
+      {
+        "name": "AsSpring Arm Component",
+        "value": ""
+      }
+    ]
+  },
+  "gameui": {
+    "name": "K2Node_CallFunction_0",
+    "title": "Set Input Mode Game And UI",
+    "pins": [
+      {
+        "name": "execute",
+        "value": ""
+      },
+      {
+        "name": "PlayerController",
+        "value": ""
+      },
+      {
+        "name": "InWidgetToFocus",
+        "value": ""
+      },
+      {
+        "name": "InMouseLockMode",
+        "value": "DoNotLock"
+      },
+      {
+        "name": "bHideCursorDuringCapture",
+        "value": "true"
+      },
+      {
+        "name": "bFlushInput",
+        "value": "false"
+      },
+      {
+        "name": "then",
+        "value": ""
+      }
+    ]
+  },
+  "game": {
+    "name": "K2Node_CallFunction_1",
+    "title": "SetInputMode_GameOnly",
+    "pins": [
+      {
+        "name": "execute",
+        "value": ""
+      },
+      {
+        "name": "PlayerController",
+        "value": ""
+      },
+      {
+        "name": "bFlushInput",
+        "value": "false"
+      },
+      {
+        "name": "then",
+        "value": ""
+      }
+    ]
+  },
+  "entries": {
+    "ToggleExplorationView": [
+      {
+        "name": "K2Node_FunctionEntry_0",
+        "title": "ToggleExplorationView",
+        "pins": [
+          "then"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_0",
+        "title": "Get Controlled Pawn",
+        "pins": [
+          "self",
+          "ReturnValue"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_1",
+        "title": "GetComponentByClass",
+        "pins": [
+          "self",
+          "ComponentClass",
+          "ReturnValue"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_2",
+        "title": "GetControlRotation",
+        "pins": [
+          "self",
+          "ReturnValue"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_3",
+        "title": "SetControlRotation",
+        "pins": [
+          "execute",
+          "self",
+          "NewRotation",
+          "then"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_4",
+        "title": "MakeRotator",
+        "pins": [
+          "Roll",
+          "Pitch",
+          "Yaw",
+          "ReturnValue"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_5",
+        "title": "BreakRotator",
+        "pins": [
+          "InRot",
+          "Roll",
+          "Pitch",
+          "Yaw"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_6",
+        "title": "StopMovement",
+        "pins": [
+          "execute",
+          "self",
+          "then"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_7",
+        "title": "SetIgnoreLookInput",
+        "pins": [
+          "execute",
+          "self",
+          "bNewLookInput",
+          "then"
+        ]
+      },
+      {
+        "name": "K2Node_DynamicCast_0",
+        "title": "Cast To SpringArmComponent",
+        "pins": [
+          "execute",
+          "Object",
+          "then",
+          "CastFailed",
+          "AsSpring Arm Component"
+        ]
+      }
+    ],
+    "ApplyExplorationViewInput": [
+      {
+        "name": "K2Node_FunctionEntry_0",
+        "title": "ApplyExplorationViewInput",
+        "pins": [
+          "then"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_0",
+        "title": "Set Input Mode Game And UI",
+        "pins": [
+          "execute",
+          "PlayerController",
+          "InWidgetToFocus",
+          "InMouseLockMode",
+          "bHideCursorDuringCapture",
+          "bFlushInput",
+          "then"
+        ]
+      },
+      {
+        "name": "K2Node_CallFunction_1",
+        "title": "SetInputMode_GameOnly",
+        "pins": [
+          "execute",
+          "PlayerController",
+          "bFlushInput",
+          "then"
+        ]
+      }
+    ]
+  }
+}

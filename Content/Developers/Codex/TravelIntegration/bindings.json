@@ -1,0 +1,260 @@
+{
+  "controller": {
+    "bindings": [
+      {
+        "class": "SimpleConstructionScript",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "SceneComponent",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "TGClickNavigationComponent",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "TGExplorationCameraComponent",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "InputKeyDelegateBinding",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "ComponentDelegateBinding",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "SimpleConstructionScript",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "SceneComponent",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "TGClickNavigationComponent",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "TGExplorationCameraComponent",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "InputKeyDelegateBinding",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "ComponentDelegateBinding",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      }
+    ],
+    "functions": [
+      "ApplyExplorationViewInput",
+      "BndEvt__BP_ThirdPersonPlayerController_ExplorationCamera_K2Node_ComponentBoundEvent_0_TGExplorationViewRestored__DelegateSignature",
+      "ExecuteUbergraph_BP_ThirdPersonPlayerController",
+      "InpActEvt_E_K2Node_InputKeyEvent_13",
+      "InpActEvt_LeftMouseButton_K2Node_InputKeyEvent_11",
+      "InpActEvt_MouseScrollDown_K2Node_InputKeyEvent_9",
+      "InpActEvt_MouseScrollUp_K2Node_InputKeyEvent_10",
+      "InpActEvt_RightMouseButton_K2Node_InputKeyEvent_7",
+      "InpActEvt_RightMouseButton_K2Node_InputKeyEvent_8",
+      "InpActEvt_V_K2Node_InputKeyEvent_12",
+      "ReceiveBeginPlay",
+      "Should Use Touch Controls",
+      "ToggleExplorationView"
+    ]
+  },
+  "menu": {
+    "bindings": [
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "WidgetTree",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "ComponentDelegateBinding",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "Function",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "WidgetTree",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      },
+      {
+        "class": "ComponentDelegateBinding",
+        "InputKeyDelegateBindings": [],
+        "ComponentDelegateBindings": []
+      }
+    ],
+    "functions": [
+      "BndEvt__WBP_RecruitmentMenu_BTN_Close_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature",
+      "ExecuteUbergraph_WBP_RecruitmentMenu"
+    ]
+  },
+  "widgets_api": "X.get_all_widgets_of_class(world_context_object, widget_class, top_level_only=True) -> Array[UserWidget]\r\nFind all widgets of a certain class.\r\n\r\nArgs:\r\n    world_context_object (Object): \r\n    widget_class (type(Class)): The widget class to filter by.\r\n    top_level_only (bool): Only the widgets that are direct children of the viewport will be returned.\r\n\r\nReturns:\r\n    Array[UserWidget]: \r\n\r\n    found_widgets (Array[UserWidget]): The widgets that were found matching the filter."
+}

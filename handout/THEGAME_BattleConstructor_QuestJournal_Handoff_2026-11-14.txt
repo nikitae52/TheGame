@@ -1,0 +1,983 @@
+﻿THEGAME — ПЕРЕДАЧА CODEX РАЗРАБОТЧИКА ОТКРЫТОГО МИРА
+Конструктор боя + Quest Journal, включая последние визуальные исправления
+Дата документа: 14 ноября 2026, Europe/Kyiv.
+
+0. ПРОЧИТАТЬ ПЕРЕД ИНТЕГРАЦИЕЙ
+
+Это описание уже существующей локальной реализации, а не план новой разработки.
+При подготовке документа прочитаны текущие исходники, README, списки изменений
+и сохранённые результаты проверок. Новые игровые проверки в рамках написания
+этого документа не запускались: ниже указаны результаты предыдущих запусков.
+
+Рабочий проект: C:\Unreal projects\TheGame\TheGame.uproject
+EngineAssociation: 5.8; предыдущая сборка/проверка выполнена на Unreal Engine 5.8.4.
+Движок: C:\Program Files\Epic Games\UE_5.8
+Модуль: TheGame. Реализация сочетает C++, Slate, UMG и Unreal assets.
+
+ОТДЕЛЬНЫЙ checkout: C:\Users\User\Documents\GitHub\TheGame.
+Он НЕ является рабочей копией, в которой реализованы эти функции.
+В ходе этих задач commit/push/merge/rebase не выполнялись; отдельный checkout
+при последней проверке оставался чистым main...origin/main. Не ищите там новые
+файлы автоматически и не считайте, что они уже опубликованы в GitHub.
+
+Граница ответственности:
+- Конструктор реализует действительную инициализацию тактического боя:
+  проверку запроса, создание отрядов, численность, стартовые HP, направление,
+  автоматическую/ручную/смешанную расстановку и снимок результатов.
+- Он НЕ реализует хранение армии мира, награды, экономику, лидерство, новую
+  систему путешествия обратно из боя или уничтожение encounter в мире.
+- Quest Journal реализует интерфейс, выбор строки, вывод переданных данных,
+  прокрутки, checkbox, открытие/закрытие, модальность и API/события.
+- Игровой системы квестов здесь НЕТ. Получение/прохождение/завершение заданий,
+  условия, цели, выдачу наград, сохранения, NPC и инвентарь делает другой разработчик.
+- Большая галочка журнала означает ТОЛЬКО закрытие, а не завершение задания.
+
+Не заменять общие файлы целиком при переносе. Применять необходимые участки
+изменений после сравнения с веткой напарника. Не запускать массовое пересохранение,
+Save All или Fix Up Redirectors ради этой интеграции. Не откатывать чужие правки.
+
+1. КОНСТРУКТОР БОЯ — ЧТО СОЗДАНО
+
+Есть полноценное визуальное окно редактора. Это native Slate editor window,
+а НЕ Widget Blueprint и НЕ внутриигровое меню размещения перед боем.
+Для запуска боёв из открытого мира используется отдельный runtime API.
+Окно редактирует UTGBattleScenario — DataAsset с полем Battle типа FTGBattleRequest.
+Новая параллельная база юнитов не создавалась. Типы, базовые характеристики,
+модели и оружие берутся через существующую инициализацию юнита и таблицу данных.
+По умолчанию это /Game/DT_HumanUnits.
+
+Открытие окна:
+1) Открыть /Game/BattleConstructor/Maps/L_BattleConstructorTest.
+2) В консоли Unreal выполнить TGBattle.Builder.
+   Альтернатива: выбрать Battle Constructor - Demo Setup в Outliner,
+   в Details нажать Open Constructor.
+3) Если редактор закрыт, есть Tools/BattleConstructor/Open_Battle_Constructor.cmd.
+   Он использует локальный путь UE_5.8; на другом ПК путь при необходимости адаптировать.
+   Не открывать второй редактор поверх уже работающего этим launcher.
+
+В окне:
+- Allies и Enemies — отдельные изменяемые списки отрядов.
+- + Add, Duplicate, Remove — количество отрядов не фиксировано.
+- Выбранному отряду задаются Unit type, Soldiers in squad, Wounded soldier HP,
+  Squad ID, ручная позиция и направление. Базовые характеристики отображаются
+  из таблицы; это не интерфейс произвольной замены Attack/Defence и всех статов.
+- Схема поля показывает геометрию настоящей сетки открытой арены.
+- Assign selected squad закрепляет отряд кликом по гексу.
+- Paint allied zone / Paint enemy zone задают стартовые зоны кликами.
+  Повторный клик убирает клетку. Порядок добавления — порядок предпочтения.
+  При добавлении клетки в одну явную зону она убирается из явной зоны другой стороны.
+- Default zones возвращает стандартные зоны, Refresh terrain обновляет производные
+  данные сетки после изменения рельефа, не превращая обрывы в проходимые клетки.
+- Save preset сохраняет только текущий DataAsset. Черновик с ошибками сохранить
+  можно, запустить через Test battle — нельзя.
+- Новый путь под /Game/BattleConstructor/Scenarios/ + New / Copy создаёт пресет;
+  существующий одноимённый ассет этим действием не перезаписывается.
+- Arena задаёт карту; Open arena открывает её, только если текущий уровень не dirty.
+- Test battle сохраняет пресет и запускает отдельное игровое окно.
+  В редакторскую карту временные боевые акторы не добавляются.
+- Обычный Play тестового уровня использует Scenario актора Battle Setup;
+  Test battle использует пресет, открытый в окне конструктора. Это разные источники.
+
+Готовые ассеты:
+/Game/BattleConstructor/Scenarios/DA_BattleDemo_Automatic
+/Game/BattleConstructor/Scenarios/DA_BattleDemo_Manual
+/Game/BattleConstructor/Scenarios/DA_BattleDemo_Mixed
+/Game/BattleConstructor/Scenarios/DA_BattleUserPreset
+/Game/BattleConstructor/Maps/L_BattleConstructorTest
+
+DA_BattleUserPreset сохранён через UI при проверке: Hero_Archers содержит 30 лучников
+и закреплён за (Q=3,R=2); остальные отряды взяты из смешанного примера.
+Это тестовые составы, а не реальная армия героя.
+
+2. МОДЕЛЬ ДАННЫХ БОЯ
+
+Объявления: Source/TheGame/Public/Battle/TGBattleScenario.h.
+
+FTGBattleRequest:
+  EncounterId — ID встречи для контекста запроса.
+  ArenaMap — soft reference карты; default /Game/TopDown/Lvl_TopDown.
+  UnitTable — UDataTable; null означает /Game/DT_HumanUnits.
+  DefaultUnitClass — fallback, обычно /Game/Blueprints/BP_TGUnit.BP_TGUnit_C.
+  Placement — ETGBattlePlacement::Automatic / Manual / Mixed.
+  Allies, Enemies — массивы FTGBattleSquad.
+  Layout — FTGBattleLayout.
+  bReplaceLevelUnits — разрешить замену существующих демонстрационных ATGUnit
+    на арене при управляемой инициализации; default true.
+
+FTGBattleSquad:
+  SquadId — постоянный непустой ID КОНКРЕТНОГО отряда, уникальный сразу среди
+    обеих армий. Два отряда лучников имеют одинаковый UnitId, но разные SquadId.
+    Не использовать индекс массива или имя временного Actor как постоянный ID.
+  UnitId — имя строки выбранной таблицы: например Human_Archer, Human_Guard,
+    Human_Peasant. Не отображаемое имя и не путь к мешу.
+  Count — число живых солдат, >= 1. Это не количество видимых мешей отряда.
+  WoundedUnitHealth — HP одного раненого бойца в существующей модели боя;
+    0 при ПОДАЧЕ запроса означает полное здоровье. Допустимо 0..MaxHealth.
+    Это не суммарное здоровье всего отряда.
+  bManualHex + StartHex — явная позиция в axial Q/R.
+  StartSlot — необязательный ID именного слота из Layout; при заданном StartSlot
+    он имеет приоритет над StartHex и supplies координаты/сторону/направление слота.
+  bOverrideFacing + FacingYaw — явное направление в градусах; иначе берётся
+    направление слота или соответствующей стороны Layout.
+
+FTGBattleLayout:
+  AllyStartHexes / EnemyStartHexes — упорядоченные списки предпочтительных клеток.
+    Пустой список означает стандартную зону, а не запрещённую расстановку.
+  NamedSlots — FTGBattleStartSlot: SlotId, TeamId (0 союзники / 1 враги), Hex, FacingYaw.
+  AllyFacingYaw = 0, EnemyFacingYaw = 180 по умолчанию.
+  bProtectStartHexes = true — защита стартовых клеток от случайных препятствий
+    генератора; не делает физически непроходимый рельеф проходимым.
+
+3. ГИБКОСТЬ И АЛГОРИТМ РАССТАНОВКИ
+
+Automatic: достаточно списков армий с ID, UnitId и Count. Все сохранённые pins
+игнорируются. Отряды заполняют доступные клетки стартовых зон детерминированно.
+Стандартные зоны — противоположные внешние трети сетки: ближние к противнику
+колонки первыми, клетки ближе к середине колонки первыми.
+
+Manual: каждый отряд должен иметь bManualHex либо StartSlot. Ошибочная или занятая
+позиция вызывает ошибку; отряд не переносится молча в другой гекс.
+
+Mixed: сначала резервируются ВСЕ фиксированные позиции обеих сторон, затем
+автоматически размещаются остальные отряды. Ручная позиция врага не может быть
+занята союзником, которого алгоритм рассматривал раньше.
+
+Клик по схеме с назначением позиции в Automatic явно переключает режим в Mixed.
+Q/R — координаты сетки, не HexIndex и не мировые XYZ. Ручные позиции связаны
+с конкретной геометрией арены; после изменения размера/рельефа требуется проверка.
+
+UTGBattlePlanningLibrary используется и визуальным редактором, и runtime:
+  ValidateArmyData(Request, Errors) — проверка данных отрядов.
+  ResolveDeployment(Grid, Request, Plan, Errors, bIgnoreExistingUnits=false)
+    — план полного размещения на конкретной сетке.
+  GetUnitTable(Request) — разрешение таблицы.
+
+Валидация отклоняет пустые армии, отсутствующие типы юнитов, Count<1,
+ошибочные HP, переполнение общего здоровья int32, пустые/повторные SquadId,
+неверные именные слоты/сторону слота, несуществующие или занятые ручные клетки,
+непроходимые клетки и нехватку места. Нельзя незаметно потерять лишние отряды.
+Произвольный жёсткий лимит количества строк не введён, но ограничение свободных
+гексов и возможностей текущей боевой модели сохраняется.
+
+4. КАК НАПАРНИКУ ПОДКЛЮЧИТЬ АРМИИ ОТКРЫТОГО МИРА
+
+Вариант A — самостоятельный переход, если владелец world flow управляет возвратом:
+1) Получить копию Scenario.Battle либо сформировать FTGBattleRequest.
+2) Заменить Allies/Enemies реальными снимками армий. Не изменять общий DataAsset
+   в runtime ради текущей встречи. Сохранить постоянные SquadId и живые Count.
+3) Выбрать Automatic/Manual/Mixed и расположение для этой встречи.
+4) Get Game Instance Subsystem: TGBattleSessionSubsystem.
+5) LaunchBattle(Request, Errors). Обработать false и показать/залогировать Errors.
+   LaunchScenario(Scenario, Errors) — сокращение для готового пресета без замены составов.
+
+LaunchBattle вызывает QueueBattle и OpenLevel с game=/Script/TheGame.TGBattleGameMode.
+ATGBattleGameMode использует существующие BP_RTSCamera и BP_TGPlayerController.
+true от LaunchBattle означает принятие запроса/инициацию перехода, НЕ готовность боя.
+Классы/геометрия могут дать ошибку уже на этапе подготовки новой арены.
+
+Вариант B — сохранить существующую цепочку JRPGPrototypeGameInstance:
+1) ArenaMap = /Game/TopDown/Lvl_TopDown для существующего перехода.
+2) Session.QueueBattle(Request, Errors).
+3) Только при успехе вызвать существующий BeginEncounter(EncounterId, Traveller).
+4) Если BeginEncounter отказал, вызвать CancelQueuedBattle(), иначе останется
+   висящий запрос, блокирующий следующий QueueBattle.
+
+Не вызывать QueueBattle, а затем LaunchBattle для того же запроса: LaunchBattle
+сам вызывает QueueBattle и получит ошибку уже занятой очереди.
+QueueBattle не выполняет переход, одновременно хранится только один запрос.
+После принятия нового запроса LastResults очищается; предыдущий результат
+необходимо обработать до следующего боя.
+Session переносит значения между уровнями, не ссылки на акторов прежнего мира.
+
+В текущем коде ClaimForWorld сравнивает короткое имя ArenaMap с именем уровня
+без PIE-префикса. Практическое ограничение: не использовать две арены с одинаковым
+коротким именем в разных папках без доработки этого сопоставления.
+
+5. ПОДГОТОВКА БОЯ, ГОТОВНОСТЬ И РЕЗУЛЬТАТЫ
+
+UTGBattleWorldSubsystem активируется только при явном источнике:
+1) подходящий queued request — высший приоритет;
+2) -TGBattleScenario=/Game/... — аргумент изолированного запуска;
+3) единственный включённый ATGBattleSetup с назначенным Scenario.
+Без источника State=Unmanaged, сохраняется прежний старт TopDown.
+
+Состояния: Unmanaged, WaitingForGrid, Preparing, Ready, Failed.
+Ожидаются ровно один ATGHexGridManager и готовый ATGPlayerController.
+Таймаут ожидания — 30 секунд. Tick подсистемы работает только при WaitingForGrid.
+Далее валидируются данные/план, загружаются классы, создаются отряды.
+UnitClass строки таблицы имеет приоритет над DefaultUnitClass запроса.
+После обычной инициализации вызывается ApplyBattleInitialState для точных Count,
+HP и направления: значение DefaultSquadSize не должно перезатереть размер отряда.
+Заполняются CurrentHexIndex и HexGridData[].OccupyingUnit в обе стороны.
+Первый раунд запускается один раз после успешного размещения.
+
+Если bReplaceLevelUnits=true, существующие ATGUnit на арене удаляются только
+после создания всех запрошенных отрядов. Это удаление всех таких юнитов на арене,
+не переносите этот флаг на произвольный населённый уровень без понимания состава.
+Если false, а на арене уже есть ATGUnit, текущая подготовка завершится ошибкой:
+добавление подкреплений к живому бою этим API не реализовано.
+
+На WorldSubsystem доступны:
+  State, IsManagedBattle(), IsBattleReady(), PreparationErrors;
+  Deployment — полученный план;
+  SpawnedSquads — соответствие постоянного SquadId актору текущего мира;
+  OnBattlePrepared(bool bSucceeded, Errors).
+Загрузочный экран закрывать по готовности/событию, а не через произвольный Delay.
+Подписавшись поздно, сначала проверять текущее State/IsBattleReady/Failed,
+чтобы не ждать уже прошедшее событие.
+
+Перед уходом из арены вызвать WorldSubsystem.CaptureResults().
+FTGBattleSquadResult содержит SquadId, UnitId, TeamId, InitialCount,
+SurvivingCount, WoundedUnitHealth. Есть запись для каждого исходного SquadId.
+Уничтоженный/мёртвый актор даёт SurvivingCount=0. Для живого записываются
+фактические UnitCount и Health. Снимок копируется в Session.LastResults.
+Для полностью здорового живого отряда WoundedUnitHealth результата может быть
+MaxHealth, а не 0. Ноль как «полностью здоров» относится к ВХОДНОМУ запросу.
+Не передавать погибшие Count=0 обратно как живой отряд следующего боя.
+
+CaptureResults не определяет победителя, не выдаёт награду и не обновляет world army.
+Напарник должен применить результат по SquadId к своей модели армии, сохранить
+его, принять решение о наградах/встрече и выполнить существующий возврат в мир.
+Сохранение позиции возвращения, EncounterId и Traveller остаётся за владельцем
+перехода. Конструктор не заменяет эту систему.
+
+6. ТОЧКИ ИЗМЕНЕНИЙ СУЩЕСТВУЮЩЕГО КОДА ДЛЯ КОНСТРУКТОРА
+
+Source/TheGame/TheGame.Build.cs:
+  editor-only зависимости UnrealEd и AssetRegistry под Target.bBuildEditor.
+Source/TheGame/Private/TGPlayerController.cpp:
+  стартовый таймер старого боя не создаётся для managed battle;
+  добавлены ограничения до готовности управляемого боя.
+Source/TheGame/Private/TGHexGridManager.cpp и Public/TGHexGridManager.h:
+  старая автоматическая регистрация пропускается для managed battle;
+  учитывается защита стартовых клеток от случайных препятствий;
+  различается случайное препятствие и непроходимый рельеф.
+Source/TheGame/Private/TGUnit.cpp и Public/TGUnit.h:
+  ApplyBattleInitialState и поддержка точного стартового количества,
+  включая один солдат; обновление HP/визуального строя/направления.
+
+Точный patch: Saved/BattleConstructor/integration_changes.patch.
+Исходные копии: Saved/BattleConstructor/Originals/.
+Не применять старый patch вслепую к изменённой ветке: сравнить семантику участков.
+DT_HumanUnits, существующие Blueprint, карты и Config задача конструктора
+не пересохраняла. GameInstance для конструктора не переписывался.
+
+7. ПРОВЕРКИ КОНСТРУКТОРА И ОГРАНИЧЕНИЯ
+
+Сохранён успешный build TheGameEditor Win64 Development.
+Три режима и пользовательский пресет проверены отдельными игровыми процессами:
+по 67 assertions на DA_BattleDemo_Automatic, Manual, Mixed и DA_BattleUserPreset.
+Проверены точные составы/количество/HP, правильные клетки и регистрация,
+однократный первый раунд, повторяемость авторасстановки, приоритет ручных клеток
+обеих сторон, ошибочные ID/типы/клетки, недостаток места, именные слоты и результаты.
+Проверены редактирование/сохранение через UI, Test battle и старый unmanaged TopDown.
+Снимки конструктора выполнены при 1920x1080 и 2560x1440.
+
+Отчёты: Saved/BattleConstructor/completion_report.json,
+runtime_DA_BattleDemo_*.json, runtime_DA_BattleUserPreset.json,
+ui_verification.json, test_button_report.json, legacy_report.json, file_audit.json.
+Сборка packaged/shipping и полный маршрут с реальными армиями открытого мира
+этими отчётами не доказаны. Сетевая репликация не входит в выполненную задачу.
+Для packaged build отдельно проверить cook soft references карт/таблиц/классов.
+Нельзя считать runtime LoadObject по строке автоматической гарантией упаковки ассета.
+
+В file_audit.json зафиксированы три внешних удаления ExternalActors TopDown,
+наблюдавшиеся между исходным снимком и закрытием редактора; они не относятся
+к созданным ассетам конструктора и были сохранены как чужие изменения.
+Не восстанавливать и не приписывать их конструктору автоматически.
+
+8. QUEST JOURNAL — ЧТО СОЗДАНО И КАК ПОДКЛЮЧАТЬ
+
+Ниже отдельным приложением включена актуальная подробная инструкция из
+Content/UI/QuestJournal/README.md: точные методы, события, ввод, данные,
+масштабирование, ассеты, проверки и перенос. Она относится к существующей
+реализации, которую необходимо переиспользовать, а не создавать заново.
+
+Краткая последовательность для владельца квестовой логики:
+1) На актуальном PlayerController получить TGQuestJournalLibrary.GetPresenter.
+2) Один раз подписать свой adapter на OnJournalOpened; не копить подписки
+   при каждом открытии. При смене controller/владельца очистить свои подписки.
+3) В OnJournalOpened получить Journal, передать SetQuestEntries со своими FText
+   и стабильными QuestId, затем SetShowCompletedChecked и SetSelectedQuestId.
+4) Подписаться на OnQuestSelected и OnShowCompletedChanged текущего экземпляра.
+   Последнее событие означает запрос фильтра, а не изменение статуса квеста.
+5) При смене фильтра внешний adapter формирует нужный массив и снова вызывает
+   SetQuestEntries. Если прежний ID исключён, UI очищает старые подробности;
+   внешний код вправе явно выбрать другой ID через SetSelectedQuestId.
+6) При изменениях реальных заданий обновлять UI по событию своей системы,
+   не опрашивать QuestManager и не пересоздавать список каждый Tick.
+7) Открывать через TGQuestJournalLibrary.OpenJournal(PC), закрывать через
+   CloseJournal(PC) / RequestClose. Не обходить presenter прямым AddToViewport.
+8) Перед переходом в бой/сменой UI-политики закрывать журнал через его владельца.
+   Восстановление ввода отложено до следующего тика: не устанавливать поверх него
+   конфликтующий режим в том же кадре без согласованного порядка.
+
+QuestId и SquadId — разные контракты разных систем. Связывать квест «выиграть бой»
+с EncounterId и результатом боя должен внешний игровой код, не виджет журнала.
+
+Уже имеется вызов BindOpenWorldJournalButton(Self) в Construct WBP_OpenWorldUI.
+Однако прежняя production-цепочка GameInstance не была принудительно переделана
+для создания этого HUD. Убедиться, что ветка напарника реально создаёт WBP_OpenWorldUI.
+Если вместо него другой HUD — один раз привязать его кнопку к OpenJournal(PC),
+сохранив существующий способ создания HUD и без новой глобальной горячей клавиши.
+
+В JRPGPrototype.cpp изменён только UI-класс UJRPGPrototypeWidget.NativeTick:
+пока журнал открыт, ручной polling Tab пропускается, чтобы не переписать UIOnly.
+Это НЕ переписывание JRPGPrototypeGameInstance, хотя оба живут в одном cpp.
+При слиянии не потерять эту защиту и не переносить целиком чужой JRPGPrototype.cpp.
+
+Демо-данные не должны попадать в настоящий список заданий героя.
+DA_QuestJournalExample и Overflow загружает отдельный preview; production
+OpenJournal сам по себе не добавляет игроку Lost Scrolls или награды 150 XP / 60 Gold.
+
+9. ПОСЛЕДНИЕ ИСПРАВЛЕНИЯ ЖУРНАЛА — ОБЯЗАТЕЛЬНО ПЕРЕНЕСТИ
+
+После исходной сборки пользователь указал два дефекта: тёмная галочка
+Show completed quests и скроллбары, не похожие на исходный шаблон.
+
+9.1 Checkbox
+Причина: стиль SCheckBox наследовал ForegroundColor, дополнительно затемняющий
+изображение. В WBP_QuestJournal.Check_ShowCompleted стиль теперь содержит
+явный белый цвет для foreground_color, hovered_foreground, pressed_foreground,
+checked_foreground, checked_hovered_foreground, checked_pressed_foreground,
+undetermined_foreground. Цвет исходной текстуры сохраняется; hover/pressed
+по-прежнему оформлены кистями. Исходные PNG и импортированные текстуры не менялись.
+Не возвращать этим полям UseColor_Foreground при дальнейших UI-правках.
+
+9.2 Скроллбары
+Причина: настройки растягивания исходной большой текстуры портили контур трека,
+а disabled shading делал весь элемент серым/бледным. Стандартный минимальный
+размер бегунка также сжимал высокое исходное изображение.
+Исправления в TGQuestJournalScroll.h/.cpp:
+- единая бронзовая подложка TrackBrush под стрелками и рабочим SScrollBar;
+- удалён старый искажённый фон стандартного scrollbar;
+- disabled стрелки действительно отключены, но имеют умеренный явный tint
+  без дополнительного стандартного серого фильтра Slate;
+- hover/pressed визуальный отклик сохранён;
+- SJournalTrack сохраняет стандартный алгоритм реального track, но задаёт
+  минимальную высоту бегунка по пропорции исходной текстуры (1099/592 * ширина);
+- оригинальные верх/низ и центр с тремя полосами рисуются в движущейся
+  геометрии настоящего thumb; растягиваются только две гладкие бронзовые полосы;
+- использованы UV-области существующей текстуры, новые картинки/маски не созданы;
+- длина thumb учитывает видимую долю содержимого с удобным минимумом;
+- drag, стрелки и колесо остаются настоящей прокруткой, не имитацией.
+
+Когда всё помещается, thumb скрыт, стрелки отключены, бронзовый трек остаётся.
+На художественном шаблоне thumb нарисован даже рядом с четырьмя короткими строками;
+здесь намеренно не изображается возможность прокрутки, которой фактически нет.
+Для проверки внешнего вида thumb использовать Overflow, а не ломать это правило.
+
+Последняя правка затронула ровно три project-файла:
+Content/UI/QuestJournal/WBP_QuestJournal.uasset
+Source/TheGame/Private/QuestJournal/TGQuestJournalScroll.cpp
+Source/TheGame/Public/QuestJournal/TGQuestJournalScroll.h
+
+Актуализирован авторский Saved/QuestJournal/build_assets.py, но НЕ запускайте
+его для интеграции: это скрипт первоначальной сборки, он пересоздаёт дерево
+наших виджетов и может стереть последующие ручные правки. Исходный запуск
+скрипта также вызывает build_preview.py. Для переноса достаточно готовых assets
+и C++ после сборки; нет необходимости заново генерировать весь интерфейс.
+
+Последняя компиляция успешна. После финальной правки повторно прошли 63 основных
+и 38 дополнительных PIE-проверок (101 суммарно), в том числе drag обоих thumb,
+стрелки, checkbox, модальность, восстановление управления и четыре разрешения.
+Отчёты последней версии: Saved/QuestJournal/VisualFix/result.json,
+verification.json, additional_verification.json, compile.log, editor_final.log.
+Packaged/shipping и геймпад не проверены. Новая игровая логика не добавлялась.
+
+10. АКТУАЛЬНЫЕ ИЗОБРАЖЕНИЯ ДЛЯ ПЕРЕДАЧИ НАПАРНИКУ
+
+Все пути ниже относительно C:\Unreal projects\TheGame\.
+Их нужно передать отдельными файлами вместе с TXT, если на ПК напарника нет проекта.
+Один этот TXT не содержит внутри картинки, исходники или uasset.
+
+Конструктор — собственно интерфейс редактора:
+Saved/BattleConstructor/constructor_final_1920x1080.png
+Saved/BattleConstructor/constructor_final_2560x1440.png
+
+Конструктор — как результат расстановки выглядит в бою:
+Saved/BattleConstructor/DA_BattleDemo_Automatic_game.png
+Saved/BattleConstructor/DA_BattleDemo_Manual_game.png
+Saved/BattleConstructor/DA_BattleDemo_Mixed_game.png
+Saved/BattleConstructor/DA_BattleUserPreset_game.png
+
+Журнал — АКТУАЛЬНЫЕ после исправления галочки и скроллбаров:
+Saved/QuestJournal/VisualFix/journal_1920x1080.png — весь viewport.
+Saved/QuestJournal/VisualFix/journal_detail.png — обычное меню крупным планом.
+Saved/QuestJournal/VisualFix/journal_scrolling_detail.png — длинные данные,
+  видимые рабочие бегунки; это демонстрация overflow, не реальные квесты.
+Saved/QuestJournal/VisualFix/show_completed.png — светлая галочка и подпись.
+Saved/QuestJournal/VisualFix/scrollbar_list.png — верхний scrollbar отдельно.
+Saved/QuestJournal/VisualFix/scrollbar_details.png — нижний scrollbar отдельно.
+Saved/QuestJournal/quest_journal_1280x720.png
+Saved/QuestJournal/quest_journal_1920x1200.png
+Saved/QuestJournal/quest_journal_2560x1080.png
+
+В папках Saved есть старые промежуточные снимки/debug-логи; они не являются
+эталоном финального оформления. Для журнальных элементов отдавать приоритет
+VisualFix. Серые Background HUD probe в тестовой карте служат проверке кликов,
+это не часть окна журнала; на чистовых скриншотах они скрыты только в runtime.
+
+11. ПОРЯДОК ПЕРЕНОСА И ПРИЁМКИ ДЛЯ CODEX НАПАРНИКА
+
+1) Прочитать свой AGENTS.md/README и проверить git status в СВОЕЙ рабочей копии.
+2) Сопоставить существующие модели армии/encounter/квестов, сохранив границы
+   уже реализованных систем. Не придумывать формулы лидерства в конструкторе/UI.
+3) Перенести новые Source/Battle, Source/QuestJournal, Content/BattleConstructor,
+   Content/UI/QuestJournal и Tools/BattleConstructor, перечисленные в приложениях.
+4) Точечно объединить перечисленные изменения существующих C++/Build.cs.
+5) WBP_OpenWorldUI — бинарный ассет: при конфликте безопаснее вручную добавить
+   единственный вызов привязки Btn_Quests в актуальную версию виджета, сохранив
+   layout/события напарника, чем заменить uasset целиком.
+6) Перенести зависимости: существующие DT_HumanUnits, строки/UnitClass/модели/оружие,
+   BP_TGUnit, BP_RTSCamera, BP_TGPlayerController и выбранные арены; для журнала
+   FontFace /Game/Intro/UI/FantasyMenu/FF_MenuSerif и нужный OpenWorldUI.
+7) Закрыть Unreal перед полноценной C++ сборкой после объединения.
+   Пример локальной команды:
+   "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat"
+   TheGameEditor Win64 Development "-Project=C:\Unreal projects\TheGame\TheGame.uproject"
+   -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=1
+   Пути адаптировать под рабочую копию напарника.
+8) Не переносить Generated/Intermediate/Binaries как замену исходникам.
+   Saved — доказательства/скрипты, не обязательная runtime-зависимость.
+9) Сначала проверить отдельную арену/пресеты и отдельную карту журнала.
+10) Затем подключить реальные армии через снимки FTGBattleRequest, обработать
+    ошибки и OnBattlePrepared, CaptureResults и восстановление состояния мира.
+11) Подключить внешний adapter квестов: данные FText, фильтр, стабильные ID,
+    события без циклических обновлений. Не добавлять progression внутрь UMG.
+12) Проверить интеграцию со Spellbook/прочими модальными окнами ветки напарника:
+    текущий presenter журнала сохраняет предыдущую политику, но не является
+    универсальным modal stack для всех независимо меняющихся владельцев.
+13) Проверить вход/выход из боя с реальным HUD, отсутствие двойных журналов,
+    утечек input-lock и возвращения к устаревшему PlayerController.
+14) Для выпуска отдельно собрать packaged build и проверить cook зависимостей,
+    шрифты/карты, запуск на машине без исходных Desktop PNG и без редактора.
+
+Следующие приложения включают точные списки файлов из сохранённых аудитов,
+полное актуальное описание Quest Journal и объявленные структуры/APIs боя.
+Наличие API не означает, что система открытого мира уже подключена к нему.
+
+ПРИЛОЖЕНИЕ A. ТОЧНЫЙ СПИСОК ФАЙЛОВ КОНСТРУКТОРА
+
+Новые файлы проекта:
+Source/TheGame/Public/Battle/TGBattleEditorLibrary.h
+Source/TheGame/Public/Battle/TGBattlePlanningLibrary.h
+Source/TheGame/Public/Battle/TGBattleScenario.h
+Source/TheGame/Public/Battle/TGBattleSessionSubsystem.h
+Source/TheGame/Public/Battle/TGBattleSetup.h
+Source/TheGame/Public/Battle/TGBattleWorldSubsystem.h
+Source/TheGame/Private/Battle/TGBattleEditorLibrary.cpp
+Source/TheGame/Private/Battle/TGBattlePlanningLibrary.cpp
+Source/TheGame/Private/Battle/TGBattleSessionSubsystem.cpp
+Source/TheGame/Private/Battle/TGBattleSetup.cpp
+Source/TheGame/Private/Battle/TGBattleWorldSubsystem.cpp
+Content/BattleConstructor/Maps/L_BattleConstructorTest.umap
+Content/BattleConstructor/Scenarios/DA_BattleDemo_Automatic.uasset
+Content/BattleConstructor/Scenarios/DA_BattleDemo_Manual.uasset
+Content/BattleConstructor/Scenarios/DA_BattleDemo_Mixed.uasset
+Content/BattleConstructor/Scenarios/DA_BattleUserPreset.uasset
+Tools/BattleConstructor/README.md
+Tools/BattleConstructor/КАК_ПОЛЬЗОВАТЬСЯ.txt
+Tools/BattleConstructor/Open_Battle_Constructor.cmd
+
+Изменённые существующие файлы:
+Source/TheGame/TheGame.Build.cs
+Source/TheGame/Private/TGHexGridManager.cpp
+Source/TheGame/Private/TGPlayerController.cpp
+Source/TheGame/Private/TGUnit.cpp
+Source/TheGame/Public/TGHexGridManager.h
+Source/TheGame/Public/TGUnit.h
+
+Наблюдавшиеся чужие удаления — НЕ восстанавливать без анализа:
+Content/__ExternalActors__/TopDown/Lvl_TopDown/3/7B/P63USY9S0JXXW15IPSVXRO.uasset
+Content/__ExternalActors__/TopDown/Lvl_TopDown/1/M4/T1AIDJXZ6H2YJAM2WVOPE5.uasset
+Content/__ExternalActors__/TopDown/Lvl_TopDown/1/QB/M0OVKQ8KROHUT75ETNTXW6.uasset
+
+ПРИЛОЖЕНИЕ B. ТОЧНЫЙ СПИСОК ФАЙЛОВ QUEST JOURNAL
+
+Созданы при первоначальной реализации (включая последующие исправления):
+Content/UI/QuestJournal/Demo/DA_QuestJournalExample.uasset
+Content/UI/QuestJournal/Demo/DA_QuestJournalOverflow.uasset
+Content/UI/QuestJournal/Demo/L_QuestJournalPreview.umap
+Content/UI/QuestJournal/Fonts/F_QuestSerif.uasset
+Content/UI/QuestJournal/README.md
+Content/UI/QuestJournal/Textures/T_QJ_ArrowUp.uasset
+Content/UI/QuestJournal/Textures/T_QJ_CheckEmpty.uasset
+Content/UI/QuestJournal/Textures/T_QJ_CheckRounded.uasset
+Content/UI/QuestJournal/Textures/T_QJ_CloseAngular.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Compass.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Divider.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Header.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Ornament.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Parchment.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Selection.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Thumb.uasset
+Content/UI/QuestJournal/Textures/T_QJ_Track.uasset
+Content/UI/QuestJournal/WBP_QuestJournal.uasset
+Content/UI/QuestJournal/WBP_QuestJournalRow.uasset
+Source/TheGame/Private/QuestJournal/TGQuestJournalPresenter.cpp
+Source/TheGame/Private/QuestJournal/TGQuestJournalPreview.cpp
+Source/TheGame/Private/QuestJournal/TGQuestJournalReview.cpp
+Source/TheGame/Private/QuestJournal/TGQuestJournalScroll.cpp
+Source/TheGame/Private/QuestJournal/TGQuestJournalWidgets.cpp
+Source/TheGame/Public/QuestJournal/TGQuestJournalPresenter.h
+Source/TheGame/Public/QuestJournal/TGQuestJournalPreview.h
+Source/TheGame/Public/QuestJournal/TGQuestJournalReview.h
+Source/TheGame/Public/QuestJournal/TGQuestJournalScroll.h
+Source/TheGame/Public/QuestJournal/TGQuestJournalWidgets.h
+
+Изменены существующие файлы при подключении журнала:
+Content/UI/OpenWorld/WBP_OpenWorldUI.uasset
+Source/TheGame/Private/JRPGPrototype.cpp
+
+Последняя визуальная правка внутри уже созданных файлов журнала:
+Content/UI/QuestJournal/WBP_QuestJournal.uasset
+Source/TheGame/Private/QuestJournal/TGQuestJournalScroll.cpp
+Source/TheGame/Public/QuestJournal/TGQuestJournalScroll.h
+
+ПРИЛОЖЕНИЕ C. АКТУАЛЬНЫЙ README QUEST JOURNAL
+
+# Quest Journal — передача разработчику
+
+Главный виджет: `/Game/UI/QuestJournal/WBP_QuestJournal`.
+Переиспользуемая строка: `/Game/UI/QuestJournal/WBP_QuestJournalRow`.
+Разметка, изображения, цвета, размеры и отступы редактируются в UMG Designer.
+Поведение находится в `Source/TheGame/{Public,Private}/QuestJournal`.
+
+## Как посмотреть
+
+Откройте `/Game/UI/QuestJournal/Demo/L_QuestJournalPreview`, нажмите Play.
+В этом отдельном уровне журнал открывается автоматически через секунду.
+Большая галочка и Escape закрывают журнал. Существующая кнопка свитка
+`Btn_Quests` в правом нижнем углу снова открывает его.
+Две серые контрольные кнопки справа и внизу принадлежат только тестовому HUD:
+при открытом журнале их счётчик `BackgroundClicks` должен оставаться неизменным.
+После закрытия ими можно проверить восстановление взаимодействия.
+
+`DA_QuestJournalExample` — четыре задания из шаблона.
+`DA_QuestJournalOverflow` — длинные названия, описание и множество целей для проверки прокрутки.
+Это отдельные демонстрационные ассеты. Production-код их не загружает.
+Начальные примеры в Designer заменяются переданным списком при создании runtime-виджета.
+
+## Открытие и закрытие
+
+Используйте `TGQuestJournalLibrary.OpenJournal(PlayerController)`.
+Он возвращает `TGQuestJournalWidget`; повторный вызов возвращает тот же открытый экземпляр.
+`CloseJournal(PlayerController)` безопасно вызывать повторно.
+`GetPresenter(PlayerController)` возвращает владельца UI — LocalPlayer subsystem.
+У него есть `OnJournalOpened(Journal)`, `OnJournalClosed`, `GetJournal`, `IsJournalOpen`.
+Подписываться на `OnJournalOpened` удобно заранее и передавать актуальную модель при каждом открытии.
+
+Существующий `WBP_OpenWorldUI` получил единственный вызов в Construct:
+`BindOpenWorldJournalButton(Self)`. Он связывает существующую `Btn_Quests`
+с владельцем журнала через AddUniqueDynamic. Создание HUD, карты, GameInstance,
+контроллеры и настройки ввода не переделаны. Если другая ветка создаёт этот HUD,
+связь кнопки уже работает. Сам HUD не добавлен принудительно в production-уровни.
+
+Встроенная большая галочка и Escape генерируют `OnCloseRequested`.
+Presenter подписан на этот запрос и гарантирует удаление виджета и восстановление ввода.
+Не подключайте завершение квеста или выдачу награды к этой кнопке.
+Не создавайте виджет через CreateWidget/AddToViewport вместо OpenJournal:
+это обойдёт управление модальностью и восстановление политики ввода.
+
+## Передача данных
+
+`FQuestJournalEntryViewData`:
+
+- `QuestId`: FName — стабильный уникальный ID, не индекс массива;
+- `Title`: FText;
+- `bCompleted`: отображаемое состояние;
+- `Objectives`: массив `FQuestJournalObjectiveViewData { Text: FText, bCompleted: bool }`;
+- `Description`: FText;
+- `RewardText`: FText — готовая строка отображения, без расчётов UI.
+
+Методы виджета:
+
+- `SetQuestEntries(Entries)` — заменяет список; игнорирует пустые/повторные ID с предупреждением;
+- `SetSelectedQuestId(Id)` — меняет выделение и подробности; возвращает false для неизвестного ID;
+- `SetQuestDetails(Id, Objectives, Description, RewardText)` — обновляет уже существующий ID;
+- `SetShowCompletedChecked(bool)` — выставляет checkbox без пользовательского события;
+- `RequestClose()` — запрос владельцу.
+
+События виджета:
+
+- `OnQuestSelected(QuestId)` — пользователь выбрал другую строку;
+- `OnShowCompletedChanged(bool)` — пользователь переключил checkbox/его подпись;
+- `OnCloseRequested()` — запрос закрыть журнал.
+
+Программная установка выбранного ID не генерирует OnQuestSelected.
+Программная установка checkbox не генерирует OnShowCompletedChanged.
+UI не фильтрует production-данные: на изменение checkbox внешний разработчик
+передаёт нужный отфильтрованный список. Пустая награда скрывает блок Reward.
+Удаление выбранного ID очищает подробности; автоматический выбор первого задания
+не навязывается. Пустой список и отсутствие выделения имеют отдельные сообщения.
+Все текстовые поля используют FText и подготовлены к локализации.
+
+## Ввод и слои
+
+Корневой Canvas занимает весь viewport. Под свитком находится Visible
+`TGQuestModalBlocker`: он ничего не рисует, участвует в hit testing и возвращает
+Handled для мыши, колеса и touch. Клик снаружи не закрывает журнал.
+Изображения не перехватывают ввод. Никакого затемнения мира нет.
+
+Presenter хранит прежние режим, курсор, фокус, capture/lock и viewport IgnoreInput;
+использует UI Only, балансирует IgnoreMoveInput/IgnoreLookInput и сохраняет
+существующий tactical CurrentActionState. Мир не ставится на паузу.
+При закрытии восстановление откладывается до следующего тика, чтобы закрывающий
+mouse-up не прошёл в мир. Прежний GameAndUI/UIOnly не заменяется безусловным GameOnly.
+Нижележащий модальный владелец должен сохранять свой жизненный цикл, пока журнал открыт.
+Единственная C++-правка вне новой папки — guard в UJRPGPrototypeWidget.NativeTick:
+его ручной опрос Tab пропускается, пока журнал открыт, чтобы он не перезаписал UIOnly.
+
+## Скроллбары и масштаб
+
+`TGQuestScrollBox` — стандартный SScrollBox с внешним настоящим SScrollBar.
+`TGQuestScrollBar` содержит стрелки, трек и подвижный thumb, связанный с offset/долей содержимого.
+Стрелки и колесо меняют соответствующую область; thumb имеет минимальный размер.
+Три полосы рисуются в движущемся thumb с сохранением пропорций.
+Если всё помещается, стрелки отключены, thumb скрыт, трек остаётся видимым.
+Постоянного Tick для пересоздания строк/переписывания текста нет.
+
+Логическая композиция 1118×1357 повторяет aspect ratio исходного свитка.
+ScaleBox вписывает её в область X=1.5–98.5%, Y=3–78% viewport, с выравниванием слева сверху.
+Высота составляет 75% viewport при обычном 16:9. DPI и uniform-scale не дублируют коэффициент.
+
+## Изображения и зависимости
+
+В `Textures` импортированы только WBG PNG с исходной прозрачностью:
+UI texture group, RGBA UI compression, sRGB, без mipmaps и streaming.
+Оригиналы на Desktop не изменены и не нужны при запуске игры.
+Фон не удалялся по цвету. Названия двух галочек сопоставлены по изображению:
+`T_QJ_CheckRounded` — checkbox/завершённая строка;
+`T_QJ_CloseAngular` — большая галочка закрытия.
+
+`Fonts/F_QuestSerif` использует уже существующий в проекте
+`/Game/Intro/UI/FantasyMenu/FF_MenuSerif`. Этот FontFace должен переноситься вместе
+с зависимостями; наличие установленного системного шрифта у игрока не требуется.
+
+Никаких QuestManager, сохранений, наград, NPC, инвентаря или игровой прогрессии
+в этой реализации нет. Внешний разработчик поставляет модель представления и
+обрабатывает события выбора/фильтра.
+
+Результаты фактических проверок и скриншоты: `Saved/QuestJournal`.
+Окончательный список файлов: `Saved/QuestJournal/file_audit.json`.
+
+## Выполненная проверка
+
+Unreal Engine 5.8.4. Собран `TheGameEditor Win64 Development`.
+Только целевые Widget Blueprint скомпилированы и сохранены отдельно.
+В настоящей сессии Play In Editor выполнены 63 основные и 38 дополнительные
+проверки. Отчёты: `verification.json`, `additional_verification.json`,
+сводный `completion_report.json`; исходные сценарии проверки лежат рядом.
+
+Проверены выбор/hover, обновление подробностей, программные setter без
+повторных событий, checkbox вместе с подписью, оба колеса, обе пары стрелок,
+настоящий drag обоих thumb, длинные названия с многоточием, длинные подробности,
+пустой список, одна строка, исчезновение выбранного ID, отсутствие награды.
+Проверены блокировка правой части мира/нижнего HUD и колеса снаружи,
+клавиатура, Escape из кнопки строки и checkbox, большая галочка закрытия,
+восстановление GameAndUI и прежнего UIOnly, удержанная W при открытии,
+10 последовательных циклов без дубликатов и оставшихся ignore-флагов.
+
+Реальные viewport и скриншоты:
+
+- `quest_journal_1920x1080.png`;
+- `quest_journal_1280x720.png`;
+- `quest_journal_1920x1200.png` (16:10);
+- `quest_journal_2560x1080.png` (широкий);
+- `quest_journal_detail.png` — крупный план самого меню;
+- `quest_journal_overflow_final.png` — длинные данные и перемещённый ползунок;
+- `quest_journal_empty.png` — пустое состояние.
+
+В чистовых снимках контрольные серые кнопки тестового HUD скрыты только на
+временном экземпляре. В сохранённом тестовом уровне они доступны для проверки ввода.
+Высота свитка на четырёх разрешениях равна 75% viewport; aspect ratio 1118/1357
+сохранён, отступы измерены относительно viewport, без системной строки окна.
+
+Packaged/shipping-сборка и геймпад не проверялись. Игровая интеграция с системой
+квестов отсутствует по границе задачи. Новый журнал не подключён к вымышленному
+QuestManager и не изменяет состояние квестов.
+
+## Файлы и объединение веток
+
+Новые Content-ассеты находятся исключительно в `/Game/UI/QuestJournal/`:
+2 Widget Blueprint, 12 текстур, 1 Font, 2 демонстрационных DataAsset и 1 тестовая карта.
+Новые исходники — 5 пар h/cpp в `Source/TheGame/{Public,Private}/QuestJournal/`.
+Из существующего изменены только:
+
+- `Content/UI/OpenWorld/WBP_OpenWorldUI.uasset` — вызов привязки существующей Btn_Quests;
+- `Source/TheGame/Private/JRPGPrototype.cpp` — include и одна проверка в NativeTick виджета.
+
+Реализация GameInstance, карты открытого мира, PlayerController, HUD, GameMode,
+магазин, Spellbook, UnitProfile, таблицы данных и настройки проекта не изменены.
+Удалённых файлов нет. Аудит относительно снимка перед работой не выявил изменений
+за этими границами. Отдельный Git checkout `Documents/GitHub/TheGame` оставлен чистым;
+commit/push/merge/rebase не выполнялись.
+
+Для переноса нужны Content/Source-файлы из `file_audit.json` вместе с существующими
+зависимостями OpenWorld UI и FontFace. После объединения пересоберите TheGameEditor,
+затем откройте проект. Generated, Binaries и Intermediate вручную переносить не нужно.
+Авторские скрипты и доказательства проверок в Saved не являются runtime-зависимостью.
+
+
+ПРИЛОЖЕНИЕ D. ОБЪЯВЛЕНИЯ КОНТРАКТА БОЯ ИЗ ТЕКУЩЕГО КОДА
+C++-фрагменты ниже скопированы для точного сопоставления имён и типов.
+Blueprint отображает эти же USTRUCT/UFUNCTION без префиксов F/U.
+
+
+--- Source/TheGame/Public/Battle/TGBattleScenario.h ---
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "TGBattleScenario.generated.h"
+
+class ATGUnit;
+class UDataTable;
+
+UENUM(BlueprintType)
+enum class ETGBattlePlacement : uint8
+{
+    Automatic,
+    Manual,
+    Mixed
+};
+
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattleHex
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Q = 0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 R = 0;
+
+    FTGBattleHex() = default;
+    FTGBattleHex(int32 InQ, int32 InR) : Q(InQ), R(InR) {}
+    bool operator==(const FTGBattleHex& Other) const { return Q == Other.Q && R == Other.R; }
+    friend uint32 GetTypeHash(const FTGBattleHex& Hex) { return HashCombine(::GetTypeHash(Hex.Q), ::GetTypeHash(Hex.R)); }
+};
+
+/** Reusable named deployment position. Coordinates belong to the arena's grid. */
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattleStartSlot
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FName SlotId;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0", ClampMax="1")) int32 TeamId = 0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FTGBattleHex Hex;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) float FacingYaw = 0.f;
+};
+
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattleSquad
+{
+    GENERATED_BODY()
+
+    /** Persistent army-stack ID, independent of unit type and actor name. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FName SquadId;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FName UnitId;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="1")) int32 Count = 1;
+    /** 0 means full health. Otherwise health of the one currently wounded soldier. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) int32 WoundedUnitHealth = 0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bManualHex = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FTGBattleHex StartHex;
+    /** Optional alternative to StartHex; resolved through the layout's named slots. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FName StartSlot;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bOverrideFacing = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) float FacingYaw = 0.f;
+};
+
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattleLayout
+{
+    GENERATED_BODY()
+
+    /** Ordered preferences. Empty arrays use opposite outer thirds of the grid. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FTGBattleHex> AllyStartHexes;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FTGBattleHex> EnemyStartHexes;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FTGBattleStartSlot> NamedSlots;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) float AllyFacingYaw = 0.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) float EnemyFacingYaw = 180.f;
+    /** Keeps random obstacles off deployment cells, but never makes cliffs walkable. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bProtectStartHexes = true;
+};
+
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattleRequest
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FName EncounterId;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TSoftObjectPtr<UWorld> ArenaMap = TSoftObjectPtr<UWorld>(FSoftObjectPath(TEXT("/Game/TopDown/Lvl_TopDown.Lvl_TopDown")));
+    /** Null uses /Game/DT_HumanUnits. Never modified by the constructor. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TObjectPtr<UDataTable> UnitTable = nullptr;
+    /** A unit row's UnitClass takes priority over this fallback. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TSoftClassPtr<ATGUnit> DefaultUnitClass = TSoftClassPtr<ATGUnit>(FSoftObjectPath(TEXT("/Game/Blueprints/BP_TGUnit.BP_TGUnit_C")));
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) ETGBattlePlacement Placement = ETGBattlePlacement::Automatic;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FTGBattleSquad> Allies;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FTGBattleSquad> Enemies;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FTGBattleLayout Layout;
+    /** Only in a managed battle: replace the arena's demonstration units after successful preparation. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bReplaceLevelUnits = true;
+};
+
+/** Editable encounter preset; army arrays may be replaced by live world data before launch. */
+UCLASS(BlueprintType)
+class THEGAME_API UTGBattleScenario : public UDataAsset
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Battle Constructor") FTGBattleRequest Battle;
+};
+
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattlePlacementEntry
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly) FTGBattleSquad Squad;
+    UPROPERTY(BlueprintReadOnly) int32 TeamId = 0;
+    UPROPERTY(BlueprintReadOnly) int32 HexIndex = INDEX_NONE;
+    UPROPERTY(BlueprintReadOnly) FTGBattleHex Hex;
+    UPROPERTY(BlueprintReadOnly) FVector WorldLocation = FVector::ZeroVector;
+    UPROPERTY(BlueprintReadOnly) float FacingYaw = 0.f;
+};
+
+USTRUCT(BlueprintType)
+struct THEGAME_API FTGBattleSquadResult
+{
+    GENERATED_BODY()
+    UPROPERTY(BlueprintReadOnly) FName SquadId;
+    UPROPERTY(BlueprintReadOnly) FName UnitId;
+    UPROPERTY(BlueprintReadOnly) int32 TeamId = 0;
+    UPROPERTY(BlueprintReadOnly) int32 InitialCount = 0;
+    UPROPERTY(BlueprintReadOnly) int32 SurvivingCount = 0;
+    UPROPERTY(BlueprintReadOnly) int32 WoundedUnitHealth = 0;
+};
+
+
+--- Source/TheGame/Public/Battle/TGBattleSessionSubsystem.h ---
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "Battle/TGBattleScenario.h"
+#include "TGBattleSessionSubsystem.generated.h"
+
+/** Carries value data through level travel. Does not retain actors from the previous world. */
+UCLASS()
+class THEGAME_API UTGBattleSessionSubsystem : public UGameInstanceSubsystem
+{
+    GENERATED_BODY()
+public:
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor")
+    bool QueueBattle(const FTGBattleRequest& Request, TArray<FString>& Errors);
+
+    /** Queue and travel to the requested arena using the constructor's game mode. */
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor")
+    bool LaunchBattle(const FTGBattleRequest& Request, TArray<FString>& Errors);
+
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor")
+    bool LaunchScenario(UTGBattleScenario* Scenario, TArray<FString>& Errors);
+
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor")
+    void CancelQueuedBattle();
+
+    UFUNCTION(BlueprintPure, Category="Battle Constructor") bool HasQueuedBattle() const { return bQueued; }
+    UPROPERTY(BlueprintReadOnly, Category="Battle Constructor") TArray<FTGBattleSquadResult> LastResults;
+
+    bool ClaimForWorld(const UWorld* World, FTGBattleRequest& OutRequest);
+
+private:
+    UPROPERTY(Transient) FTGBattleRequest Pending;
+    bool bQueued = false;
+};
+
+
+--- Source/TheGame/Public/Battle/TGBattleWorldSubsystem.h ---
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "Battle/TGBattleScenario.h"
+#include "TGBattleWorldSubsystem.generated.h"
+
+class ATGHexGridManager;
+class ATGUnit;
+
+UENUM(BlueprintType)
+enum class ETGBattlePreparation : uint8 { Unmanaged, WaitingForGrid, Preparing, Ready, Failed };
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTGBattlePrepared, bool, bSucceeded, const TArray<FString>&, Errors);
+
+/** Owns preparation ordering; legacy maps remain unmanaged unless a request or setup actor is present. */
+UCLASS()
+class THEGAME_API UTGBattleWorldSubsystem : public UTickableWorldSubsystem
+{
+    GENERATED_BODY()
+public:
+    virtual void OnWorldBeginPlay(UWorld& World) override;
+    virtual void Tick(float DeltaTime) override;
+    virtual TStatId GetStatId() const override;
+    virtual bool IsTickable() const override;
+
+    UPROPERTY(BlueprintReadOnly, Category="Battle Constructor") ETGBattlePreparation State = ETGBattlePreparation::Unmanaged;
+    UPROPERTY(BlueprintReadOnly, Category="Battle Constructor") TArray<FString> PreparationErrors;
+    UPROPERTY(BlueprintReadOnly, Category="Battle Constructor") TArray<FTGBattlePlacementEntry> Deployment;
+    UPROPERTY(BlueprintReadOnly, Category="Battle Constructor") TMap<FName, TObjectPtr<ATGUnit>> SpawnedSquads;
+    UPROPERTY(BlueprintAssignable, Category="Battle Constructor") FTGBattlePrepared OnBattlePrepared;
+
+    UFUNCTION(BlueprintPure, Category="Battle Constructor") bool IsManagedBattle() const { return State != ETGBattlePreparation::Unmanaged; }
+    UFUNCTION(BlueprintPure, Category="Battle Constructor") bool IsBattleReady() const { return State == ETGBattlePreparation::Ready; }
+    /** Call before leaving the arena; also stores the snapshot on the session subsystem. */
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor") TArray<FTGBattleSquadResult> CaptureResults();
+
+    bool ProtectsHex(const ATGHexGridManager* Grid, int32 Q, int32 R) const;
+
+protected:
+    virtual bool DoesSupportWorldType(EWorldType::Type WorldType) const override;
+
+private:
+    UPROPERTY(Transient) FTGBattleRequest Request;
+    float WaitingSeconds = 0.f;
+    void Fail(const TArray<FString>& Errors);
+    void Prepare(ATGHexGridManager* Grid);
+};
+
+
+--- Source/TheGame/Public/Battle/TGBattlePlanningLibrary.h ---
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "Battle/TGBattleScenario.h"
+#include "TGBattlePlanningLibrary.generated.h"
+
+class ATGHexGridManager;
+
+/** Pure planning shared by the editor tool and actual battle initialization. */
+UCLASS()
+class THEGAME_API UTGBattlePlanningLibrary : public UBlueprintFunctionLibrary
+{
+    GENERATED_BODY()
+public:
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor")
+    static bool ValidateArmyData(const FTGBattleRequest& Request, TArray<FString>& Errors);
+
+    UFUNCTION(BlueprintCallable, Category="Battle Constructor")
+    static bool ResolveDeployment(ATGHexGridManager* Grid, const FTGBattleRequest& Request,
+        TArray<FTGBattlePlacementEntry>& Plan, TArray<FString>& Errors, bool bIgnoreExistingUnits = false);
+
+    UFUNCTION(BlueprintPure, Category="Battle Constructor")
+    static UDataTable* GetUnitTable(const FTGBattleRequest& Request);
+
+    static TArray<FTGBattleHex> GetStartZone(const ATGHexGridManager* Grid, const FTGBattleRequest& Request, int32 TeamId);
+    static bool IsProtectedStartHex(const ATGHexGridManager* Grid, const FTGBattleRequest& Request, int32 Q, int32 R);
+};
+
+
+КОНЕЦ ДОКУМЕНТА.

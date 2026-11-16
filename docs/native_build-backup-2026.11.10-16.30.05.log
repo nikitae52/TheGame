@@ -1,0 +1,105 @@
+Log started at 15.11.2026 17:01:53 (2026-11-15T16:01:53Z)
+Resolved project argument C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject
+No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+No config file at C:\Users\Orsted\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Configuration will be read from:
+  C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Saved\UnrealBuildTool\BuildConfiguration.xml
+Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build.log
+Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.05-22.08.23.log
+Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.05-22.08.23.json
+
+Setting temp directory to 'C:\Users\Orsted\AppData\Local\Temp\UnrealBuildTool\eb6d2d82'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+Found Windows 10 SDK version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Found Universal CRT version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+Win64 Installed SDK(s): MinVersion_Sdk=10.0.19041.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.26100.0, Version_AutoSdk=10.0.22621.0, CurrentVersion_AutoSdk=
+        Registering build platform: Win64 - buildable: True
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+Command line: "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\tools\WorkspaceBuild\bin\Debug\net10.0\WorkspaceBuild.dll" "C:\Program Files\Epic Games\UE_5.8\Engine" "C:\Users\Orsted\Documents\Unreal Projects\FriendGame" TheGameEditor Win64 Development "-rootdirectory=C:\Program Files\Epic Games\UE_5.8" "-Project=C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject" "-Log=C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build.log" -NoEngineChanges -NoHotReloadFromIDE -NoUBA -NoXGE -NoSNDBS -NoFASTBuild -MaxParallelActions=1
+Executing up to 1 actions based on MaxProcessorCount override
+Using 'git status' to determine working set for adaptive non-unity build (C:\Users\Orsted\Documents\Unreal Projects\FriendGame).
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
+Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
+Available x64 toolchains (1):
+ * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
+    (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
+Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
+Building UnrealEditor - TheGameEditor - Win64 - Development
+Generated code is up to date.
+Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib
+Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Binaries\Win64\UnrealEditor-TheGame.pdb
+Building TheGameEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.51.36260 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Warning: Visual Studio compiler 14.51.36260 is not a preferred version
+[Adaptive Build] Excluded from TheGame unity file: TGClickNavigationComponent.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 4 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 15,25 GB physical, 27,21 GB/31,69 GB committed
+  UBA Storage capacity 40 GB
+  UBA RootDir C:\ProgramData\Epic\UnrealBuildAccelerator
+Cache bucket 1204867591 used. Action: Compile [x64] TGClickNavigationComponent.cpp ()
+Cache bucket 416513229 used. Action: Link [x64] UnrealEditor-TheGame.dll ()
+All processes queued
+[1/4] Compile [x64] TGClickNavigationComponent.cpp [NoUba]
+C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
+	                             ^
+[2/4] Link [x64] UnrealEditor-TheGame.dll [NoUba]
+[3/4] Link [x64] UnrealEditor-TheGame.lib [NoUba]
+[4/4] WriteMetadata TheGameEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 14.89 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Timeline:
+[  0.000]  +0.410 Main
+   0.029          [  0.029]  +0.107 Apply XmlConfig
+   0.161          [  0.161]  +0.058 AddTelemetry
+   0.251          [  0.251]  +0.158 RegisterPlatforms
+[  0.421]  +0.041 ParseCommandLine
+[  0.463]  +0.521 <unknown>
+[  0.985]  +0.501 LoadMakefile
+   1.045          [  0.059]  +0.124 EngineRulesPlugins
+   1.170          [  0.185]  +0.029 EngineRulesFetchDirs
+   1.234          [  0.248]  +0.021 EngineRulesAssembly
+   1.255          [  0.270]  +0.002 ProgramRulesAssembly
+   1.258          [  0.273]  +0.201 <unknown>
+   1.460          [  0.474]  +0.087 ProjectRulesAssembly
+   1.516             0.530          [  0.055]  +0.000 FindPlugins
+   1.536             0.550          [  0.076]  +0.054 MakefileValid
+[  1.486]  +0.322 <unknown>
+[  1.809]  +0.001 CppDependencyCache
+[  1.821]  +0.254 TheGameEditor Win64 Development
+[  2.076]  +0.045 UHTWait
+   2.076          [  0.000]  +0.042 UHTManifest
+   2.120          [  0.043]  +0.089 UHTTimestamps
+   2.153             0.076          [  0.033]  +0.007 CppDependencyCache
+   2.160             0.084          [  0.040]  +0.107 Preparing ActionGraph
+[  2.277]  +0.226 GarbageCollect
+[  2.503] +14.668 <unknown>
+[ 17.172]  +0.000 Deploying targets
+[ 17.173]  +0.000 DisconnectCache
+[ 17.179]  +0.001 SaveCasTable
+[ 17.183]  +0.149 Saving caches
+[ 17.334]  +0.002 TelemetryService.FlushEvents
+[ 17.339]
+
+Result: Succeeded
+Total execution time: 17.34 seconds

@@ -1,0 +1,32 @@
+{
+  "playing": false,
+  "dirty_maps": [],
+  "dirty_content": [],
+  "asset_hashes_match": {
+    "Content/Prototype/Encounters/BP_WorldEncounter.uasset": true,
+    "Content/Prototype/NavigationTest/Maps/L_NavigationPlayground.umap": true,
+    "Content/TopDown/Lvl_TopDown.umap": true,
+    "Content/DT_HumanUnits.uasset": true,
+    "Content/BattleConstructor/Scenarios/DA_BattleDemo_Automatic.uasset": true
+  },
+  "original_preset_enemies": [
+    [
+      "Enemy_Guard",
+      "Human_Guard",
+      12
+    ],
+    [
+      "Enemy_Peasant",
+      "Human_Peasant",
+      25
+    ],
+    [
+      "Enemy_Archers",
+      "Human_Archer",
+      8
+    ]
+  ],
+  "poison_defaults_restored": true,
+  "runtime_passed": true,
+  "passed": true
+}

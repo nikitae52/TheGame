@@ -4,6 +4,7 @@
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "QuestJournal/TGQuestJournalWidgets.h"
+#include "TGModalInputState.h"
 #include "TGQuestJournalPresenter.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FQuestJournalOpened,UTGQuestJournalWidget*,Journal);
@@ -19,6 +20,8 @@ public:
     void BindLauncher(class UButton* Button);
     UFUNCTION(BlueprintCallable, Category="Quest Journal") UTGQuestJournalWidget* OpenJournal();
     UFUNCTION(BlueprintCallable, Category="Quest Journal") void CloseJournal();
+    /** Close and finish deferred input restoration before the owning world is unloaded. */
+    void CloseForTravel();
     UFUNCTION(BlueprintPure, Category="Quest Journal") bool IsJournalOpen() const {return Journal!=nullptr;}
     UFUNCTION(BlueprintPure, Category="Quest Journal") UTGQuestJournalWidget* GetJournal() const {return Journal;}
     UPROPERTY(BlueprintAssignable, Category="Quest Journal") FQuestJournalOpened OnJournalOpened;
@@ -28,15 +31,8 @@ public:
 private:
     UPROPERTY() TSubclassOf<UTGQuestJournalWidget> JournalClass;
     UPROPERTY(Transient) TObjectPtr<UTGQuestJournalWidget> Journal;
-    TWeakObjectPtr<APlayerController> SavedController;
-    TWeakObjectPtr<UWorld> SavedWorld;
-    TWeakPtr<SWidget> SavedFocus;
-    FString SavedMode;
-    bool bSavedCursor=false,bSavedClick=false,bSavedHover=false,bSavedIgnore=false,bSavedHideCursor=false;
-    bool bClosing=false,bInputLocked=false;
-    int32 SavedActionState=0;
-    EMouseCaptureMode SavedCapture=EMouseCaptureMode::NoCapture;
-    EMouseLockMode SavedLock=EMouseLockMode::DoNotLock;
+    FTGModalInputState InputState;
+    bool bClosing=false;
     FTimerHandle RestoreTimer;
     UFUNCTION() void HandleCloseRequested();
     UFUNCTION() void HandleOpenRequested();

@@ -1,0 +1,31 @@
+{
+  "phase": "return",
+  "started": 107623.531,
+  "checks": {
+    "e_away_from_recruiter_does_not_open": true,
+    "spellbook_opens": true,
+    "spellbook_is_owned_by_local_player": true,
+    "spellbook_blocks_world": true,
+    "book_repeat_click_closes": true,
+    "book_close_restores_freed_cursor": true,
+    "scroll_opens": true,
+    "scroll_repeat_closes": true,
+    "scroll_switches_from_book": true,
+    "book_switches_from_journal": true,
+    "only_one_modal_host": true,
+    "host_close_restores_without_stacked_locks": true,
+    "third_person_look_unlocked": true,
+    "nearby_recruiter_reference": true,
+    "e_opens_new_shop": true,
+    "shop_not_obscured_by_hud": true,
+    "old_menu_no_longer_created": true,
+    "shop_blocks_navigation_and_camera": true,
+    "shop_close_restores_topdown": true,
+    "shop_close_restores_hud": true,
+    "no_look_lock_after_shop_and_v": true,
+    "encounter_with_book_starts": true,
+    "travel_closes_menu_and_hud": true,
+    "travel_does_not_leave_input_locked": true
+  },
+  "since": 107636.765
+}

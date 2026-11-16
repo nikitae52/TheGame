@@ -1,0 +1,36 @@
+{
+  "started": 98584.953,
+  "phase": 5,
+  "checks": {
+    "test_goal_visible_in_viewport": true,
+    "cursor_trace_accepts_reachable_ground": true,
+    "cursor_goal_matches_clicked_ground": true,
+    "umg_hit_test_blocks_world_click": true,
+    "route_before_journal_accepted": true,
+    "journal_opens": true,
+    "modal_journal_stops_navigation": true,
+    "modal_journal_rejects_commands": true,
+    "journal_close_restores_navigation": true
+  },
+  "last": 5.994148224592209,
+  "viewport": [
+    1523.0,
+    808.0
+  ],
+  "projected_goal": [
+    796.5587768554688,
+    261.486083984375
+  ],
+  "world_click_result": "<TGClickMoveResult.ACCEPTED: 0>",
+  "mouse_position": [
+    797.0,
+    261.0
+  ],
+  "cursor_goal": [
+    -2199.657470703125,
+    -1698.9857177734375,
+    10.0
+  ],
+  "overlay_click_result": "<TGClickMoveResult.UI_BLOCKED: 2>",
+  "passed": true
+}

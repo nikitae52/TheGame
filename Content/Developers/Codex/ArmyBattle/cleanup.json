@@ -1,0 +1,7 @@
+{
+  "discarded_test_packages": [
+    "/Game/Blueprints/Spells/Spell_Effects/BP_Effect_Poison1T",
+    "/Game/Blueprints/Spells/Spell_Effects/BP_Effect_Poison"
+  ],
+  "clean": true
+}

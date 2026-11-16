@@ -1,0 +1,297 @@
+﻿THEGAME — ОТЧЁТ ОБ ИЗМЕНЕНИЯХ OPEN WORLD UI
+Дата: 11.11.2026
+
+Область отчёта: создание блока карты, квестов, книги заклинаний и копания,
+а также последующее исправление его композиции по Фото2.
+Рабочий проект: C:\Unreal projects\TheGame
+Репозиторий C:\Users\User\Documents\GitHub\TheGame не изменялся.
+Перенос в репозиторий, коммит и отправка изменений не выполнялись.
+
+1. ГОТОВЫЙ КОМПОНЕНТ
+
+Создан отдельный Widget Blueprint:
+  /Game/UI/OpenWorld/WBP_OpenWorldUI
+Файл на диске:
+  C:\Unreal projects\TheGame\Content\UI\OpenWorld\WBP_OpenWorldUI.uasset
+
+Виджет содержит четыре кнопки:
+  Btn_Map       — карта, основной элемент справа снизу;
+  Btn_Quests    — квесты над картой;
+  Btn_Spellbook — книга заклинаний слева от карты;
+  Btn_Dig       — копание снизу слева от карты.
+
+Компонент пока не подключён к обычному игровому запуску. Нажатия не открывают
+окна и не запускают игровую логику. Готовая книга заклинаний не подключалась.
+
+2. ИЗОБРАЖЕНИЯ И НОВЫЕ АССЕТЫ
+
+Новая графика и placeholder-элементы не создавались. Использованы предоставленные
+изображения. Для изоляции компонента шесть текстур размещены в его собственной
+папке. Исходные изображения и существующие исходные ассеты не редактировались.
+
+Созданы восемь проектных файлов относительно корня рабочего проекта:
+  Content/UI/OpenWorld/WBP_OpenWorldUI.uasset
+  Content/UI/OpenWorld/Textures/T_OWUI_MapBackdrop.uasset
+  Content/UI/OpenWorld/Textures/T_OWUI_MapFrame.uasset
+  Content/UI/OpenWorld/Textures/T_OWUI_QuestFrame.uasset
+  Content/UI/OpenWorld/Textures/T_OWUI_QuestScroll.uasset
+  Content/UI/OpenWorld/Textures/T_OWUI_SpellbookFrame.uasset
+  Content/UI/OpenWorld/Textures/T_OWUI_Dig.uasset
+  Content/UI/OpenWorld/README.md
+
+Назначение текстур:
+  T_OWUI_MapBackdrop — синий кожаный диск с тиснёным орнаментом;
+  T_OWUI_MapFrame — золотой компас/кольцо со сторонами света;
+  T_OWUI_QuestFrame — золотая рама с тёмно-синей кожей для квестов;
+  T_OWUI_QuestScroll — диагонально свёрнутый свиток;
+  T_OWUI_SpellbookFrame — золотая рамка книги;
+  T_OWUI_Dig — круглая синяя кнопка с золотой лопатой.
+
+Использованные исходники:
+  /Game/UI/UI_Images/OpenWorldUI/Map
+    WBG_Синій_шкіряний_диск_з_тисненим_орнаментом
+    WBG_Золотий_компас_із_червоним_центром
+  /Game/UI/UI_Images/OpenWorldUI/MagicBook
+    WBG_Золота_рамка_з_дзеркальним_верхом
+  /Game/UI/UI_Images/OpenWorldUI/DigUI
+    WBG_Кругла_синя_кнопка_із_золотою_лопатою
+  Картинки QuestBook из предоставленной папки на рабочем столе:
+    WBG_Орнаментальна золота рама з темно-синьою шкірою.png
+    WBG_Діагонально згорнутий сувій на червоному тлі.png
+
+Картинка самой книги используется по существующей ссылке:
+  /Game/UI/UI_Images/SpellBook/spellbook_btn
+Её ассет не изменялся. Масштаб изображения книги внутри виджета настроен с учётом
+прозрачных полей исходника: Render Scale 1,75.
+
+3. СТРУКТУРА, ПРИВЯЗКА И АДАПТИВНОСТЬ
+
+Корневой Canvas содержит BottomRightRegion (ScaleBox).
+Внешние anchors: Minimum (0,76; 0,60), Maximum (1; 1).
+Offsets: (0; 0; 24; 20). Режим масштабирования: Scale To Fit.
+Внутри находится SizeBox CompositionSize с размером 420 × 410 и выравниванием
+вправо/вниз, затем локальный Canvas Composition.
+
+Все координаты ниже указаны в локальных единицах Composition, до экранного
+масштабирования. Весь блок остаётся в правой нижней части экрана.
+Контейнеры пропускают указатель к дочерним кнопкам; декоративные изображения
+не перехватывают ввод.
+
+4. ИСПРАВЛЕНИЯ КОМПОЗИЦИИ ПО ФОТО2
+
+Референс:
+  C:\Users\User\OneDrive\Desktop\TheGame\UI\OpenWorldUI\Фото2.png
+Фото1 использовалось как изображение прежнего неправильного результата.
+
+Группа стала компактнее: кнопки приближены к карте, исправлены размеры и
+намеренные перекрытия. При этой доработке изменён только существующий
+WBP_OpenWorldUI.uasset. Новые проектные ассеты не создавались.
+
+Квесты:
+  Было: позиция (248; 5), размер 124 × 146.
+  Стало: позиция (208; 0), размер 120 × 142.
+  Центр по X = 268, совпадает с центром карты. Свиток расположен вплотную
+  к верхнему сектору карты, над северной отметкой.
+
+Книга заклинаний:
+  Было: позиция (18; 205), размер 152 × 142.
+  Стало: позиция (12; 196), размер 144 × 134.
+  Книга согласована по высоте с центром карты и приближена к её левому кольцу.
+
+Копание:
+  Было: позиция (124; 349), размер 58 × 58.
+  Стало: позиция (114; 327), размер 78 × 78.
+  Лопата увеличена и поднята к нижней левой части карты с частичным перекрытием.
+
+Карта:
+  Ранее кнопка карты: позиция (152; 143), размер 260 × 260.
+  Теперь сборка MapAssembly: позиция (124; 116), размер 288 × 288.
+  Центр карты в Composition: (268; 260).
+  Существующие MapBackdrop и Btn_Map перенесены внутрь MapAssembly.
+  Подложка имеет размер 253 × 253. Btn_Map заполняет сборку целиком.
+
+Порядок слоёв Composition:
+  квесты — Z 0;
+  книга — Z 1;
+  сборка карты — Z 3;
+  лопата — Z 4.
+Внутри MapAssembly подложка имеет Z 0, кнопка кольца — Z 1.
+
+Внешние anchors блока сохранены. Менялись локальные offsets, размеры,
+alignment, pivot и вложенность элементов карты.
+
+5. ЦЕНТРИРОВАНИЕ ОРНАМЕНТА И СТОРОН СВЕТА
+
+Учтено, что цветочный орнамент внутри исходной картинки не совпадает точно
+с геометрическим центром всего изображения.
+Исходник подложки: 965 × 972, измеренный центр орнамента: (486; 464).
+Для MapBackdrop установлены anchors (0,5; 0,5), позиция (0; 0),
+alignment и render pivot = (486/965; 464/972), примерно (0,503627; 0,477366).
+В результате центр самого орнамента совмещён с центром карты (268; 260).
+
+В исходной рамке также обнаружена небольшая асимметрия расположения N/E/S/W.
+Для её компенсации внутри кнопки добавлен MapFrameSlices с четырьмя
+обрезаемыми областями MapClip_NW, MapClip_NE, MapClip_SW, MapClip_SE.
+В каждой используется та же исходная текстура MapFrame с локальной подгонкой
+масштаба и положения. Сами изображения на диске не изменялись.
+
+Итоговые центры отметок:
+  N = (268; 136,16)
+  E = (391,84; 260)
+  S = (268; 383,84)
+  W = (144,16; 260)
+Расстояние от центра орнамента до центра каждой отметки = 123,84.
+Равенство проверено численно по layout. Это равенство центров отметок;
+форма и размеры самих букв в исходной графике сохранены.
+У кнопки карты убраны смещающие padding при нажатии, чтобы её центр не прыгал.
+
+6. ВИЗУАЛЬНЫЕ СОСТОЯНИЯ И СОБЫТИЯ
+
+Для всех четырёх кнопок настроены состояния Normal, Hovered, Pressed:
+  Normal — лёгкое затемнение: tint (0,82; 0,82; 0,82; 1);
+  Hovered — полная яркость: tint (1; 1; 1; 1);
+  Pressed — затемнение: tint (0,60; 0,65; 0,75; 1).
+У книги и свитка есть смещение содержимого при нажатии.
+Кольцо карты получает tint через foreground кнопки, в том числе после
+разделения изображения на четыре области.
+
+Доступны стандартные события UMG каждой кнопки:
+  OnClicked, OnHovered, OnUnhovered, OnPressed, OnReleased.
+Обработчиков игровой логики в готовом ассете нет. Кнопки предназначены для
+последующего подключения разработчиком открытого мира.
+
+7. ПРОВЕРКИ И ОГРАНИЧЕНИЯ
+
+Выполнен изолированный предпросмотр на пустой карте движка без сохранения
+существующих игровых карт и без изменения общих игровых ассетов.
+Проверены рендеры 1920 × 1080 и 2560 × 1440, положение блока у края экрана,
+пропорции, слои, наличие всех изображений и центрирование карты.
+Композиция численно сопоставлена с Фото2 относительно размеров карты.
+Максимальное отклонение проверенных относительных параметров — около 0,0166
+диаметра карты; абсолютное пиксельное совпадение с референсом не заявляется.
+
+Для кнопок отдельно отрисованы кисти Normal/Hovered/Pressed. События OnClicked
+проверялись программным вызовом с временными слушателями в тестовом процессе.
+Это не является проверкой реального наведения и кликов физической мышью.
+Временные слушатели не сохранены в проектном виджете.
+Итоговая компиляция завершилась без ошибок; в журнале оставались три
+посторонних предупреждения проекта.
+
+Снимки актуального результата:
+  C:\Unreal projects\TheGame\Saved\OpenWorldUILayout\preview_1920x1080.png
+  C:\Unreal projects\TheGame\Saved\OpenWorldUILayout\preview_2560x1440.png
+Отчёты:
+  Saved/OpenWorldUILayout/final_report.json
+  Saved/OpenWorldUILayout/verification.json
+  Saved/OpenWorldUILayout/layout_measurements.json
+Резервная копия виджета перед исправлением композиции:
+  Saved/OpenWorldUILayout/WBP_OpenWorldUI.before.uasset
+
+ВНИМАНИЕ: снимки в Saved/OpenWorldUI относятся к первоначальной сборке.
+Для оценки исправленной композиции использовать Saved/OpenWorldUILayout.
+
+8. ЧТО НЕ ЗАТРАГИВАЛОСЬ В РАМКАХ ЭТОЙ UI-ЗАДАЧИ
+
+JRPGPrototypeGameInstance, L_Exploration, PlayerController, GameMode, HUD,
+общие Blueprint-классы, Source и Config не изменялись для создания и
+исправления этого UI. При первоначальной сборке проверялись метаданные
+2750 существующих файлов и контрольные суммы 170 защищаемых файлов;
+последующий аудит не выявил изменения проверяемых общих файлов.
+Существующие изображения не перемещались и не переименовывались.
+Папка /Game/UI/OpenWorld/ была проверена на отсутствие использования
+в доступных локальных и удалённых ветках на момент создания.
+
+Этот отчёт описывает UI-задачу. Более ранние работы с загрузкой боя,
+ярлыком запуска и профилями юнитов относятся к другим задачам и не означают,
+что весь рабочий проект в целом не содержит изменений в общих файлах.
+
+9. КАК ПОСМОТРЕТЬ И ПОДКЛЮЧИТЬ ПОЗЖЕ
+
+В Unreal Editor открыть Content/UI/OpenWorld/WBP_OpenWorldUI, затем Designer.
+Выбрать предпросмотр 1920 × 1080 или 2560 × 1440.
+При обычном Play компонент автоматически не появится: интеграция отложена
+согласно требованию не менять общие ассеты открытого мира.
+
+После согласования с разработчиком открытого мира, в точке готовности карты
+и локального PlayerController в JRPGPrototypeGameInstance:
+  1) Create Widget класса WBP_OpenWorldUI с Owning Player;
+  2) сохранить ссылку, проверить отсутствие уже созданного экземпляра;
+  3) Add to Viewport;
+  4) согласовать курсор и режим ввода, например Game and UI;
+  5) привязать нужные действия к OnClicked четырёх кнопок;
+  6) при выходе из открытого мира Remove from Parent и очистить ссылку;
+  7) при возвращении создать компонент снова.
+Ранее выявленная точка готовности в рабочем проекте — ExplorationReady();
+окончательную точку подключения нужно сверить с объединённой веткой.
+Эти шаги подключения в текущем проекте не выполнялись.
+
+10. ВСПОМОГАТЕЛЬНЫЕ ФАЙЛЫ
+
+Скрипты сборки, проверки, журналы, снимки и резервные копии находятся только
+в Saved/OpenWorldUI и Saved/OpenWorldUILayout. Они не являются игровыми
+ассетами. Ниже приведена фактическая опись этих двух каталогов на момент
+создания отчёта; сам этот отчёт также сохранён в Saved/OpenWorldUILayout.
+
+Saved\OpenWorldUI\audit_images.py
+Saved\OpenWorldUI\baseline.json
+Saved\OpenWorldUI\build.log
+Saved\OpenWorldUI\build_report.json
+Saved\OpenWorldUI\build_widget.py
+Saved\OpenWorldUI\build-backup-2026.11.11-17.54.49.log
+Saved\OpenWorldUI\build-backup-2026.11.11-17.55.47.log
+Saved\OpenWorldUI\build-backup-2026.11.11-17.56.54.log
+Saved\OpenWorldUI\build-backup-2026.11.11-18.00.46.log
+Saved\OpenWorldUI\build-backup-2026.11.11-18.01.43.log
+Saved\OpenWorldUI\build-backup-2026.11.11-18.03.16.log
+Saved\OpenWorldUI\build-backup-2026.11.11-18.04.06.log
+Saved\OpenWorldUI\compile.log
+Saved\OpenWorldUI\compile-backup-2026.11.11-18.15.52.log
+Saved\OpenWorldUI\compile-backup-2026.11.11-18.19.01.log
+Saved\OpenWorldUI\dig_hovered.png
+Saved\OpenWorldUI\dig_pressed.png
+Saved\OpenWorldUI\file_audit.json
+Saved\OpenWorldUI\finalize_widget.py
+Saved\OpenWorldUI\map_hovered.png
+Saved\OpenWorldUI\map_pressed.png
+Saved\OpenWorldUI\preview.log
+Saved\OpenWorldUI\preview_1920x1080.png
+Saved\OpenWorldUI\preview_2560x1440.png
+Saved\OpenWorldUI\preview_ui.py
+Saved\OpenWorldUI\preview-backup-2026.11.11-18.06.29.log
+Saved\OpenWorldUI\preview-backup-2026.11.11-18.09.49.log
+Saved\OpenWorldUI\preview-backup-2026.11.11-18.16.33.log
+Saved\OpenWorldUI\preview-backup-2026.11.11-18.21.31.log
+Saved\OpenWorldUI\quests_hovered.png
+Saved\OpenWorldUI\quests_pressed.png
+Saved\OpenWorldUI\spellbook_hovered.png
+Saved\OpenWorldUI\spellbook_pressed.png
+Saved\OpenWorldUI\verification.json
+Saved\OpenWorldUILayout\analyze_reference.py
+Saved\OpenWorldUILayout\audit_images.py
+Saved\OpenWorldUILayout\audit_reference.py
+Saved\OpenWorldUILayout\baseline.json
+Saved\OpenWorldUILayout\dig_hovered.png
+Saved\OpenWorldUILayout\dig_pressed.png
+Saved\OpenWorldUILayout\final_report.json
+Saved\OpenWorldUILayout\frame_analysis.png
+Saved\OpenWorldUILayout\layout_measurements.json
+Saved\OpenWorldUILayout\map_hovered.png
+Saved\OpenWorldUILayout\map_pressed.png
+Saved\OpenWorldUILayout\ornament_center.png
+Saved\OpenWorldUILayout\patch.log
+Saved\OpenWorldUILayout\patch_layout.py
+Saved\OpenWorldUILayout\patch-backup-2026.11.11-19.10.30.log
+Saved\OpenWorldUILayout\prepare_audit.py
+Saved\OpenWorldUILayout\prepare_preview.py
+Saved\OpenWorldUILayout\preview.log
+Saved\OpenWorldUILayout\preview_1920x1080.png
+Saved\OpenWorldUILayout\preview_2560x1440.png
+Saved\OpenWorldUILayout\preview_layout.py
+Saved\OpenWorldUILayout\quests_hovered.png
+Saved\OpenWorldUILayout\quests_pressed.png
+Saved\OpenWorldUILayout\reference_measurements.json
+Saved\OpenWorldUILayout\spellbook_hovered.png
+Saved\OpenWorldUILayout\spellbook_pressed.png
+Saved\OpenWorldUILayout\THEGAME_OpenWorldUI_Changes_2026-11-11.txt
+Saved\OpenWorldUILayout\verification.json
+Saved\OpenWorldUILayout\WBP_OpenWorldUI.before.uasset

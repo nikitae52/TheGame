@@ -1,0 +1,47 @@
+{
+  "phase": "main_map",
+  "started": 106608.14,
+  "checks": {
+    "test_map_hud_created_once": true,
+    "correct_local_owner": true,
+    "army_initially_collapsed": true,
+    "hud_decorations_pass_input": true,
+    "no_old_debug_hud": true,
+    "show_is_idempotent": true,
+    "p_shows_passive_army": true,
+    "p_hides_same_panel": true,
+    "tab_releases_third_person_cursor": true,
+    "quest_button_handler_opens_empty_journal": true,
+    "modal_blocks_hud_keys": true,
+    "journal_restores_freed_cursor": true,
+    "tab_recaptures_and_releases_only_own_lock": true,
+    "v_from_freed_cursor_enters_topdown": true,
+    "v_back_has_no_stacked_look_lock": true,
+    "tab_preserves_topdown_policy": true,
+    "reachable_test_goal_projects": true,
+    "world_click_passes_hud_decoration": true,
+    "hit_test_viewport_matches_visual_capture": true,
+    "button_test_is_inside_game_viewport": true,
+    "hud_button_blocks_world_click": true,
+    "hud_button_blocks_zoom_and_orbit": true,
+    "journal_open_before_travel": true,
+    "encounter_starts_with_journal_open": true,
+    "travel_immediately_removes_ui": true,
+    "battle_has_no_exploration_hud": true,
+    "battle_has_no_journal": true,
+    "battle_toggle_does_not_recreate_hud": true,
+    "return_recreates_hud_once": true,
+    "return_preserves_army_visibility": true,
+    "return_restores_input_without_journal": true,
+    "return_world_movement_available": true
+  },
+  "bindings": {
+    "P": "InpActEvt_P_K2Node_InputKeyEvent_8",
+    "Tab": "InpActEvt_Tab_K2Node_InputKeyEvent_7"
+  },
+  "since": 106615.531,
+  "map_button_pixels": [
+    1385.0,
+    681.0
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "world": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "checks": {
+    "BP_ThirdPersonPlayerController_compiles": true,
+    "BP_NavigationPlaygroundGameMode_compiles": true,
+    "test_game_mode_supports_return_initialization": true,
+    "no_extra_debug_overlay": true,
+    "one_recruiter": true,
+    "one_encounter": true,
+    "unique_test_encounter_id": true,
+    "user_sensitivity_preserved": true,
+    "two_travel_cycles_passed": true,
+    "all_game_assets_saved": true
+  },
+  "blueprints": {
+    "BP_ThirdPersonPlayerController": {
+      "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+      "errors": {
+        "UserConstructionScript": [],
+        "Should Use Touch Controls": [],
+        "ToggleExplorationView": [],
+        "ApplyExplorationViewInput": [],
+        "EventGraph": []
+      }
+    },
+    "BP_NavigationPlaygroundGameMode": {
+      "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+      "errors": {
+        "UserConstructionScript": [],
+        "EventGraph": []
+      }
+    }
+  },
+  "actors": [
+    {
+      "label": "Navigation_Recruiter_Green",
+      "name": "BP_RecruiterNPC_C_0",
+      "location": "<Struct 'Vector' (0x0000020B788A1820) {x: -1800.000000, y: -1500.000000, z: 0.000000}>"
+    },
+    {
+      "label": "Navigation_Encounter_Red",
+      "name": "BP_WorldEncounter_C_0",
+      "location": "<Struct 'Vector' (0x0000020B83E213C0) {x: 1500.000000, y: -1800.000000, z: 88.000000}>"
+    }
+  ],
+  "orbit_sensitivity": 0.75,
+  "runtime_checks": {
+    "recruiter_and_encounter_spawn": true,
+    "recruiter_has_visible_placeholder_body": true,
+    "playground_uses_exploration_initialization": true,
+    "starts_without_exploration_debug_overlay": true,
+    "orbit_before_travel_available": true,
+    "route_to_recruiter_accepted": true,
+    "recruiter_overlap_populates_reference": true,
+    "e_opens_recruitment_menu": true,
+    "recruitment_menu_blocks_world_commands": true,
+    "recruitment_menu_blocks_camera": true,
+    "closing_menu_restores_topdown_input": true,
+    "route_to_real_encounter_accepted": true,
+    "battle_map_entered_1": true,
+    "victory_records_placed_encounter": true,
+    "defeated_encounter_removed": true,
+    "recruiter_still_present": true,
+    "traveller_position_restored_exactly": true,
+    "topdown_mode_restored": true,
+    "topdown_orbit_restored": true,
+    "topdown_zoom_restored": true,
+    "cursor_and_look_lock_restored": true,
+    "old_route_and_drag_do_not_resume": true,
+    "v_restores_saved_third_person_after_travel": true,
+    "second_encounter_starts_from_third_person": true,
+    "battle_map_entered_2": true,
+    "second_position_restored": true,
+    "third_person_mode_restored": true,
+    "third_person_angle_and_distance_restored": true,
+    "third_person_manual_controls_unlocked": true,
+    "inactive_topdown_preferences_survive_second_travel": true,
+    "movement_still_available_after_two_travels": true,
+    "hero_actually_moves_after_return": true
+  },
+  "dirty_maps": [],
+  "dirty_assets": [],
+  "passed": true
+}

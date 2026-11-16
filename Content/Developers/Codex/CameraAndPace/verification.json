@@ -1,0 +1,5762 @@
+{
+  "checks": {
+    "BP_ThirdPersonPlayerController_compiles": true,
+    "BP_Gilbert_LocomotionPlayer_compiles": true,
+    "wheel_up_zooms_in": true,
+    "wheel_down_zooms_out": true,
+    "rmb_press_begins_orbit": true,
+    "rmb_release_ends_orbit": true,
+    "lmb_keeps_navigation": true,
+    "runtime_passed": true,
+    "all_game_assets_saved": true
+  },
+  "graphs": {
+    "BP_ThirdPersonPlayerController": {
+      "UserConstructionScript": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "Construction Script",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        }
+      ],
+      "Should Use Touch Controls": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "Should Use Touch Controls",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_SwitchString_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_FunctionResult_1",
+          "title": "Return Node",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_SwitchString_0.iOS",
+                "K2Node_SwitchString_0.Android"
+              ]
+            },
+            {
+              "name": "Use Mobile Controls",
+              "value": "true",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "GetPlatformName",
+          "pins": [
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_SwitchString_0.Selection"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_SwitchString_0",
+          "title": "Switch on String",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "Selection",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "Default",
+              "value": "",
+              "links": [
+                "K2Node_Knot_0.InputPin"
+              ]
+            },
+            {
+              "name": "iOS",
+              "value": "",
+              "links": [
+                "K2Node_FunctionResult_1.execute"
+              ]
+            },
+            {
+              "name": "Android",
+              "value": "",
+              "links": [
+                "K2Node_FunctionResult_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_FunctionResult_0",
+          "title": "Return Node",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Knot_0.OutputPin"
+              ]
+            },
+            {
+              "name": "Use Mobile Controls",
+              "value": "false",
+              "links": [
+                "K2Node_VariableGet_0.Force Touch Controls"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_0",
+          "title": "Get Force Touch Controls",
+          "pins": [
+            {
+              "name": "Force Touch Controls",
+              "value": "false",
+              "links": [
+                "K2Node_FunctionResult_0.Use Mobile Controls"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_0",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_SwitchString_0.Default"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_FunctionResult_0.execute"
+              ]
+            }
+          ]
+        }
+      ],
+      "ToggleExplorationView": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "ToggleExplorationView",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_2.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_21",
+          "title": "Get Controlled Pawn",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_22",
+          "title": "GetComponentByClass",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_21.ReturnValue"
+              ]
+            },
+            {
+              "name": "ComponentClass",
+              "value": "/Script/Engine.SpringArmComponent",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_23.Object",
+                "K2Node_VariableSet_7.ExplorationCameraBoom"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_23",
+          "title": "IsValid",
+          "pins": [
+            {
+              "name": "Object",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_2.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_2",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_23.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_7.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_7",
+          "title": "Set ExplorationCameraBoom",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_2.then"
+              ]
+            },
+            {
+              "name": "ExplorationCameraBoom",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_24.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_24",
+          "title": "StopMovement",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_7.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_3.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_3",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_24.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_VariableGet_7.IsTopDownView"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_8.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_10.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_7",
+          "title": "Get IsTopDownView",
+          "pins": [
+            {
+              "name": "IsTopDownView",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_3.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_8",
+          "title": "Get ExplorationCameraBoom",
+          "pins": [
+            {
+              "name": "ExplorationCameraBoom",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_9.self",
+                "K2Node_VariableGet_11.self",
+                "K2Node_VariableSet_13.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_9",
+          "title": "Get SavedThirdPersonRotation",
+          "pins": [
+            {
+              "name": "SavedThirdPersonRotation",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_25.NewRotation",
+                "K2Node_CallFunction_29.InRot"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_10",
+          "title": "Get SavedThirdPersonArmLength",
+          "pins": [
+            {
+              "name": "SavedThirdPersonArmLength",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableSet_9.TargetArmLength"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_8",
+          "title": "Set IsTopDownView",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_3.then"
+              ]
+            },
+            {
+              "name": "IsTopDownView",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_9.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_9",
+          "title": "Set TargetArmLength",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_8.then"
+              ]
+            },
+            {
+              "name": "TargetArmLength",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableGet_10.SavedThirdPersonArmLength"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_8.ExplorationCameraBoom"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_25.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_25",
+          "title": "SetControlRotation",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_9.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "NewRotation",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_VariableGet_9.SavedThirdPersonRotation"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_26.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_26",
+          "title": "SetIgnoreLookInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_25.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "bNewLookInput",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_27.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_27",
+          "title": "ApplyExplorationViewInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_26.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_28",
+          "title": "GetControlRotation",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_VariableSet_10.SavedThirdPersonRotation"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_10",
+          "title": "Set SavedThirdPersonRotation",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_3.else"
+              ]
+            },
+            {
+              "name": "SavedThirdPersonRotation",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_28.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_11.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "0, 0, 0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_11",
+          "title": "Get TargetArmLength",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_8.ExplorationCameraBoom"
+              ]
+            },
+            {
+              "name": "TargetArmLength",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableSet_11.SavedThirdPersonArmLength"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_11",
+          "title": "Set SavedThirdPersonArmLength",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_10.then"
+              ]
+            },
+            {
+              "name": "SavedThirdPersonArmLength",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableGet_11.TargetArmLength"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_12.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_12",
+          "title": "Set IsTopDownView",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_11.then"
+              ]
+            },
+            {
+              "name": "IsTopDownView",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_13.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_13",
+          "title": "Set TargetArmLength",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_12.then"
+              ]
+            },
+            {
+              "name": "TargetArmLength",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableGet_12.TopDownArmLength"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_8.ExplorationCameraBoom"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_31.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_12",
+          "title": "Get TopDownArmLength",
+          "pins": [
+            {
+              "name": "TopDownArmLength",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableSet_13.TargetArmLength"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_29",
+          "title": "BreakRotator",
+          "pins": [
+            {
+              "name": "InRot",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_VariableGet_9.SavedThirdPersonRotation"
+              ]
+            },
+            {
+              "name": "Roll",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "Pitch",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "Yaw",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_30.Yaw"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_13",
+          "title": "Get TopDownPitch",
+          "pins": [
+            {
+              "name": "TopDownPitch",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_30.Pitch"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_30",
+          "title": "MakeRotator",
+          "pins": [
+            {
+              "name": "Roll",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "Pitch",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableGet_13.TopDownPitch"
+              ]
+            },
+            {
+              "name": "Yaw",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_29.Yaw"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_31.NewRotation"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_31",
+          "title": "SetControlRotation",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_13.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "NewRotation",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_30.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_32.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_32",
+          "title": "SetIgnoreLookInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_31.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "bNewLookInput",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_33.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_33",
+          "title": "ApplyExplorationViewInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_32.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        }
+      ],
+      "ApplyExplorationViewInput": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "ApplyExplorationViewInput",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_1",
+          "title": "Set bShowMouseCursor",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "bShowMouseCursor",
+              "value": "false",
+              "links": [
+                "K2Node_VariableGet_1.IsTopDownView"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_1",
+          "title": "Get IsTopDownView",
+          "pins": [
+            {
+              "name": "IsTopDownView",
+              "value": "false",
+              "links": [
+                "K2Node_VariableSet_1.bShowMouseCursor",
+                "K2Node_IfThenElse_1.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_1",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_VariableGet_1.IsTopDownView"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_4.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_5.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_4",
+          "title": "Set Input Mode Game And UI",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.then"
+              ]
+            },
+            {
+              "name": "PlayerController",
+              "value": "",
+              "links": [
+                "K2Node_Self_0.self"
+              ]
+            },
+            {
+              "name": "InWidgetToFocus",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "InMouseLockMode",
+              "value": "DoNotLock",
+              "links": []
+            },
+            {
+              "name": "bHideCursorDuringCapture",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "bFlushInput",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_5",
+          "title": "SetInputMode_GameOnly",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.else"
+              ]
+            },
+            {
+              "name": "PlayerController",
+              "value": "",
+              "links": [
+                "K2Node_Self_0.self"
+              ]
+            },
+            {
+              "name": "bFlushInput",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Self_0",
+          "title": "Self-Reference",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_4.PlayerController",
+                "K2Node_CallFunction_5.PlayerController"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_6",
+          "title": "SetFocusToGameViewport",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_4.then",
+                "K2Node_CallFunction_5.then"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "SetNavigationEnabled",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_0.ClickNavigation"
+              ]
+            },
+            {
+              "name": "bEnabled",
+              "value": "false",
+              "links": [
+                "K2Node_VariableGet_2.IsTopDownView"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_0",
+          "title": "Get ClickNavigation",
+          "pins": [
+            {
+              "name": "ClickNavigation",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.self",
+                "K2Node_CallFunction_1.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_2",
+          "title": "Get IsTopDownView",
+          "pins": [
+            {
+              "name": "IsTopDownView",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_0.bEnabled"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_1",
+          "title": "SetUIBlocked",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_0.ClickNavigation"
+              ]
+            },
+            {
+              "name": "bBlocked",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_2",
+          "title": "SetTopDownCameraEnabled",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_1.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_3.ExplorationCamera"
+              ]
+            },
+            {
+              "name": "bEnabled",
+              "value": "false",
+              "links": [
+                "K2Node_VariableGet_4.IsTopDownView"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_3",
+          "title": "Get ExplorationCamera",
+          "pins": [
+            {
+              "name": "ExplorationCamera",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_4",
+          "title": "Get IsTopDownView",
+          "pins": [
+            {
+              "name": "IsTopDownView",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_2.bEnabled"
+              ]
+            }
+          ]
+        }
+      ],
+      "EventGraph": [
+        {
+          "name": "K2Node_Event_0",
+          "title": "Event BeginPlay",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_5",
+          "title": "AddMappingContext",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_ExecutionSequence_0.then_0"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_GetSubsystem_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "MappingContext",
+              "value": "/Game/Input/IMC_Default.IMC_Default",
+              "links": []
+            },
+            {
+              "name": "Priority",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "Options",
+              "value": "(bIgnoreAllPressedKeysUntilRelease=True,bForceImmediately=False,bNotifyUserSettings=False)",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_GetSubsystem_0",
+          "title": "Get EnhancedInputLocalPlayerSubsystem",
+          "pins": [
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_5.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_ExecutionSequence_0",
+          "title": "Sequence",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.then"
+              ]
+            },
+            {
+              "name": "then_0",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_5.execute"
+              ]
+            },
+            {
+              "name": "then_1",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_1",
+          "title": "IsLocalPlayerController",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_0.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_0",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_ExecutionSequence_0.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CreateWidget_0",
+          "title": "Create Widget",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.then"
+              ]
+            },
+            {
+              "name": "Class",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.Touch Controls Widget Class"
+              ]
+            },
+            {
+              "name": "OwningPlayer",
+              "value": "",
+              "links": [
+                "K2Node_Self_0.self"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.execute"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_2",
+          "title": "AddToPlayerScreen",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "ZOrder",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_15",
+          "title": "AddMappingContext",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Knot_2.OutputPin"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_GetSubsystem_2.ReturnValue"
+              ]
+            },
+            {
+              "name": "MappingContext",
+              "value": "/Game/Input/IMC_MouseLook.IMC_MouseLook",
+              "links": []
+            },
+            {
+              "name": "Priority",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "Options",
+              "value": "(bIgnoreAllPressedKeysUntilRelease=True,bForceImmediately=False,bNotifyUserSettings=False)",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_GetSubsystem_2",
+          "title": "Get EnhancedInputLocalPlayerSubsystem",
+          "pins": [
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_15.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_2",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.else"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_15.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_2",
+          "title": "Get Touch Controls Widget Class",
+          "pins": [
+            {
+              "name": "Touch Controls Widget Class",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_0.Class"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Self_0",
+          "title": "Self-Reference",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_0.OwningPlayer"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_1",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_ExecutionSequence_0.then_1"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_3.Use Mobile Controls"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_0.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": [
+                "K2Node_Knot_2.InputPin"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_3",
+          "title": "Should Use Touch Controls",
+          "pins": [
+            {
+              "name": "Use Mobile Controls",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_1.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "DelayUntilNextTick",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Event_0.then"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_1",
+          "title": "Get CurrentRecruiter",
+          "pins": [
+            {
+              "name": "CurrentRecruiter",
+              "value": "",
+              "links": [
+                "K2Node_MacroInstance_3.InputObject"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_MacroInstance_3",
+          "title": "Is Valid",
+          "pins": [
+            {
+              "name": "exec",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_1.Pressed"
+              ]
+            },
+            {
+              "name": "InputObject",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.CurrentRecruiter"
+              ]
+            },
+            {
+              "name": "Is Valid",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.execute"
+              ]
+            },
+            {
+              "name": "Is Not Valid",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_InputKey_1",
+          "title": "E",
+          "pins": [
+            {
+              "name": "Pressed",
+              "value": "",
+              "links": [
+                "K2Node_MacroInstance_3.exec"
+              ]
+            },
+            {
+              "name": "Released",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Key",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CreateWidget_1",
+          "title": "Create Widget",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.then"
+              ]
+            },
+            {
+              "name": "Class",
+              "value": "/Game/Prototype/UI/WBP_RecruitmentMenu.WBP_RecruitmentMenu_C",
+              "links": []
+            },
+            {
+              "name": "OwningPlayer",
+              "value": "",
+              "links": [
+                "K2Node_Self_1.self"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_7.execute"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_7.self",
+                "K2Node_CallFunction_8.InWidgetToFocus"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Self_1",
+          "title": "Self-Reference",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_1.OwningPlayer",
+                "K2Node_CallFunction_8.PlayerController"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_7",
+          "title": "AddToViewport",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_1.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "ZOrder",
+              "value": "200",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_0",
+          "title": "Set bShowMouseCursor",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_7.then"
+              ]
+            },
+            {
+              "name": "bShowMouseCursor",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_8.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_8",
+          "title": "Set Input Mode UI Only",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_0.then"
+              ]
+            },
+            {
+              "name": "PlayerController",
+              "value": "",
+              "links": [
+                "K2Node_Self_1.self"
+              ]
+            },
+            {
+              "name": "InWidgetToFocus",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "InMouseLockMode",
+              "value": "DoNotLock",
+              "links": []
+            },
+            {
+              "name": "bFlushInput",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_InputKey_0",
+          "title": "V",
+          "pins": [
+            {
+              "name": "Pressed",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_4.execute"
+              ]
+            },
+            {
+              "name": "Released",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Key",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_4",
+          "title": "ToggleExplorationView",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_0.Pressed"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_InputKey_2",
+          "title": "Left Mouse Button",
+          "pins": [
+            {
+              "name": "Pressed",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.execute"
+              ]
+            },
+            {
+              "name": "Released",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Key",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_6",
+          "title": "TryMoveToCursor",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_2.Pressed"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_0.ClickNavigation"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "Accepted",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_0",
+          "title": "Get ClickNavigation",
+          "pins": [
+            {
+              "name": "ClickNavigation",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_9",
+          "title": "SetUIBlocked",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_MacroInstance_3.Is Valid"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_3.ClickNavigation"
+              ]
+            },
+            {
+              "name": "bBlocked",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CreateWidget_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_3",
+          "title": "Get ClickNavigation",
+          "pins": [
+            {
+              "name": "ClickNavigation",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_InputKey_3",
+          "title": "Mouse Wheel Up",
+          "pins": [
+            {
+              "name": "Pressed",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_10.execute"
+              ]
+            },
+            {
+              "name": "Released",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Key",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_10",
+          "title": "ZoomCamera",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_3.Pressed"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_4.ExplorationCamera"
+              ]
+            },
+            {
+              "name": "WheelSteps",
+              "value": "1.0",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_4",
+          "title": "Get ExplorationCamera",
+          "pins": [
+            {
+              "name": "ExplorationCamera",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_10.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_InputKey_4",
+          "title": "Mouse Wheel Down",
+          "pins": [
+            {
+              "name": "Pressed",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_11.execute"
+              ]
+            },
+            {
+              "name": "Released",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Key",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_11",
+          "title": "ZoomCamera",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_4.Pressed"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_5.ExplorationCamera"
+              ]
+            },
+            {
+              "name": "WheelSteps",
+              "value": "-1.0",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_5",
+          "title": "Get ExplorationCamera",
+          "pins": [
+            {
+              "name": "ExplorationCamera",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_11.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_InputKey_5",
+          "title": "Right Mouse Button",
+          "pins": [
+            {
+              "name": "Pressed",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_12.execute"
+              ]
+            },
+            {
+              "name": "Released",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_13.execute"
+              ]
+            },
+            {
+              "name": "Key",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_12",
+          "title": "BeginOrbit",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_5.Pressed"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_6.ExplorationCamera"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_13",
+          "title": "EndOrbit",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_InputKey_5.Released"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_6.ExplorationCamera"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_6",
+          "title": "Get ExplorationCamera",
+          "pins": [
+            {
+              "name": "ExplorationCamera",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_12.self",
+                "K2Node_CallFunction_13.self"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "BP_Gilbert_LocomotionPlayer": {
+      "UserConstructionScript": [
+        {
+          "name": "K2Node_FunctionEntry_19",
+          "title": "Construction Script",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "InitializeClothing",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_19.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        }
+      ],
+      "Move": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "Move",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.execute"
+              ]
+            },
+            {
+              "name": "X Axis",
+              "value": "",
+              "links": [
+                "K2Node_Knot_11.InputPin"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "",
+              "links": [
+                "K2Node_Knot_12.InputPin"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_28",
+          "title": "AddMovementInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_29.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "WorldDirection",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_31.ReturnValue"
+              ]
+            },
+            {
+              "name": "ScaleValue",
+              "value": "1.000000",
+              "links": [
+                "K2Node_Knot_13.OutputPin"
+              ]
+            },
+            {
+              "name": "bForce",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_29",
+          "title": "AddMovementInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "WorldDirection",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_32.ReturnValue"
+              ]
+            },
+            {
+              "name": "ScaleValue",
+              "value": "1.000000",
+              "links": [
+                "K2Node_Knot_10.OutputPin"
+              ]
+            },
+            {
+              "name": "bForce",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_28.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_30",
+          "title": "GetControlRotation",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue_Roll",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "ReturnValue_Pitch",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "ReturnValue_Yaw",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_31.InRot_Yaw"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_31",
+          "title": "GetForwardVector",
+          "pins": [
+            {
+              "name": "InRot_Roll",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "InRot_Pitch",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "InRot_Yaw",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_30.ReturnValue_Yaw"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_28.WorldDirection"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_32",
+          "title": "GetRightVector",
+          "pins": [
+            {
+              "name": "InRot_Roll",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_33.ReturnValue_Roll"
+              ]
+            },
+            {
+              "name": "InRot_Pitch",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "InRot_Yaw",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_33.ReturnValue_Yaw"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_29.WorldDirection"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_33",
+          "title": "GetControlRotation",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue_Roll",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_32.InRot_Roll"
+              ]
+            },
+            {
+              "name": "ReturnValue_Pitch",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "ReturnValue_Yaw",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_32.InRot_Yaw"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_10",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_Knot_11.OutputPin"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_29.ScaleValue"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_11",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.X Axis"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_Knot_10.InputPin"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_12",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.Y Axis"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_Knot_13.InputPin"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_13",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_Knot_12.OutputPin"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_28.ScaleValue"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_4",
+          "title": "TrySharpTurn",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_0",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_6.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_29.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_5",
+          "title": "GetController",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.Controller"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_6",
+          "title": "IsManualMovementAllowed",
+          "pins": [
+            {
+              "name": "Controller",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_5.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_0.Condition"
+              ]
+            }
+          ]
+        }
+      ],
+      "Aim": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "Aim",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_19.execute"
+              ]
+            },
+            {
+              "name": "X Axis",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_19.Val"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "",
+              "links": [
+                "K2Node_Knot_7.InputPin"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_18",
+          "title": "AddControllerPitchInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_19.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Val",
+              "value": "0.0",
+              "links": [
+                "K2Node_Knot_5.OutputPin"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_19",
+          "title": "AddControllerYawInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Val",
+              "value": "0.0",
+              "links": [
+                "K2Node_FunctionEntry_0.X Axis"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_18.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_5",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_Knot_7.OutputPin"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_18.Val"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Knot_7",
+          "title": "Reroute Node",
+          "pins": [
+            {
+              "name": "InputPin",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.Y Axis"
+              ]
+            },
+            {
+              "name": "OutputPin",
+              "value": "",
+              "links": [
+                "K2Node_Knot_5.InputPin"
+              ]
+            }
+          ]
+        }
+      ],
+      "InitializeClothing": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "InitializeClothing",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_1",
+          "title": "Get Mesh",
+          "pins": [
+            {
+              "name": "Mesh",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_1.NewLeaderBoneComponent",
+                "K2Node_CallFunction_2.self",
+                "K2Node_CallFunction_4.PrerequisiteComponent"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_2",
+          "title": "Get Clothing",
+          "pins": [
+            {
+              "name": "Clothing",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.self",
+                "K2Node_CallFunction_1.self",
+                "K2Node_CallFunction_3.self",
+                "K2Node_CallFunction_4.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "SetAsset",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.Clothing"
+              ]
+            },
+            {
+              "name": "InAsset",
+              "value": "/Game/Tests/GilbertLumi/ChaosExp01/CA_LiningMulti.CA_LiningMulti",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_1",
+          "title": "SetLeaderPoseComponent",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.Clothing"
+              ]
+            },
+            {
+              "name": "NewLeaderBoneComponent",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.Mesh"
+              ]
+            },
+            {
+              "name": "bForceUpdate",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "bInFollowerShouldTickPose",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_2",
+          "title": "ShowMaterialSection",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_1.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.Mesh"
+              ]
+            },
+            {
+              "name": "MaterialID",
+              "value": "4",
+              "links": []
+            },
+            {
+              "name": "SectionIndex",
+              "value": "4",
+              "links": []
+            },
+            {
+              "name": "bShow",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "LODIndex",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_3.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_3",
+          "title": "SetEnableSimulation",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.Clothing"
+              ]
+            },
+            {
+              "name": "bEnable",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_4.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_4",
+          "title": "AddTickPrerequisiteComponent",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_3.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.Clothing"
+              ]
+            },
+            {
+              "name": "PrerequisiteComponent",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.Mesh"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        }
+      ],
+      "UpdateStrafe": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "UpdateStrafe",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "GetPlayerController",
+          "pins": [
+            {
+              "name": "PlayerIndex",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_1.self",
+                "K2Node_CallFunction_2.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_1",
+          "title": "IsInputKeyDown",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "Key",
+              "value": "Q",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_3.A",
+                "K2Node_CallFunction_5.bPickA"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_2",
+          "title": "IsInputKeyDown",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "Key",
+              "value": "E",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_3.B",
+                "K2Node_CallFunction_6.bPickA"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_3",
+          "title": "OR Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_2.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_VariableSet_0.bStrafing"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_0",
+          "title": "Set bStrafing",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "bStrafing",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_3.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_4.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_4",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_VariableSet_0.Output_Get"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_13.B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_0",
+          "title": "Get CharacterMovement",
+          "pins": [
+            {
+              "name": "CharacterMovement",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_1",
+          "title": "Set bOrientRotationToMovement",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_0.then"
+              ]
+            },
+            {
+              "name": "bOrientRotationToMovement",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_13.ReturnValue"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_0.CharacterMovement"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_5",
+          "title": "SelectFloat",
+          "pins": [
+            {
+              "name": "A",
+              "value": "1",
+              "links": []
+            },
+            {
+              "name": "B",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "bPickA",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_MathExpression_0.Q"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_6",
+          "title": "SelectFloat",
+          "pins": [
+            {
+              "name": "A",
+              "value": "1",
+              "links": []
+            },
+            {
+              "name": "B",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "bPickA",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_2.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_MathExpression_0.E"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_MathExpression_0",
+          "title": "E - Q",
+          "pins": [
+            {
+              "name": "E",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_6.ReturnValue"
+              ]
+            },
+            {
+              "name": "Q",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_5.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.ScaleValue"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_8",
+          "title": "GetActorRightVector",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_9.WorldDirection"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_9",
+          "title": "AddMovementInput",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "WorldDirection",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_8.ReturnValue"
+              ]
+            },
+            {
+              "name": "ScaleValue",
+              "value": "1.000000",
+              "links": [
+                "K2Node_MathExpression_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "bForce",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_1",
+          "title": "Get Mesh",
+          "pins": [
+            {
+              "name": "Mesh",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_10.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_10",
+          "title": "GetAnimInstance",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.Mesh"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_11.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_11",
+          "title": "IsAnyMontagePlaying",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_10.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_12.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_12",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_11.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_13.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_13",
+          "title": "AND Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_12.ReturnValue"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_4.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_VariableSet_1.bOrientRotationToMovement"
+              ]
+            }
+          ]
+        }
+      ],
+      "MathExpression": [
+        {
+          "name": "K2Node_Tunnel_0",
+          "title": "Inputs",
+          "pins": [
+            {
+              "name": "Angle",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Tunnel_1",
+          "title": "Outputs",
+          "pins": [
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_0.ReturnValue"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "float > float",
+          "pins": [
+            {
+              "name": "A",
+              "value": "0.0",
+              "links": [
+                "K2Node_Tunnel_0.Angle"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_Tunnel_1.ReturnValue"
+              ]
+            }
+          ]
+        }
+      ],
+      "TrySharpTurn": [
+        {
+          "name": "K2Node_FunctionEntry_0",
+          "title": "TrySharpTurn",
+          "pins": [
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_0",
+          "title": "GetLastMovementInputVector",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_1",
+          "title": "Get Actor Rotation",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_2.BaseRotation"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_2",
+          "title": "CalculateDirection",
+          "pins": [
+            {
+              "name": "Velocity",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_21.ReturnValue"
+              ]
+            },
+            {
+              "name": "BaseRotation",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_MathExpression_0.Angle",
+                "K2Node_MathExpression_1.Angle"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_3",
+          "title": "Vector Length XY",
+          "pins": [
+            {
+              "name": "A",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_21.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_MathExpression_0.Magnitude"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_MathExpression_0",
+          "title": "((abs(Angle)) > 70) && (Magnitude > 0.100000)",
+          "pins": [
+            {
+              "name": "Angle",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.ReturnValue"
+              ]
+            },
+            {
+              "name": "Magnitude",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_3.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_14.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_0",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_FunctionEntry_0.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_16.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_17.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_0",
+          "title": "Get bStrafing",
+          "pins": [
+            {
+              "name": "bStrafing",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_8.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_8",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_VariableGet_0.bStrafing"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_14.B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_9",
+          "title": "GetCurrentMontage",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_10.Object"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_10",
+          "title": "IsValid",
+          "pins": [
+            {
+              "name": "Object",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_11",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_23.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_15.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_1",
+          "title": "Get CharacterMovement",
+          "pins": [
+            {
+              "name": "CharacterMovement",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_12.self",
+                "K2Node_CallFunction_17.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_12",
+          "title": "IsFalling",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.CharacterMovement"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_13.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_13",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_12.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_15.B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_14",
+          "title": "AND Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_MathExpression_0.ReturnValue"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_8.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_16.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_15",
+          "title": "AND Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_11.ReturnValue"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_13.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_16.B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_16",
+          "title": "AND Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_14.ReturnValue"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_15.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_0.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_17",
+          "title": "StopMovementImmediately",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_1.CharacterMovement"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_MathExpression_1",
+          "title": "Angle > 0",
+          "pins": [
+            {
+              "name": "Angle",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_2.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_1",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_17.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_MathExpression_1.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_20.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_19.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_19",
+          "title": "PlayAnimMontage",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.else"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "AnimMontage",
+              "value": "/Game/Tests/GilbertLumi/Locomotion01/System/AM_Gilbert_TurnLeft_BlendSafe.AM_Gilbert_TurnLeft_BlendSafe",
+              "links": []
+            },
+            {
+              "name": "InPlayRate",
+              "value": "1.15",
+              "links": []
+            },
+            {
+              "name": "StartSectionName",
+              "value": "None",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_20",
+          "title": "PlayAnimMontage",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "AnimMontage",
+              "value": "/Game/Tests/GilbertLumi/Locomotion01/System/AM_Gilbert_TurnRight_BlendSafe.AM_Gilbert_TurnRight_BlendSafe",
+              "links": []
+            },
+            {
+              "name": "InPlayRate",
+              "value": "1.15",
+              "links": []
+            },
+            {
+              "name": "StartSectionName",
+              "value": "None",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_21",
+          "title": "GetPendingMovementInputVector",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_2.Velocity",
+                "K2Node_CallFunction_3.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_2",
+          "title": "Get Mesh",
+          "pins": [
+            {
+              "name": "Mesh",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_22",
+          "title": "GetAnimInstance",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.Mesh"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_23.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_23",
+          "title": "IsAnyMontagePlaying",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_11.A"
+              ]
+            }
+          ]
+        }
+      ],
+      "EventGraph": [
+        {
+          "name": "K2Node_CallFunction_23",
+          "title": "StopJumping",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_EnhancedInputAction_6.Completed",
+                "K2Node_Event_5.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_EnhancedInputAction_6",
+          "title": "EnhancedInputAction IA_Jump",
+          "pins": [
+            {
+              "name": "Triggered",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Started",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.execute"
+              ]
+            },
+            {
+              "name": "Ongoing",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Canceled",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Completed",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_23.execute"
+              ]
+            },
+            {
+              "name": "ActionValue",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "ElapsedSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "TriggeredSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "InputAction",
+              "value": "/Game/Input/Actions/IA_Jump.IA_Jump",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_EnhancedInputAction_1",
+          "title": "EnhancedInputAction IA_Move",
+          "pins": [
+            {
+              "name": "Triggered",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_38.execute"
+              ]
+            },
+            {
+              "name": "Started",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Ongoing",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Canceled",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Completed",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ActionValue_X",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_38.X Axis"
+              ]
+            },
+            {
+              "name": "ActionValue_Y",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_38.Y Axis"
+              ]
+            },
+            {
+              "name": "ElapsedSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "TriggeredSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "InputAction",
+              "value": "/Game/Input/Actions/IA_Move.IA_Move",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_EnhancedInputAction_4",
+          "title": "EnhancedInputAction IA_Look",
+          "pins": [
+            {
+              "name": "Triggered",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_41.execute"
+              ]
+            },
+            {
+              "name": "Started",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Ongoing",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Canceled",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Completed",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ActionValue_X",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_41.X Axis"
+              ]
+            },
+            {
+              "name": "ActionValue_Y",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_41.Y Axis"
+              ]
+            },
+            {
+              "name": "ElapsedSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "TriggeredSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "InputAction",
+              "value": "/Game/Input/Actions/IA_Look.IA_Look",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_16",
+          "title": "Jump",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Event_4.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Event_6",
+          "title": "Event Secondary Thumbstick",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_42.execute"
+              ]
+            },
+            {
+              "name": "Axis_X",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_42.X Axis"
+              ]
+            },
+            {
+              "name": "Axis_Y",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_42.Y Axis"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_EnhancedInputAction_7",
+          "title": "EnhancedInputAction IA_MouseLook",
+          "pins": [
+            {
+              "name": "Triggered",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_40.execute"
+              ]
+            },
+            {
+              "name": "Started",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Ongoing",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Canceled",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "Completed",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ActionValue_X",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_40.X Axis"
+              ]
+            },
+            {
+              "name": "ActionValue_Y",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_40.Y Axis"
+              ]
+            },
+            {
+              "name": "ElapsedSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "TriggeredSeconds",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "InputAction",
+              "value": "/Game/Input/Actions/IA_MouseLook.IA_MouseLook",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Event_2",
+          "title": "Event Primary Thumbstick",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_39.execute"
+              ]
+            },
+            {
+              "name": "Axis_X",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_39.X Axis"
+              ]
+            },
+            {
+              "name": "Axis_Y",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_39.Y Axis"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Event_4",
+          "title": "Event Touch Jump Start",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_16.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Event_5",
+          "title": "Event Touch Jump End",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_23.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_38",
+          "title": "Move",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_EnhancedInputAction_1.Triggered"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "X Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_EnhancedInputAction_1.ActionValue_X"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_EnhancedInputAction_1.ActionValue_Y"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_39",
+          "title": "Move",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Event_2.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "X Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_Event_2.Axis_X"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_Event_2.Axis_Y"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_41",
+          "title": "Aim",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_EnhancedInputAction_4.Triggered"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "X Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_EnhancedInputAction_4.ActionValue_X"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_EnhancedInputAction_4.ActionValue_Y"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_42",
+          "title": "Aim",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Event_6.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "X Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_Event_6.Axis_X"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_Event_6.Axis_Y"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_40",
+          "title": "Aim",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_EnhancedInputAction_7.Triggered"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "X Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_EnhancedInputAction_7.ActionValue_X"
+              ]
+            },
+            {
+              "name": "Y Axis",
+              "value": "0.0",
+              "links": [
+                "K2Node_EnhancedInputAction_7.ActionValue_Y"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Event_0",
+          "title": "Event BeginPlay",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_5.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_5",
+          "title": "InitializeClothing",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Event_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_Event_1",
+          "title": "Event Tick",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.execute"
+              ]
+            },
+            {
+              "name": "DeltaSeconds",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_6",
+          "title": "GetVelocity",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_7.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_7",
+          "title": "Vector Length XY",
+          "pins": [
+            {
+              "name": "A",
+              "value": "0, 0, 0",
+              "links": [
+                "K2Node_CallFunction_6.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_8.Value"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_8",
+          "title": "MapRangeClamped",
+          "pins": [
+            {
+              "name": "Value",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_7.ReturnValue"
+              ]
+            },
+            {
+              "name": "InRangeA",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "InRangeB",
+              "value": "250.1523",
+              "links": []
+            },
+            {
+              "name": "OutRangeA",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "OutRangeB",
+              "value": "1",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_9.Rate"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_0",
+          "title": "Get Mesh",
+          "pins": [
+            {
+              "name": "Mesh",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_9.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_9",
+          "title": "SetPlayRate",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_0.Mesh"
+              ]
+            },
+            {
+              "name": "Rate",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_8.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_13",
+          "title": "GetPlayerController",
+          "pins": [
+            {
+              "name": "PlayerIndex",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_14.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_14",
+          "title": "IsInputKeyDown",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_13.ReturnValue"
+              ]
+            },
+            {
+              "name": "Key",
+              "value": "LeftShift",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_15.bPickA"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_15",
+          "title": "SelectFloat",
+          "pins": [
+            {
+              "name": "A",
+              "value": "250.1523",
+              "links": []
+            },
+            {
+              "name": "B",
+              "value": "94.515",
+              "links": []
+            },
+            {
+              "name": "bPickA",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_14.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_35.ManualSpeed"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_2",
+          "title": "Get CharacterMovement",
+          "pins": [
+            {
+              "name": "CharacterMovement",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableSet_1",
+          "title": "Set MaxWalkSpeed",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_Event_1.then"
+              ]
+            },
+            {
+              "name": "MaxWalkSpeed",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_21.ReturnValue"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_2.CharacterMovement"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_17.execute"
+              ]
+            },
+            {
+              "name": "Output_Get",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_17",
+          "title": "UpdateStrafe",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_VariableSet_1.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_18",
+          "title": "TrySharpTurn",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_19",
+          "title": "GetCurrentMontage",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_20.Object"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_20",
+          "title": "IsValid",
+          "pins": [
+            {
+              "name": "Object",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_19.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_21",
+          "title": "SelectFloat",
+          "pins": [
+            {
+              "name": "A",
+              "value": "0.0",
+              "links": []
+            },
+            {
+              "name": "B",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_35.ReturnValue"
+              ]
+            },
+            {
+              "name": "bPickA",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_24.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_VariableSet_1.MaxWalkSpeed"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_3",
+          "title": "Get Mesh",
+          "pins": [
+            {
+              "name": "Mesh",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_22",
+          "title": "GetAnimInstance",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_3.Mesh"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_24.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_24",
+          "title": "IsAnyMontagePlaying",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_22.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_21.bPickA"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_4",
+          "title": "Get Mesh",
+          "pins": [
+            {
+              "name": "Mesh",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_25.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_25",
+          "title": "GetAnimInstance",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_4.Mesh"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_26.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_26",
+          "title": "IsAnyMontagePlaying",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_25.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_27.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_27",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_26.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_30.B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_VariableGet_5",
+          "title": "Get CharacterMovement",
+          "pins": [
+            {
+              "name": "CharacterMovement",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_28.self",
+                "K2Node_CallFunction_31.self"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_28",
+          "title": "IsFalling",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_5.CharacterMovement"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_29.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_29",
+          "title": "NOT Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_28.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_30.A"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_30",
+          "title": "AND Boolean",
+          "pins": [
+            {
+              "name": "A",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_29.ReturnValue"
+              ]
+            },
+            {
+              "name": "B",
+              "value": "false",
+              "links": [
+                "K2Node_CallFunction_27.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_0.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_0",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_1.then"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_30.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_31.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_31",
+          "title": "StopMovementImmediately",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": [
+                "K2Node_VariableGet_5.CharacterMovement"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_32.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_32",
+          "title": "PlayAnimMontage",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_31.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "AnimMontage",
+              "value": "/Game/Tests/GilbertLumi/Locomotion01/System/AM_Gilbert_Jump.AM_Gilbert_Jump",
+              "links": []
+            },
+            {
+              "name": "InPlayRate",
+              "value": "1.000000",
+              "links": []
+            },
+            {
+              "name": "StartSectionName",
+              "value": "None",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_33.execute"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_33",
+          "title": "Delay",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_32.then"
+              ]
+            },
+            {
+              "name": "Duration",
+              "value": "0.766667",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_34.execute"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_34",
+          "title": "LaunchCharacter",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_33.then"
+              ]
+            },
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "LaunchVelocity",
+              "value": "0,0,261.333333",
+              "links": []
+            },
+            {
+              "name": "bXYOverride",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "bZOverride",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_IfThenElse_1",
+          "title": "Branch",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "K2Node_EnhancedInputAction_6.Started"
+              ]
+            },
+            {
+              "name": "Condition",
+              "value": "true",
+              "links": [
+                "K2Node_CallFunction_11.ReturnValue"
+              ]
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "K2Node_IfThenElse_0.execute"
+              ]
+            },
+            {
+              "name": "else",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_10",
+          "title": "GetController",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_11.Controller"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_11",
+          "title": "IsManualMovementAllowed",
+          "pins": [
+            {
+              "name": "Controller",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_10.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "false",
+              "links": [
+                "K2Node_IfThenElse_1.Condition"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_12",
+          "title": "GetController",
+          "pins": [
+            {
+              "name": "self",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "ReturnValue",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_35.Controller"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "K2Node_CallFunction_35",
+          "title": "ResolveMovementSpeed",
+          "pins": [
+            {
+              "name": "Controller",
+              "value": "",
+              "links": [
+                "K2Node_CallFunction_12.ReturnValue"
+              ]
+            },
+            {
+              "name": "ManualSpeed",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_15.ReturnValue"
+              ]
+            },
+            {
+              "name": "ReturnValue",
+              "value": "0.0",
+              "links": [
+                "K2Node_CallFunction_21.B"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "runtime_checks": {
+    "camera_controls_disabled_in_third_person": true,
+    "topdown_camera_enabled": true,
+    "springarm_collision_preserved": true,
+    "wheel_in_reduces_target_distance": true,
+    "zoom_changes_target_before_actual_arm": true,
+    "zoom_smoothly_reaches_target": true,
+    "rmb_begins_orbit": true,
+    "orbit_changes_yaw_and_pitch": true,
+    "orbit_upper_pitch_limited": true,
+    "orbit_lower_pitch_limited": true,
+    "rmb_release_restores_cursor": true,
+    "zoom_minimum_limited": true,
+    "zoom_reaches_minimum": true,
+    "zoom_maximum_limited": true,
+    "zoom_reaches_maximum": true,
+    "wheel_over_ui_ignored": true,
+    "rmb_over_ui_ignored": true,
+    "movement_click_over_ui_ignored": true,
+    "plain_click_command_accepted": true,
+    "default_command_runs": true,
+    "walking_command_accepted": true,
+    "walking_pace_persists_without_holding_ctrl": true,
+    "running_is_faster_than_walking": true,
+    "invalid_run_command_rejected": true,
+    "invalid_command_preserves_walking_pace": true,
+    "next_plain_command_accepted": true,
+    "next_plain_command_restores_running": true,
+    "third_person_angle_and_distance_restored": true,
+    "camera_and_route_disabled_in_third_person": true,
+    "third_person_manual_speed_preserved": true,
+    "topdown_zoom_and_orbit_remembered": true,
+    "orbit_before_modal_begins": true,
+    "modal_ui_aborts_orbit": true,
+    "modal_ui_retains_input_isolation": true,
+    "closing_ui_restores_camera_mode": true
+  },
+  "world": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "dirty_maps": [],
+  "dirty_assets": [],
+  "passed": true
+}

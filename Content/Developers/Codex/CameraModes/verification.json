@@ -1,0 +1,1585 @@
+{
+  "original_controller_nodes_unchanged": true,
+  "original_node_count": 24,
+  "differences": {},
+  "v_pressed_calls_toggle": true,
+  "graphs": {
+    "UserConstructionScript": {
+      "K2Node_FunctionEntry_0": {
+        "title": "Construction Script",
+        "class": "K2Node_FunctionEntry",
+        "pins": {
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      }
+    },
+    "Should Use Touch Controls": {
+      "K2Node_FunctionEntry_0": {
+        "title": "Should Use Touch Controls",
+        "class": "K2Node_FunctionEntry",
+        "pins": {
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_SwitchString_0.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_FunctionResult_1": {
+        "title": "Return Node",
+        "class": "K2Node_FunctionResult",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_SwitchString_0.Android",
+              "K2Node_SwitchString_0.iOS"
+            ]
+          },
+          "Use Mobile Controls": {
+            "value": "true",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_0": {
+        "title": "GetPlatformName",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_SwitchString_0.Selection"
+            ]
+          }
+        }
+      },
+      "K2Node_SwitchString_0": {
+        "title": "Switch on String",
+        "class": "K2Node_SwitchString",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_FunctionEntry_0.then"
+            ]
+          },
+          "Selection": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_0.ReturnValue"
+            ]
+          },
+          "Default": {
+            "value": "",
+            "links": [
+              "K2Node_Knot_0.InputPin"
+            ]
+          },
+          "iOS": {
+            "value": "",
+            "links": [
+              "K2Node_FunctionResult_1.execute"
+            ]
+          },
+          "Android": {
+            "value": "",
+            "links": [
+              "K2Node_FunctionResult_1.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_FunctionResult_0": {
+        "title": "Return Node",
+        "class": "K2Node_FunctionResult",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_Knot_0.OutputPin"
+            ]
+          },
+          "Use Mobile Controls": {
+            "value": "false",
+            "links": [
+              "K2Node_VariableGet_0.Force Touch Controls"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_0": {
+        "title": "Get Force Touch Controls",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "Force Touch Controls": {
+            "value": "false",
+            "links": [
+              "K2Node_FunctionResult_0.Use Mobile Controls"
+            ]
+          }
+        }
+      },
+      "K2Node_Knot_0": {
+        "title": "Reroute Node",
+        "class": "K2Node_Knot",
+        "pins": {
+          "InputPin": {
+            "value": "",
+            "links": [
+              "K2Node_SwitchString_0.Default"
+            ]
+          },
+          "OutputPin": {
+            "value": "",
+            "links": [
+              "K2Node_FunctionResult_0.execute"
+            ]
+          }
+        }
+      }
+    },
+    "ToggleExplorationView": {
+      "K2Node_FunctionEntry_0": {
+        "title": "ToggleExplorationView",
+        "class": "K2Node_FunctionEntry",
+        "pins": {
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_2.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_21": {
+        "title": "Get Controlled Pawn",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_22.self"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_22": {
+        "title": "GetComponentByClass",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_21.ReturnValue"
+            ]
+          },
+          "ComponentClass": {
+            "value": "/Script/Engine.SpringArmComponent",
+            "links": []
+          },
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_23.Object",
+              "K2Node_VariableSet_7.ExplorationCameraBoom"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_23": {
+        "title": "IsValid",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "Object": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_22.ReturnValue"
+            ]
+          },
+          "ReturnValue": {
+            "value": "false",
+            "links": [
+              "K2Node_IfThenElse_2.Condition"
+            ]
+          }
+        }
+      },
+      "K2Node_IfThenElse_2": {
+        "title": "Branch",
+        "class": "K2Node_IfThenElse",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_FunctionEntry_0.then"
+            ]
+          },
+          "Condition": {
+            "value": "true",
+            "links": [
+              "K2Node_CallFunction_23.ReturnValue"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_7.execute"
+            ]
+          },
+          "else": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableSet_7": {
+        "title": "Set ExplorationCameraBoom",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_2.then"
+            ]
+          },
+          "ExplorationCameraBoom": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_22.ReturnValue"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_24.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_24": {
+        "title": "StopMovement",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_7.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_3.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_IfThenElse_3": {
+        "title": "Branch",
+        "class": "K2Node_IfThenElse",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_24.then"
+            ]
+          },
+          "Condition": {
+            "value": "true",
+            "links": [
+              "K2Node_VariableGet_7.IsTopDownView"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_8.execute"
+            ]
+          },
+          "else": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_10.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_7": {
+        "title": "Get IsTopDownView",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "IsTopDownView": {
+            "value": "false",
+            "links": [
+              "K2Node_IfThenElse_3.Condition"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_8": {
+        "title": "Get ExplorationCameraBoom",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "ExplorationCameraBoom": {
+            "value": "",
+            "links": [
+              "K2Node_VariableGet_11.self",
+              "K2Node_VariableSet_13.self",
+              "K2Node_VariableSet_9.self"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_9": {
+        "title": "Get SavedThirdPersonRotation",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "SavedThirdPersonRotation": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_CallFunction_25.NewRotation",
+              "K2Node_CallFunction_29.InRot"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_10": {
+        "title": "Get SavedThirdPersonArmLength",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "SavedThirdPersonArmLength": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableSet_9.TargetArmLength"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableSet_8": {
+        "title": "Set IsTopDownView",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_3.then"
+            ]
+          },
+          "IsTopDownView": {
+            "value": "false",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_9.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "false",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableSet_9": {
+        "title": "Set TargetArmLength",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_8.then"
+            ]
+          },
+          "TargetArmLength": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableGet_10.SavedThirdPersonArmLength"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_VariableGet_8.ExplorationCameraBoom"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_25.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "0.0",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_25": {
+        "title": "SetControlRotation",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_9.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "NewRotation": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_VariableGet_9.SavedThirdPersonRotation"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_26.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_26": {
+        "title": "SetIgnoreLookInput",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_25.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "bNewLookInput": {
+            "value": "false",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_27.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_27": {
+        "title": "ApplyExplorationViewInput",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_26.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_28": {
+        "title": "GetControlRotation",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "ReturnValue": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_VariableSet_10.SavedThirdPersonRotation"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableSet_10": {
+        "title": "Set SavedThirdPersonRotation",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_3.else"
+            ]
+          },
+          "SavedThirdPersonRotation": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_CallFunction_28.ReturnValue"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_11.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "0, 0, 0",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableGet_11": {
+        "title": "Get TargetArmLength",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_VariableGet_8.ExplorationCameraBoom"
+            ]
+          },
+          "TargetArmLength": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableSet_11.SavedThirdPersonArmLength"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableSet_11": {
+        "title": "Set SavedThirdPersonArmLength",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_10.then"
+            ]
+          },
+          "SavedThirdPersonArmLength": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableGet_11.TargetArmLength"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_12.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "0.0",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableSet_12": {
+        "title": "Set IsTopDownView",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_11.then"
+            ]
+          },
+          "IsTopDownView": {
+            "value": "true",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_13.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "false",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableSet_13": {
+        "title": "Set TargetArmLength",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_12.then"
+            ]
+          },
+          "TargetArmLength": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableGet_12.TopDownArmLength"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_VariableGet_8.ExplorationCameraBoom"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_31.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "0.0",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableGet_12": {
+        "title": "Get TopDownArmLength",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "TopDownArmLength": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableSet_13.TargetArmLength"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_29": {
+        "title": "BreakRotator",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "InRot": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_VariableGet_9.SavedThirdPersonRotation"
+            ]
+          },
+          "Roll": {
+            "value": "0.0",
+            "links": []
+          },
+          "Pitch": {
+            "value": "0.0",
+            "links": []
+          },
+          "Yaw": {
+            "value": "0.0",
+            "links": [
+              "K2Node_CallFunction_30.Yaw"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_13": {
+        "title": "Get TopDownPitch",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "TopDownPitch": {
+            "value": "0.0",
+            "links": [
+              "K2Node_CallFunction_30.Pitch"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_30": {
+        "title": "MakeRotator",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "Roll": {
+            "value": "0.0",
+            "links": []
+          },
+          "Pitch": {
+            "value": "0.0",
+            "links": [
+              "K2Node_VariableGet_13.TopDownPitch"
+            ]
+          },
+          "Yaw": {
+            "value": "0.0",
+            "links": [
+              "K2Node_CallFunction_29.Yaw"
+            ]
+          },
+          "ReturnValue": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_CallFunction_31.NewRotation"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_31": {
+        "title": "SetControlRotation",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_13.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "NewRotation": {
+            "value": "0, 0, 0",
+            "links": [
+              "K2Node_CallFunction_30.ReturnValue"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_32.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_32": {
+        "title": "SetIgnoreLookInput",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_31.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "bNewLookInput": {
+            "value": "true",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_33.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_33": {
+        "title": "ApplyExplorationViewInput",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_32.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      }
+    },
+    "ApplyExplorationViewInput": {
+      "K2Node_FunctionEntry_0": {
+        "title": "ApplyExplorationViewInput",
+        "class": "K2Node_FunctionEntry",
+        "pins": {
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_1.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableSet_1": {
+        "title": "Set bShowMouseCursor",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_FunctionEntry_0.then"
+            ]
+          },
+          "bShowMouseCursor": {
+            "value": "false",
+            "links": [
+              "K2Node_VariableGet_1.IsTopDownView"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_1.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "false",
+            "links": []
+          }
+        }
+      },
+      "K2Node_VariableGet_1": {
+        "title": "Get IsTopDownView",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "IsTopDownView": {
+            "value": "false",
+            "links": [
+              "K2Node_IfThenElse_1.Condition",
+              "K2Node_VariableSet_1.bShowMouseCursor"
+            ]
+          }
+        }
+      },
+      "K2Node_IfThenElse_1": {
+        "title": "Branch",
+        "class": "K2Node_IfThenElse",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_1.then"
+            ]
+          },
+          "Condition": {
+            "value": "true",
+            "links": [
+              "K2Node_VariableGet_1.IsTopDownView"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_4.execute"
+            ]
+          },
+          "else": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_5.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_4": {
+        "title": "Set Input Mode Game And UI",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_1.then"
+            ]
+          },
+          "PlayerController": {
+            "value": "",
+            "links": [
+              "K2Node_Self_0.self"
+            ]
+          },
+          "InWidgetToFocus": {
+            "value": "",
+            "links": []
+          },
+          "InMouseLockMode": {
+            "value": "DoNotLock",
+            "links": []
+          },
+          "bHideCursorDuringCapture": {
+            "value": "false",
+            "links": []
+          },
+          "bFlushInput": {
+            "value": "false",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_6.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_5": {
+        "title": "SetInputMode_GameOnly",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_1.else"
+            ]
+          },
+          "PlayerController": {
+            "value": "",
+            "links": [
+              "K2Node_Self_0.self"
+            ]
+          },
+          "bFlushInput": {
+            "value": "false",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_6.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_Self_0": {
+        "title": "Self-Reference",
+        "class": "K2Node_Self",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_4.PlayerController",
+              "K2Node_CallFunction_5.PlayerController"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_6": {
+        "title": "SetFocusToGameViewport",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_4.then",
+              "K2Node_CallFunction_5.then"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      }
+    },
+    "EventGraph": {
+      "K2Node_Event_0": {
+        "title": "Event BeginPlay",
+        "class": "K2Node_Event",
+        "pins": {
+          "OutputDelegate": {
+            "value": "",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_0.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_5": {
+        "title": "AddMappingContext",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_ExecutionSequence_0.then_0"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_GetSubsystem_0.ReturnValue"
+            ]
+          },
+          "MappingContext": {
+            "value": "/Game/Input/IMC_Default.IMC_Default",
+            "links": []
+          },
+          "Priority": {
+            "value": "0",
+            "links": []
+          },
+          "Options": {
+            "value": "(bIgnoreAllPressedKeysUntilRelease=True,bForceImmediately=False,bNotifyUserSettings=False)",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_GetSubsystem_0": {
+        "title": "Get EnhancedInputLocalPlayerSubsystem",
+        "class": "K2Node_GetSubsystem",
+        "pins": {
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_5.self"
+            ]
+          }
+        }
+      },
+      "K2Node_ExecutionSequence_0": {
+        "title": "Sequence",
+        "class": "K2Node_ExecutionSequence",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_0.then"
+            ]
+          },
+          "then_0": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_5.execute"
+            ]
+          },
+          "then_1": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_1.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_1": {
+        "title": "IsLocalPlayerController",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "ReturnValue": {
+            "value": "false",
+            "links": [
+              "K2Node_IfThenElse_0.Condition"
+            ]
+          }
+        }
+      },
+      "K2Node_IfThenElse_0": {
+        "title": "Branch",
+        "class": "K2Node_IfThenElse",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_0.then"
+            ]
+          },
+          "Condition": {
+            "value": "true",
+            "links": [
+              "K2Node_CallFunction_1.ReturnValue"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_ExecutionSequence_0.execute"
+            ]
+          },
+          "else": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CreateWidget_0": {
+        "title": "Create Widget",
+        "class": "K2Node_CreateWidget",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_1.then"
+            ]
+          },
+          "Class": {
+            "value": "",
+            "links": [
+              "K2Node_VariableGet_2.Touch Controls Widget Class"
+            ]
+          },
+          "OwningPlayer": {
+            "value": "",
+            "links": [
+              "K2Node_Self_0.self"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_2.execute"
+            ]
+          },
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_2.self"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_2": {
+        "title": "AddToPlayerScreen",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_0.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_0.ReturnValue"
+            ]
+          },
+          "ZOrder": {
+            "value": "0",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          },
+          "ReturnValue": {
+            "value": "false",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_15": {
+        "title": "AddMappingContext",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_Knot_2.OutputPin"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_GetSubsystem_2.ReturnValue"
+            ]
+          },
+          "MappingContext": {
+            "value": "/Game/Input/IMC_MouseLook.IMC_MouseLook",
+            "links": []
+          },
+          "Priority": {
+            "value": "0",
+            "links": []
+          },
+          "Options": {
+            "value": "(bIgnoreAllPressedKeysUntilRelease=True,bForceImmediately=False,bNotifyUserSettings=False)",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_GetSubsystem_2": {
+        "title": "Get EnhancedInputLocalPlayerSubsystem",
+        "class": "K2Node_GetSubsystem",
+        "pins": {
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_15.self"
+            ]
+          }
+        }
+      },
+      "K2Node_Knot_2": {
+        "title": "Reroute Node",
+        "class": "K2Node_Knot",
+        "pins": {
+          "InputPin": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_1.else"
+            ]
+          },
+          "OutputPin": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_15.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_2": {
+        "title": "Get Touch Controls Widget Class",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "Touch Controls Widget Class": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_0.Class"
+            ]
+          }
+        }
+      },
+      "K2Node_Self_0": {
+        "title": "Self-Reference",
+        "class": "K2Node_Self",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_0.OwningPlayer"
+            ]
+          }
+        }
+      },
+      "K2Node_IfThenElse_1": {
+        "title": "Branch",
+        "class": "K2Node_IfThenElse",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_ExecutionSequence_0.then_1"
+            ]
+          },
+          "Condition": {
+            "value": "true",
+            "links": [
+              "K2Node_CallFunction_3.Use Mobile Controls"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_0.execute"
+            ]
+          },
+          "else": {
+            "value": "",
+            "links": [
+              "K2Node_Knot_2.InputPin"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_3": {
+        "title": "Should Use Touch Controls",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "Use Mobile Controls": {
+            "value": "false",
+            "links": [
+              "K2Node_IfThenElse_1.Condition"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_0": {
+        "title": "DelayUntilNextTick",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_Event_0.then"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_IfThenElse_0.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableGet_1": {
+        "title": "Get CurrentRecruiter",
+        "class": "K2Node_VariableGet",
+        "pins": {
+          "CurrentRecruiter": {
+            "value": "",
+            "links": [
+              "K2Node_MacroInstance_3.InputObject"
+            ]
+          }
+        }
+      },
+      "K2Node_MacroInstance_3": {
+        "title": "Is Valid",
+        "class": "K2Node_MacroInstance",
+        "pins": {
+          "exec": {
+            "value": "",
+            "links": [
+              "K2Node_InputKey_1.Pressed"
+            ]
+          },
+          "InputObject": {
+            "value": "",
+            "links": [
+              "K2Node_VariableGet_1.CurrentRecruiter"
+            ]
+          },
+          "Is Valid": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_1.execute"
+            ]
+          },
+          "Is Not Valid": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_InputKey_1": {
+        "title": "E",
+        "class": "K2Node_InputKey",
+        "pins": {
+          "Pressed": {
+            "value": "",
+            "links": [
+              "K2Node_MacroInstance_3.exec"
+            ]
+          },
+          "Released": {
+            "value": "",
+            "links": []
+          },
+          "Key": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CreateWidget_1": {
+        "title": "Create Widget",
+        "class": "K2Node_CreateWidget",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_MacroInstance_3.Is Valid"
+            ]
+          },
+          "Class": {
+            "value": "/Game/Prototype/UI/WBP_RecruitmentMenu.WBP_RecruitmentMenu_C",
+            "links": []
+          },
+          "OwningPlayer": {
+            "value": "",
+            "links": [
+              "K2Node_Self_1.self"
+            ]
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_7.execute"
+            ]
+          },
+          "ReturnValue": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_7.self",
+              "K2Node_CallFunction_8.InWidgetToFocus"
+            ]
+          }
+        }
+      },
+      "K2Node_Self_1": {
+        "title": "Self-Reference",
+        "class": "K2Node_Self",
+        "pins": {
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_8.PlayerController",
+              "K2Node_CreateWidget_1.OwningPlayer"
+            ]
+          }
+        }
+      },
+      "K2Node_CallFunction_7": {
+        "title": "AddToViewport",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_1.then"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_1.ReturnValue"
+            ]
+          },
+          "ZOrder": {
+            "value": "200",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_0.execute"
+            ]
+          }
+        }
+      },
+      "K2Node_VariableSet_0": {
+        "title": "Set bShowMouseCursor",
+        "class": "K2Node_VariableSet",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_7.then"
+            ]
+          },
+          "bShowMouseCursor": {
+            "value": "true",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_8.execute"
+            ]
+          },
+          "Output_Get": {
+            "value": "false",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_8": {
+        "title": "Set Input Mode UI Only",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_VariableSet_0.then"
+            ]
+          },
+          "PlayerController": {
+            "value": "",
+            "links": [
+              "K2Node_Self_1.self"
+            ]
+          },
+          "InWidgetToFocus": {
+            "value": "",
+            "links": [
+              "K2Node_CreateWidget_1.ReturnValue"
+            ]
+          },
+          "InMouseLockMode": {
+            "value": "DoNotLock",
+            "links": []
+          },
+          "bFlushInput": {
+            "value": "true",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_InputKey_0": {
+        "title": "V",
+        "class": "K2Node_InputKey",
+        "pins": {
+          "Pressed": {
+            "value": "",
+            "links": [
+              "K2Node_CallFunction_4.execute"
+            ]
+          },
+          "Released": {
+            "value": "",
+            "links": []
+          },
+          "Key": {
+            "value": "",
+            "links": []
+          }
+        }
+      },
+      "K2Node_CallFunction_4": {
+        "title": "ToggleExplorationView",
+        "class": "K2Node_CallFunction",
+        "pins": {
+          "execute": {
+            "value": "",
+            "links": [
+              "K2Node_InputKey_0.Pressed"
+            ]
+          },
+          "self": {
+            "value": "",
+            "links": []
+          },
+          "then": {
+            "value": "",
+            "links": []
+          }
+        }
+      }
+    }
+  },
+  "world": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "dirty_maps": [],
+  "dirty_assets": [],
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "passed": true
+}

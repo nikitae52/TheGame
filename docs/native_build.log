@@ -1,4 +1,4 @@
-Log started at 12.11.2026 18:21:24 (2026-11-12T17:21:24Z)
+Log started at 15.11.2026 21:22:55 (2026-11-15T20:22:55Z)
 Resolved project argument C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject
 No config file at C:\ProgramData\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
 No config file at C:\Users\Orsted\AppData\Local\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
@@ -9,8 +9,8 @@ Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects
 Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Saved\UnrealBuildTool\BuildConfiguration.xml
 Reading configuration file from cache (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\XmlConfigCache.bin): C:\Users\Orsted\AppData\Local\UnrealEngine\Intermediate\Build\UnrealBuildTool.Env.BuildConfiguration.xml
 Log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build.log
-Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.05-22.08.19.log
-Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.05-22.08.19.json
+Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.10-16.30.00.log
+Deleting old log file: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\docs\native_build-backup-2026.11.10-16.30.00.json
 
 Setting temp directory to 'C:\Users\Orsted\AppData\Local\Temp\UnrealBuildTool\eb6d2d82'
     Registering build platform: UnrealBuildTool.AndroidPlatformFactory
@@ -30,260 +30,75 @@ Command line: "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\tools\Worksp
 Executing up to 1 actions based on MaxProcessorCount override
 Using 'git status' to determine working set for adaptive non-unity build (C:\Users\Orsted\Documents\Unreal Projects\FriendGame).
 UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
-Old command line arguments:
-
-New command line arguments:
--rootdirectory=C:\Program Files\Epic Games\UE_5.8
-Creating makefile for TheGameEditor (command line arguments changed)
 Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5Rules.dll: File is installed
 Skipping C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\BuildRules\UE5ProgramRules.dll: File is installed
 Available x64 toolchains (1):
  * C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231
     (Family=14.51.36231, FamilyRank=2, Version=14.51.36260, HostArchitecture=x64, ReleaseChannel=Latest, Architecture=x64)
 Visual Studio compiler version 14.51.36260 is newer than latest preferred version 14.50.35717. Please use caution as this compiler has not been heavily tested
-Compiler: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cl.exe
-Linker: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\link.exe
-Library Manager: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\link.exe
-Resource Compiler: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\rc.exe
-Resource Converter: C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cvtres.exe
-Using EngineIncludeOrderVersion.Unreal5_8 for target TheGameEditor.Target.cs
 Building UnrealEditor - TheGameEditor - Win64 - Development
-VerseVMBytecodeGenerator.Generate, generating CPP headers in: 'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode'
-	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMBytecodeOps.gen.h'
-	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMBytecodesAndCaptures.gen.h'
-	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMMakeCapturesFuncs.gen.h'
-	Writing out generated header file. Changed:False Path:'C:\Program Files\Epic Games\UE_5.8\Engine\Intermediate\Build\Win64\UnrealEditor\Inc\CoreUObject\VerseVMBytecode\VVMCaptureSwitch.gen.h'
-UnrealHeaderTool needs to run because SavedTimestamp is older than HeaderFileTimestamp (C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Source\TheGame\Public\JRPGPrototype.h) for module TheGame
-Found 5 shared PCH headers (listed in order of preference):
-	UnrealEd
-	Engine
-	Slate
-	CoreUObject
-	Core
-Parsing headers for TheGameEditor
-  Running Internal UnrealHeaderTool "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\TheGame.uproject" "C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\TheGameEditor\TheGameEditor.uhtmanifest" -WarningsAsErrors -installed
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\Engine\SharedDefinitions.Engine.Cpp20.h: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\Engine\SharedDefinitions.Engine.Cpp20.h.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\Engine\SharedDefinitions.Engine.Project.ValApi.ValExpApi.Cpp20.h: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\Engine\SharedDefinitions.Engine.Project.ValApi.ValExpApi.Cpp20.h.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\UnrealEd\SharedDefinitions.UnrealEd.Cpp20.h: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\UnrealEd\SharedDefinitions.UnrealEd.Cpp20.h.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\UnrealEd\SharedDefinitions.UnrealEd.RTTI.Cpp20.h: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\UnrealEd\SharedDefinitions.UnrealEd.RTTI.Cpp20.h.old.
-UHT compiled-in object format Default
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\UnrealEd\SharedDefinitions.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\TheGameEditor\Development\UnrealEd\SharedDefinitions.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\Module.TheGame.cpp: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\Module.TheGame.cpp.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\LiveCodingInfo.json: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\LiveCodingInfo.json.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib.rsp: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib.rsp.old.
-Updating C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.dll.rsp: contents have changed. Saving previous version to C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.dll.rsp.old.
-Step - Parse Headers
-Reading engine version from file: C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Launch\Resources\Version.h
-Got engine version 5.8.4
-Step - Populate symbol table
-Step - Exports
-       Exporter Stats skipped
-       Exporter Json skipped
-       Running exporter CodeGen
-UHT processed TheGameEditor in 20.4072048 seconds (3 generated files written)
-Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Binaries\Win64\UnrealEditor-TheGame.pdb
-Deleting outdated item: C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Intermediate\Build\Win64\x64\UnrealEditor\Development\TheGame\UnrealEditor-TheGame.lib
+Generated code is up to date.
 Building TheGameEditor...
 ===== Toolchain Information =====
 Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
   Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
 Using Visual Studio 14.51.36260 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
 Warning: Visual Studio compiler 14.51.36260 is not a preferred version
-[Adaptive Build] Excluded from TheGame unity file: JRPGPrototype.cpp, TGUnit.cpp
+[Adaptive Build] Excluded from TheGame unity file: JRPGPrototype.cpp, TGHeroStateSubsystem.cpp, TGUnit.cpp
 ===== End Toolchain Information =====
-Using Unreal Build Accelerator local executor to run 7 action(s)
+Using Unreal Build Accelerator local executor to run 4 action(s)
   CPU 6 physical cores, 12 logical cores
-  Memory 15,25 GB physical, 24,22 GB/30,49 GB committed
+  Memory 15,25 GB physical, 27,46 GB/32,21 GB committed
   UBA Storage capacity 40 GB
   UBA RootDir C:\ProgramData\Epic\UnrealBuildAccelerator
-Cache bucket 1502406470 used. Action: Compile [x64] SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.cpp ()
 Cache bucket 1204867591 used. Action: Compile [x64] JRPGPrototype.cpp ()
 Cache bucket 416513229 used. Action: Link [x64] UnrealEditor-TheGame.dll ()
 All processes queued
-[1/7] Compile [x64] SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.cpp [NoUba]
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4314,31): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	COREUOBJECT_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	                             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4341,43): warning C4996: 'UStruct::ActivateTrackingPropertyValueFlag': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	UE_INTERNAL COREUOBJECT_API virtual bool ActivateTrackingPropertyValueFlag(EPropertyValueFlags Flags, void* Data) const override;
-	                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4342,43): warning C4996: 'UStruct::IsTrackingPropertyValueFlag': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	UE_INTERNAL COREUOBJECT_API virtual bool IsTrackingPropertyValueFlag(EPropertyValueFlags Flags, const void* Data) const override;
-	                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4343,43): warning C4996: 'UStruct::HasPropertyValueFlag': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	UE_INTERNAL COREUOBJECT_API virtual bool HasPropertyValueFlag(EPropertyValueFlags Flags, const void* Data, const FProperty* Property, int32 ArrayIndex = 0) const override;
-	                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4344,43): warning C4996: 'UStruct::SetPropertyValueFlag': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	UE_INTERNAL COREUOBJECT_API virtual void SetPropertyValueFlag(EPropertyValueFlags Flags, bool bValue, void* Data, const FProperty* Property, int32 ArrayIndex = 0) const override;
-	                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4345,43): warning C4996: 'UStruct::ResetPropertyValueFlags': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	UE_INTERNAL COREUOBJECT_API virtual void ResetPropertyValueFlags(EPropertyValueFlags Flags, void* Data) const override;
-	                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\CoreUObject\Public\UObject\Class.h(4346,43): warning C4996: 'UStruct::SerializePropertyValueFlags': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	UE_INTERNAL COREUOBJECT_API virtual void SerializePropertyValueFlags(EPropertyValueFlags Flags, void* Data, FStructuredArchiveRecord Record, FArchiveFieldName Name) const override;
-	                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\BlueprintGeneratedClass.h(590,42): warning C4996: 'UObjectBaseUtility::GetVersePath': This API is internal to the engine. As such, there is no guarantee that it won't change or be removed in future releases. Please use at your own risk.
-	ENGINE_API virtual UE::Core::FVersePath GetVersePath() const override;
-	                                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Public\Animation\AnimCurveMetadata.h(211,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Public\Animation\AnimCompressionTypes.h(518,26): warning C4996: 'ICompressedAnimData::SerializeCompressedData': SerializeCompressedData now accepts the DataOwner as an argument - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void SerializeCompressedData(class FArchive& Ar) override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Curves\CurveFloat.h(48,53): warning C4996: 'UCurveBase::GetCurves': Use version taking a TAdderReserverRef - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual TArray<FRichCurveEditInfoConst> GetCurves() const override;
-	                                                   ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Public\Materials\MaterialExpressionMaterialFunctionCall.h(126,51): warning C4996: 'UMaterialExpression::GetInputsView': Use FExpressionInputIterator instead or GetInput() directly. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual TArrayView<FExpressionInput*> GetInputsView() override;
-	                                                 ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Public\Subsystems\WorldSubsystem.h(90,26): warning C4996: 'FTickableObjectBase::IsAllowedToTick': Use IsTickable for conditional ticks and SetTickableTickType to change the tick type after initial registration - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual bool IsAllowedToTick() const override final;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Components\SkeletalMeshComponent.h(2190,15): warning C4996: 'USkinnedMeshComponent::UpdateSlaveComponent': This method has been deprecated. Please use UpdateFollowerComponent instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void UpdateSlaveComponent() override { UpdateFollowerComponent(); };
-	             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Components\SkeletalMeshComponent.h(2198,26): warning C4996: 'USkinnedMeshComponent::SetSkeletalMesh': Use USkeletalMeshComponent::SetSkeletalMesh() or SetSkinnedAssetAndUpdate() instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void SetSkeletalMesh(class USkeletalMesh* NewMesh, bool bReinitPose = true) override;  // SetSkeletalMesh may remain and become a UFUNCTION but lose its virtual after it is removed from the SkinnedMeshComponent API
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\Texture.h(2069,26): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\EdGraph\EdGraphSchema.h(631,26): warning C4996: 'FGraphActionListBuilderBase::AddAction': Overriding the schema action category is no longer supported, set the category via CosmeticUpdateRootCategory or CosmeticUpdateCategory - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void AddAction(const TSharedPtr<FEdGraphSchemaAction>& NewAction, FString const& Category) override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\EdGraph\EdGraphSchema.h(633,26): warning C4996: 'FGraphActionListBuilderBase::AddActionList': Collections of Action lists were ambiguous and unused - make a compound FEdGraphSchemaAction and Add it - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void AddActionList(const TArray<TSharedPtr<FEdGraphSchemaAction> >& NewActions, FString const& Category = FString()) override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\ChildConnection.h(75,16): warning C4996: 'UNetConnection::IsNetReady': Replaced with a version that doesn't have a saturate option. Call Saturate() directly if passing true before. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual int32 IsNetReady(bool Saturate) override
-	              ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(2606,26): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(3015,57): warning C4996: 'USkinnedAsset::GetLODInfoArray': Use GetLODInfo and GetLODNum instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual const TArray<FSkeletalMeshLODInfo>& GetLODInfoArray() const override;
-	                                                       ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(3009,51): warning C4996: 'USkinnedAsset::GetLODInfoArray': Use GetLODInfo and GetLODNum instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual TArray<FSkeletalMeshLODInfo>& GetLODInfoArray() override;
-	                                                 ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\StaticMesh.h(2005,26): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\Texture2D.h(125,15): warning C4996: 'UTexture::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Sound\SoundWave.h(1189,26): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	ENGINE_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	                        ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\Box.h(104,17): warning C4996: 'Chaos::FImplicitObject::GetRadius': Please use GetRadiusf instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-		virtual FReal GetRadius() const override
-		              ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\Box.h(104,17): note: the template instantiation context (the oldest one first) is
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\GeometryParticles.h(151,8): note: while compiling class template 'Chaos::TGeometryParticlesImp'
-	class TGeometryParticlesImp : public TSimpleGeometryParticles<T, d>
-	      ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\GeometryParticles.h(588,21): note: see reference to class template instantiation 'Chaos::TBox<Chaos::FReal,3>' being compiled
-				TBox<FReal, 3>::SerializeAsAABBs(Ar, MLocalBounds);
-				                ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\ImplicitObjectTransformed.h(174,16): warning C4996: 'Chaos::FImplicitObject::GetMargin': Please use GetMarginf instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual FReal GetMargin() const override
-	              ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\ImplicitObjectTransformed.h(174,16): note: the template instantiation context (the oldest one first) is
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\ImplicitObjectTransformed.h(458,61): note: see reference to class template instantiation 'Chaos::TImplicitObjectTransformed<Chaos::FReal,3,true>' being compiled
-			TImplicitObjectTransformed<FReal, 3>* InnerTransformed = static_cast<TImplicitObjectTransformed<FReal, 3>*>(NewTransformed.GetReference());
-			                                                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Experimental\Chaos\Public\Chaos\ImplicitObjectTransformed.h(180,16): warning C4996: 'Chaos::FImplicitObject::GetRadius': Please use GetRadiusf instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual FReal GetRadius() const override
-	              ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Editor\UnrealEd\Public\Toolkits\AssetEditorToolkit.h(168,28): warning C4996: 'IAssetEditorInstance::CloseWindow': Use CloseWindow that takes in an EAssetEditorCloseReason instead - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	UNREALED_API virtual bool CloseWindow() override;
-	                          ^
-[2/7] Compile [x64] JRPGPrototype.cpp [NoUba]
+[1/4] Compile [x64] JRPGPrototype.cpp [NoUba]
 C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
 	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
 	                             ^
-[3/7] Compile [x64] Module.TheGame.cpp [NoUba]
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\GameFramework\Character.h(798,31): warning C4996: 'APawn::GetMovementBase': GetMovementBase is deprecated. Use GetMovementBaseObject or GetMovementBaseInterfaceData instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual UPrimitiveComponent* GetMovementBase() const override final { return Cast<UPrimitiveComponent>(GetMovementBaseObject()); }
-	                             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Particles\ParticleSystem.h(433,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\FX\Niagara\Source\Niagara\Classes\NiagaraSystem.h(421,27): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	NIAGARA_API virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	                         ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\FX\Niagara\Source\Niagara\Classes\NiagaraScript.h(1094,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\FX\Niagara\Source\Niagara\Classes\NiagaraEmitter.h(688,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	             ^
-C:\Program Files\Epic Games\UE_5.8\Engine\Source\Runtime\Engine\Classes\Engine\FontFace.h(56,15): warning C4996: 'UObject::GetAssetRegistryTags': Implement the version that takes FAssetRegistryTagsContext instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	virtual void GetAssetRegistryTags(TArray<FAssetRegistryTag>& OutTags) const override;
-	             ^
-C:\Users\Orsted\Documents\Unreal Projects\FriendGame\Source\TheGame\Private\TGProjectile.cpp(105,36): warning C4996: 'UGameplayStatics::SuggestProjectileVelocity': Deprecated parameter list. Please use FSuggestProjectileVelocityParameters instead. - Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
-	bool bSuccess = UGameplayStatics::SuggestProjectileVelocity(
-	                                  ^
-[4/7] Compile [x64] TGUnit.cpp [NoUba]
-[5/7] Link [x64] UnrealEditor-TheGame.dll [NoUba]
-[6/7] Link [x64] UnrealEditor-TheGame.lib [NoUba]
-[7/7] WriteMetadata TheGameEditor.target [NoUba]
+[2/4] Link [x64] UnrealEditor-TheGame.dll [NoUba]
+[3/4] Link [x64] UnrealEditor-TheGame.lib [NoUba]
+[4/4] WriteMetadata TheGameEditor.target [NoUba]
 
-Total time in Unreal Build Accelerator local executor: 106.90 seconds
+Total time in Unreal Build Accelerator local executor: 9.32 seconds
 Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
 WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
 
 Timeline:
-[  0.000]  +0.641 Main
-   0.031          [  0.031]  +0.151 Apply XmlConfig
-   0.208          [  0.208]  +0.215 AddTelemetry
-   0.460          [  0.460]  +0.180 RegisterPlatforms
-[  0.664]  +0.041 ParseCommandLine
-[  0.706]  +0.201 <unknown>
-[  0.907]  +0.693 LoadMakefile
-   0.907          [  0.000]  +0.609 <unknown>
-   1.516          [  0.609]  +1.071 EngineRulesPlugins
-[  1.601]  +0.988 <unknown>
-[  2.589]  +0.017 EngineRulesFetchDirs
-[  2.626]  +0.021 EngineRulesAssembly
-[  2.647]  +0.002 ProgramRulesAssembly
-[  2.650]  +0.258 <unknown>
-[  2.908]  +0.067 ProjectRulesAssembly
-[  2.976]  +0.283 CreateTargetRules
-[  3.378]  +0.003 CppDependencyCache
-[  3.421]  +4.802 TheGameEditor Win64 Development
-   3.421          [  0.000]  +1.687 <unknown>
-   5.109          [  1.687]  +0.184 UHTModules
-   5.294          [  1.872]  +0.402 <unknown>
-   5.696          [  2.274]  +0.425 UHTManifest
-   6.122          [  2.700] +20.413 UHT
-   6.122             2.700          [  0.000]  +0.468 <unknown>
-   6.590             3.168          [  0.468]  +0.000 GitWait
-   6.590             3.169          [  0.468]  +1.560 <unknown>
-   8.150             4.729          [  2.028]  +0.000 WaitOnWrites
-   8.224             4.802          [  2.101]  +0.320 SavingMakefile
-   8.544             5.122          [  2.422] +17.991 <unknown>
-[  8.223] +18.315 <unknown>
-[ 26.539]  +0.083 UHTTimestamps
-  26.572          [  0.033]  +0.000 CppDependencyCache
-  26.573          [  0.034]  +0.126 Preparing ActionGraph
-  26.600             0.061          [  0.027]  +0.003 LinkActions
-  26.604             0.065          [  0.031]  +0.000 GatherPrerequisiteActions
-  26.606             0.067          [  0.033]  +0.000 CppDependencyCacheWait
-  26.607             0.068          [  0.034]  +0.070 GatherOutdatedActions
-  26.683             0.144          [  0.110]  +0.003 LinkActions
-  26.687             0.148          [  0.114]  +0.003 DeleteOutdatedProducedItems
-  26.691             0.152          [  0.118]  +0.007 SaveActionHistory
-  26.699             0.160          [  0.126]  +0.000 CreateDirectoriesForProducedItems
-[ 26.716]  +1.150 GarbageCollect
-[ 27.867]+105.751 <unknown>
-[133.618]  +0.000 Deploying targets
-[133.619]  +0.000 DisconnectCache
-[133.626]  +0.002 SaveCasTable
-[133.630]  +0.182 Saving caches
-[133.815]  +0.003 TelemetryService.FlushEvents
-[133.821]
+[  0.000]  +0.383 Main
+   0.023          [  0.023]  +0.079 Apply XmlConfig
+   0.123          [  0.123]  +0.056 AddTelemetry
+   0.209          [  0.209]  +0.173 RegisterPlatforms
+[  0.400]  +0.033 ParseCommandLine
+[  0.623]  +0.390 LoadMakefile
+   0.623          [  0.000]  +0.317 <unknown>
+   0.941          [  0.317]  +0.098 EngineRulesPlugins
+[  1.040]  +0.023 EngineRulesFetchDirs
+[  1.069]  +0.000 FindPlugins
+[  1.072]  +0.145 MakefileValid
+   1.080          [  0.008]  +0.008 EngineRulesAssembly
+   1.089          [  0.017]  +0.001 ProgramRulesAssembly
+   1.115          [  0.043]  +0.009 ProjectRulesAssembly
+   1.124          [  0.052]  +0.286 CreateTargetRules
+   1.217             0.145          [  0.092]  +0.000 GitWait
+[  1.218]  +0.245 <unknown>
+[  1.463]  +0.010 CppDependencyCache
+   1.471          [  0.008]  +0.155 TheGameEditor Win64 Development
+[  1.627]  +0.030 UHTWait
+   1.627          [  0.000]  +0.027 UHTManifest
+   1.656          [  0.028]  +0.051 UHTTimestamps
+   1.680             0.052          [  0.024]  +0.006 CppDependencyCache
+   1.686             0.058          [  0.030]  +0.053 Preparing ActionGraph
+[  1.746]  +0.184 GarbageCollect
+[  1.931]  +9.133 <unknown>
+[ 11.064]  +0.000 Deploying targets
+[ 11.065]  +0.000 DisconnectCache
+[ 11.069]  +0.001 SaveCasTable
+[ 11.072]  +0.121 Saving caches
+[ 11.195]  +0.001 TelemetryService.FlushEvents
+[ 11.198]
 
 Result: Succeeded
-Total execution time: 133.82 seconds
+Total execution time: 11.20 seconds

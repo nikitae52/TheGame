@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "removed_tab": true,
+  "pointer_input": "native held Alt"
+}

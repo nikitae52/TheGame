@@ -1,0 +1,23 @@
+{
+  "playing": false,
+  "dirty_maps": [],
+  "dirty_content": [],
+  "keys": [
+    "E",
+    "V",
+    "Left Mouse Button",
+    "Mouse Wheel Up",
+    "Mouse Wheel Down",
+    "Right Mouse Button",
+    "P"
+  ],
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "runtime_passed": true,
+  "passed": true
+}

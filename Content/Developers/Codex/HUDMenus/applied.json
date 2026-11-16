@@ -1,0 +1,15 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "widget_hashes": {
+    "Content\\UI\\WBP_Spellbook.uasset": "a20ba12f9440102f776327c75479b512dc281c9a63eb7f78bda2dee142b324e5",
+    "Content\\UI\\RecruitmentShop\\WBP_RecruitmentShop.uasset": "9559bcb0cb5a93e3b41b6dd53d3f0aa131f1a5a7ebd70bf2c1617caa4f95f32d",
+    "Content\\UI\\OpenWorld\\WBP_OpenWorldUI.uasset": "ea9e9acc856e7134b884d842563663dc7e2baed22da63c587c871485dd52d1fe"
+  }
+}
