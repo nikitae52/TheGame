@@ -1,0 +1,118 @@
+{
+  "map": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "before": 1,
+  "after": 4,
+  "placements": [
+    {
+      "label": "Navigation_Encounter_02_BehindWall",
+      "id": "Navigation_Playground_Encounter_02",
+      "location": [
+        -1900,
+        350,
+        88
+      ],
+      "navigation_goal": [
+        -1900.0,
+        350.0,
+        10.0
+      ],
+      "path_points": [
+        [
+          -2400.0,
+          -1900.0,
+          10.0
+        ],
+        [
+          -2641.0,
+          -646.0,
+          10.0
+        ],
+        [
+          -2622.0,
+          -570.0,
+          10.0
+        ],
+        [
+          -1900.0,
+          350.0,
+          10.0
+        ]
+      ],
+      "actor_name": "BP_WorldEncounter_C_1"
+    },
+    {
+      "label": "Navigation_Encounter_03_NorthPassage",
+      "id": "Navigation_Playground_Encounter_03",
+      "location": [
+        -730,
+        2190,
+        88
+      ],
+      "navigation_goal": [
+        -730.0,
+        2190.0,
+        10.0
+      ],
+      "path_points": [
+        [
+          -2400.0,
+          -1900.0,
+          10.0
+        ],
+        [
+          -1862.0,
+          -1425.0,
+          10.0
+        ],
+        [
+          -950.0,
+          -722.0,
+          10.0
+        ],
+        [
+          -760.0,
+          988.0,
+          10.0
+        ],
+        [
+          -730.0,
+          2190.0,
+          10.0
+        ]
+      ],
+      "actor_name": "BP_WorldEncounter_C_2"
+    },
+    {
+      "label": "Navigation_Encounter_04_EastRoute",
+      "id": "Navigation_Playground_Encounter_04",
+      "location": [
+        2200,
+        700,
+        88
+      ],
+      "navigation_goal": [
+        2200.0,
+        700.0,
+        10.0
+      ],
+      "path_points": [
+        [
+          -2400.0,
+          -1900.0,
+          10.0
+        ],
+        [
+          -1862.0,
+          -1425.0,
+          10.0
+        ],
+        [
+          2200.0,
+          700.0,
+          10.0
+        ]
+      ],
+      "actor_name": "BP_WorldEncounter_C_3"
+    }
+  ]
+}

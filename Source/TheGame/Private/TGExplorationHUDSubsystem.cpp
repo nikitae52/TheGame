@@ -1,4 +1,7 @@
 #include "TGExplorationHUDSubsystem.h"
+#include "TGDialogue.h"
+#include "TGTreasure.h"
+#include "EngineUtils.h"
 
 #include "JRPGPrototype.h"
 #include "TGClickNavigationComponent.h"
@@ -19,6 +22,7 @@
 #include "Engine/Texture2D.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/StructOnScope.h"
 #include "UObject/UnrealType.h"
@@ -37,6 +41,7 @@ UTGExplorationHUDSubsystem::UTGExplorationHUDSubsystem()
     static ConstructorHelpers::FClassFinder<UUserWidget> Book(TEXT("/Game/UI/WBP_Spellbook"));
     static ConstructorHelpers::FClassFinder<UUserWidget> Shop(TEXT("/Game/UI/RecruitmentShop/WBP_RecruitmentShop"));
     SpellbookClass=Book.Class;RecruitmentClass=Shop.Class;
+    TreasureFoundClass = TSoftClassPtr<UTGTreasureFoundWidget>(FSoftObjectPath(TEXT("/Game/Prototype/UI/Treasure/WBP_TreasureFound.WBP_TreasureFound_C")));
     static ConstructorHelpers::FObjectFinder<UTexture2D> EmptyArtwork(TEXT("/Game/UI/UI_Images/OpenWorldUI/ArmyUI/WBG_Темно-синя_шкіряна_вставка_з_квітковим_тисненням"));
     EmptyArmyPortrait=EmptyArtwork.Object;
 }
@@ -86,6 +91,14 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     if(auto* Button=Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Spellbook"))))
         Button->OnClicked.AddUniqueDynamic(this,&ThisClass::ToggleSpellbook);
     bHUDShown = true;
+    DigButton = Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Dig")));
+    if (DigButton)
+    {
+        FButtonStyle Style = DigButton->GetStyle();
+        if (!Style.Disabled.GetResourceObject()) { Style.Disabled = Style.Normal; DigButton->SetStyle(Style); }
+        DigButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleDigClicked);
+    }
+    RefreshTreasureIndicators();
     ObservedHeroState=UTGHeroStateLibrary::GetHeroState(PC);
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.AddUniqueDynamic(this,&ThisClass::RefreshHeroStatePresentation);
     RefreshHeroStatePresentation();
@@ -120,6 +133,12 @@ void UTGExplorationHUDSubsystem::ReleasePointerLookLock()
 void UTGExplorationHUDSubsystem::HideHUD()
 {
     bHUDShown=false;
+    NextTreasureRefresh = 0;
+    if (DigButton) DigButton->OnClicked.RemoveDynamic(this,&ThisClass::HandleDigClicked);
+    DigButton = nullptr;
+    if (auto* PC = OwnerController.Get())
+        for (TActorIterator<ATGBuriedTreasure> It(PC->GetWorld()); It; ++It) It->UpdatePresentation(false);
+    bTreasureNearby = bCanDigTreasure = false;
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.RemoveDynamic(this,&ThisClass::RefreshHeroStatePresentation);
     ObservedHeroState.Reset();
     CloseMenuForTravel();
@@ -140,15 +159,17 @@ bool UTGExplorationHUDSubsystem::OpenMenu(TSubclassOf<UUserWidget> Class,FName C
     if(!bHUDShown||!PC||!Class)return false;
     if(const auto* GI=PC->GetGameInstance<UJRPGPrototypeGameInstance>();GI&&GI->IsInBattle())return false;
     if(auto* Journal=GetLocalPlayer()->GetSubsystem<UTGQuestJournalPresenter>())Journal->CloseForTravel();
-    CloseMenuForTravel();
+    CloseMenu(); RestoreMenuInput();
     ActiveMenu=CreateWidget<UUserWidget>(PC,Class);
     MenuHost=CreateWidget<UTGExplorationMenuHost>(PC);
     if(!ActiveMenu||!MenuHost){CloseMenuForTravel();return false;}
     MenuHost->SetMenuContent(ActiveMenu,CloseButton);
     MenuHost->OnCloseRequested.AddUObject(this,&ThisClass::CloseMenu);
     MenuHost->AddToPlayerScreen(9000);
-    // The shop fills this corner; keep its profile unobscured by the exploration HUD.
-    if(Class==RecruitmentClass&&OpenWorldHUD)OpenWorldHUD->SetVisibility(ESlateVisibility::Collapsed);
+    // These windows occupy the HUD corner; keep their text and actions unobscured.
+    if ((Class == RecruitmentClass || Class->IsChildOf(UTGDialogueWidget::StaticClass())
+        || Class->IsChildOf(UTGTreasureFoundWidget::StaticClass())) && OpenWorldHUD)
+        OpenWorldHUD->SetVisibility(ESlateVisibility::Collapsed);
     // There is no learned-spell source on the exploration controller yet. Clear designer cards.
     if(Class==SpellbookClass)
     {
@@ -206,9 +227,85 @@ bool UTGExplorationHUDSubsystem::OpenRecruitment(AActor* Recruiter)
     // Use the existing NPC overlap reference, and reject stale references after leaving its zone.
     if(!Recruiter->IsOverlappingActor(PC->GetPawn()))return false;
     if(ActiveMenu&&ActiveMenu->IsA(RecruitmentClass)&&ShopPresenter&&ShopPresenter->IsForRecruiter(Seller))return true;
-    if(!OpenMenu(RecruitmentClass,TEXT("Btn_Close")))return false;
+    auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>();
+    const auto* Dialogue = Cast<UTGDialogueWidget>(ActiveMenu);
+    const bool bKeepCamera = Camera && Camera->GetDialogueCamera() && Dialogue && Dialogue->SpeakerActor.Get()==Seller;
+    TGuardValue<bool> PreserveCamera(bPreserveDialogueCamera,bKeepCamera);
+    if(!OpenMenu(RecruitmentClass,TEXT("Btn_Close")))
+    { if (bKeepCamera) Camera->EndDialogueFocus(false); return false; }
     ShopPresenter=NewObject<UTGRecruitmentShopPresenter>(this);
-    if(!ShopPresenter->Initialize(ActiveMenu,PC,Seller)){CloseMenu();return false;}
+    if(!ShopPresenter->Initialize(ActiveMenu,PC,Seller))
+    { CloseMenu(); if (bKeepCamera) Camera->EndDialogueFocus(false); return false; }
+    return true;
+}
+
+bool UTGExplorationHUDSubsystem::OpenDialogue(ATGInteractionNPC* Recruiter)
+{
+    auto* PC = OwnerController.Get();
+    FString Error;
+    if (!IsValid(Recruiter) || !PC || !PC->GetPawn() || Recruiter->GetWorld() != PC->GetWorld()
+        || !Recruiter->IsInInteractionRange(PC->GetPawn()) || !Recruiter->DialogueWidgetClass
+        || !Recruiter->Dialogue || !Recruiter->Dialogue->ValidateDialogue(Error)) return false;
+    if (auto* Existing = Cast<UTGDialogueWidget>(ActiveMenu); Existing && Existing->SpeakerActor.Get() == Recruiter)
+        return true;
+    if (!OpenMenu(Recruiter->DialogueWidgetClass, TEXT("Btn_Close"))) return false;
+    auto* Widget = Cast<UTGDialogueWidget>(ActiveMenu);
+    if (!Widget || !Widget->InitializeDialogue(Recruiter->Dialogue, Recruiter)) { CloseMenu(); return false; }
+    if (auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>()) Camera->BeginDialogueFocus(Recruiter);
+    return true;
+}
+
+bool UTGExplorationHUDSubsystem::CanUseDigButton() const
+{
+    const auto* PC = OwnerController.Get();
+    const auto* Camera = PC ? PC->FindComponentByClass<UTGExplorationCameraComponent>() : nullptr;
+    return bHUDShown && PC && PC->GetPawn() && !PC->GetWorld()->IsPaused() && !ActiveMenu
+        && CanUseHUDKeys() && !(Camera && (Camera->GetContextMenu() || Camera->bOrbiting));
+}
+
+void UTGExplorationHUDSubsystem::RefreshTreasureIndicators()
+{
+    auto* PC = OwnerController.Get();
+    const bool bAllowed = CanUseDigButton();
+    bTreasureNearby = bCanDigTreasure = false;
+    if (PC)
+        for (TActorIterator<ATGBuriedTreasure> It(PC->GetWorld()); It; ++It)
+        {
+            const bool bDetected = bAllowed && It->CanBeDetectedBy(PC);
+            It->UpdatePresentation(bDetected);
+            bTreasureNearby |= bDetected;
+            bCanDigTreasure |= bDetected && It->CanBeDugBy(PC);
+        }
+    if (DigButton)
+    {
+        DigButton->SetIsEnabled(bCanDigTreasure);
+        DigButton->SetRenderOpacity(bCanDigTreasure ? 1.f : bTreasureNearby ? .75f : .4f);
+        DigButton->SetToolTipText(bCanDigTreasure ? NSLOCTEXT("Treasure","Dig","Выкопать клад рядом с героем")
+            : bTreasureNearby ? NSLOCTEXT("Treasure","Nearby","Клад рядом. Подойдите к золотому огоньку.")
+            : NSLOCTEXT("Treasure","NoTreasure","Поблизости нет кладов"));
+    }
+}
+
+void UTGExplorationHUDSubsystem::HandleDigClicked() { DigForTreasure(); }
+
+bool UTGExplorationHUDSubsystem::DigForTreasure()
+{
+    if (!CanUseDigButton()) return false;
+    auto* PC = OwnerController.Get();
+    ATGBuriedTreasure* Target = nullptr;
+    double BestDistance = TNumericLimits<double>::Max();
+    for (TActorIterator<ATGBuriedTreasure> It(PC->GetWorld()); It; ++It)
+    {
+        const double Distance = FVector::DistSquared2D(PC->GetPawn()->GetActorLocation(),It->GetActorLocation());
+        if (It->CanBeDugBy(PC) && (Distance < BestDistance || (Distance == BestDistance
+            && Target && It->GetTreasureKey() < Target->GetTreasureKey()))) { Target = *It; BestDistance = Distance; }
+    }
+    if (!Target || !OpenMenu(TreasureFoundClass.LoadSynchronous(),TEXT("Btn_Close"))) return false;
+    auto* Result = Cast<UTGTreasureFoundWidget>(ActiveMenu);
+    const int64 Reward = Target->GoldAmount;
+    if (!Result || !Target->TryCollect(PC)) { CloseMenu(); return false; }
+    Result->SetGoldReward(Reward);
+    RefreshTreasureIndicators();
     return true;
 }
 
@@ -216,6 +313,9 @@ void UTGExplorationHUDSubsystem::CloseMenu()
 {
     if(ShopPresenter){ShopPresenter->Shutdown();ShopPresenter=nullptr;}
     if(!MenuHost)return;
+    if (!bPreserveDialogueCamera)
+        if (auto* PC = OwnerController.Get())
+            if (auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>()) Camera->EndDialogueFocus(false);
     auto* Closing=MenuHost.Get();MenuHost=nullptr;ActiveMenu=nullptr;
     if(OpenWorldHUD)OpenWorldHUD->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     Closing->OnCloseRequested.RemoveAll(this);Closing->RemoveFromParent();
@@ -234,6 +334,8 @@ void UTGExplorationHUDSubsystem::RestoreMenuInput()
 void UTGExplorationHUDSubsystem::CloseMenuForTravel()
 {
     CloseMenu();RestoreMenuInput();
+    if (auto* PC = OwnerController.Get())
+        if (auto* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>()) Camera->EndDialogueFocus(true);
 }
 
 bool UTGExplorationHUDSubsystem::CanUseHUDKeys() const
@@ -312,7 +414,16 @@ void UTGExplorationHUDSubsystem::SynchronizePointerMode()
     SetPointerHeld(bHeld);
 }
 
-void UTGExplorationHUDSubsystem::Tick(float DeltaTime) { SynchronizePointerMode(); }
+void UTGExplorationHUDSubsystem::Tick(float DeltaTime)
+{
+    if (auto* Dialogue = Cast<UTGDialogueWidget>(ActiveMenu); Dialogue && !Dialogue->CanContinue()) CloseMenu();
+    SynchronizePointerMode();
+    if (auto* World = GetTickableGameObjectWorld(); World && World->GetTimeSeconds() >= NextTreasureRefresh)
+    {
+        NextTreasureRefresh = World->GetTimeSeconds()+.1;
+        RefreshTreasureIndicators();
+    }
+}
 bool UTGExplorationHUDSubsystem::IsTickable() const { return !IsTemplate()&&bHUDShown&&OwnerController.IsValid(); }
 TStatId UTGExplorationHUDSubsystem::GetStatId() const
 { RETURN_QUICK_DECLARE_CYCLE_STAT(UTGExplorationHUDSubsystem,STATGROUP_Tickables); }
@@ -364,4 +475,11 @@ void UTGExplorationHUDLibrary::ResetPointerMode(APlayerController* PC)
 bool UTGExplorationHUDLibrary::OpenRecruitment(APlayerController* PC,AActor* Recruiter)
 {
     auto* Presenter=GetPresenter(PC);return Presenter&&Presenter->OpenRecruitment(Recruiter);
+}
+
+bool UTGExplorationHUDLibrary::OpenRecruitmentFromKeyboard(APlayerController* PC,AActor* Recruiter)
+{
+    const auto* Camera = PC ? PC->FindComponentByClass<UTGExplorationCameraComponent>() : nullptr;
+    if (Camera && Camera->bTopDownCameraEnabled) return false;
+    return OpenRecruitment(PC, Recruiter);
 }

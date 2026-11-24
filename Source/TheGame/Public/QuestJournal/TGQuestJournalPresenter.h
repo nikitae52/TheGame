@@ -37,6 +37,9 @@ private:
     UFUNCTION() void HandleCloseRequested();
     UFUNCTION() void HandleOpenRequested();
     void RestoreInput();
+    UFUNCTION() void RefreshQuests();
+    UFUNCTION() void ChangeCompletedFilter(bool bChecked);
+    bool bShowCompleted=false;
 };
 
 UCLASS()

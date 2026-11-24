@@ -1,0 +1,25 @@
+{
+  "phase": "approach",
+  "since": 456422.531,
+  "checks": {
+    "four_distinct_encounters": true,
+    "start_is_safe": true,
+    "Navigation_Playground_Encounter_02_own_home": true,
+    "Navigation_Playground_Encounter_02_radii": true,
+    "Navigation_Playground_Encounter_03_own_home": true,
+    "Navigation_Playground_Encounter_03_radii": true,
+    "Navigation_Playground_Encounter_04_own_home": true,
+    "Navigation_Playground_Encounter_04_radii": true,
+    "Navigation_Playground_Encounter_02_attack_route": true,
+    "Navigation_Playground_Encounter_02_cancel": true,
+    "Navigation_Playground_Encounter_03_attack_route": true,
+    "Navigation_Playground_Encounter_03_cancel": true,
+    "Navigation_Playground_Encounter_04_attack_route": true,
+    "Navigation_Playground_Encounter_04_cancel": true,
+    "east_encounter_selected": true,
+    "new_encounter_starts_battle": true,
+    "battle_locks_campaign_army": true
+  },
+  "ready": 2.6666684448719025,
+  "passed": true
+}

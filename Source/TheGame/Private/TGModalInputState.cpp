@@ -10,14 +10,15 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
-void FTGModalInputState::CaptureAndLock(APlayerController* PC,UUserWidget* Widget)
+void FTGModalInputState::CaptureAndLock(APlayerController* PC,UUserWidget* Widget,bool bGameAndUI)
 {
     Restore();
     auto* LP=PC?PC->GetLocalPlayer():nullptr;
     auto* Viewport=LP?LP->ViewportClient.Get():nullptr;
     if(!PC||!Viewport||!Widget)return;
     // Finish a captured RMB drag before saving the input policy to restore after closing.
-    if(auto* Camera=PC->FindComponentByClass<UTGExplorationCameraComponent>())Camera->EndOrbit();
+    if(auto* Camera=PC->FindComponentByClass<UTGExplorationCameraComponent>())
+    {Camera->CloseContextMenuForExternalUI(Widget);Camera->EndOrbit();}
     Controller=PC;World=PC->GetWorld();
     Focus=FSlateApplication::Get().GetUserFocusedWidget(LP->GetControllerId());
     bCursor=PC->bShowMouseCursor;bClick=PC->bEnableClickEvents;bHover=PC->bEnableMouseOverEvents;
@@ -37,8 +38,18 @@ void FTGModalInputState::CaptureAndLock(APlayerController* PC,UUserWidget* Widge
     if(APawn* Pawn=PC->GetPawn())Pawn->ConsumeMovementInputVector();
     if(auto* Character=Cast<ACharacter>(PC->GetPawn()))Character->GetCharacterMovement()->StopMovementImmediately();
     PC->bShowMouseCursor=true;PC->bEnableClickEvents=false;PC->bEnableMouseOverEvents=false;
-    FInputModeUIOnly Input;Input.SetWidgetToFocus(Widget->TakeWidget());Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-    PC->SetInputMode(Input);Widget->SetUserFocus(PC);
+    if(bGameAndUI)
+    {
+        FInputModeGameAndUI Input;Input.SetWidgetToFocus(Widget->TakeWidget());
+        Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);Input.SetHideCursorDuringCapture(false);
+        PC->SetInputMode(Input);
+    }
+    else
+    {
+        FInputModeUIOnly Input;Input.SetWidgetToFocus(Widget->TakeWidget());Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        PC->SetInputMode(Input);
+    }
+    Widget->SetUserFocus(PC);
 }
 
 void FTGModalInputState::Restore()

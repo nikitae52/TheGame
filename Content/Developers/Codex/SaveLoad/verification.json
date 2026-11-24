@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "checks": {
+    "not_in_play": true,
+    "WBP_SaveLoadMenu_correct_parent": true,
+    "WBP_SaveLoadMenu_designer_controls": true,
+    "WBP_SaveLoadMenu_readable_wrapping": true,
+    "WBP_SaveLoadMenu_no_graph_errors": true,
+    "WBP_SaveStatus_correct_parent": true,
+    "WBP_SaveStatus_designer_controls": true,
+    "WBP_SaveStatus_readable_wrapping": true,
+    "WBP_SaveStatus_no_graph_errors": true,
+    "runtime_gameplay_passed": true,
+    "fresh_gameplay_passed": true,
+    "final_runtime_gameplay_passed": true,
+    "final_native_build_succeeded": true,
+    "rollback_archive_intact": true,
+    "only_intended_existing_source_changes": true,
+    "main_menu_art_asset_unchanged": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true,
+    "test_saves_restored": true,
+    "test_slot_bytes_match_original": true
+  },
+  "gameplay_check_counts": {
+    "runtime": 50,
+    "fresh": 44,
+    "final_runtime": 18
+  },
+  "changed_existing_files": [
+    "Source/TheGame/Private/JRPGPrototype.cpp",
+    "Source/TheGame/Private/TGHeroStateSubsystem.cpp",
+    "Source/TheGame/Private/TGIntroScreen.cpp",
+    "Source/TheGame/Private/TGMainMenuWidget.cpp",
+    "Source/TheGame/Private/TGQuest.cpp",
+    "Source/TheGame/Public/JRPGPrototype.h",
+    "Source/TheGame/Public/TGHeroStateSubsystem.h",
+    "Source/TheGame/Public/TGQuest.h"
+  ],
+  "blueprint_errors": {
+    "WBP_SaveLoadMenu": {
+      "EventGraph": []
+    },
+    "WBP_SaveStatus": {
+      "EventGraph": []
+    }
+  }
+}

@@ -1,9 +1,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "TGInteractionNPC.h"
 #include "TGRecruiter.generated.h"
 
+class UMeshComponent;
+class UMaterialInterface;
+class USphereComponent;
+class UTGDialogueAsset;
+class UTGDialogueWidget;
 USTRUCT(BlueprintType)
 struct THEGAME_API FTGRecruitmentOffer
 {
@@ -15,7 +20,7 @@ struct THEGAME_API FTGRecruitmentOffer
 
 /** Data base for the existing BP_RecruiterNPC. Its mesh, prompt and overlap remain in Blueprint. */
 UCLASS()
-class THEGAME_API ATGRecruiter : public AActor
+class THEGAME_API ATGRecruiter : public ATGInteractionNPC
 {
     GENERATED_BODY()
 public:
@@ -24,4 +29,7 @@ public:
     UPROPERTY(EditAnywhere, EditFixedSize, BlueprintReadOnly, Category="Recruitment")
     TArray<FTGRecruitmentOffer> Offers;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Recruitment") bool bTradingEnabled = true;
+
+protected:
+    virtual void Tick(float DeltaTime) override;
 };

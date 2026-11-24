@@ -1,0 +1,27 @@
+{
+  "gold": 4823,
+  "leadership": 200,
+  "army": [
+    {
+      "squad": "Hero_C21C9BF844E10621DC97448DEAC0477B",
+      "unit": "Human_Guard",
+      "count": 2,
+      "hp": 24
+    }
+  ],
+  "main": "<TGQuestStatus.ACTIVE: 2>",
+  "side": "<TGQuestStatus.COMPLETED: 4>",
+  "treasures": [
+    "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground:Playground_Treasure_South"
+  ],
+  "defeated": [
+    "Navigation_Playground_Encounter_02"
+  ],
+  "location": [
+    -2350.0,
+    -1850.0,
+    58.149999141693115
+  ],
+  "topdown": true,
+  "arm": 1340.0
+}

@@ -1,0 +1,117 @@
+{
+  "checks": {
+    "base_has_no_designer_controls": true,
+    "common_logic_owned_by_base": true,
+    "temporary_debug_nodes_removed": true,
+    "WBP_ContextMenuBase_designer_mode": true,
+    "WBP_RecruiterContextMenu_only_own_controls": true,
+    "WBP_RecruiterContextMenu_own_caption": true,
+    "WBP_RecruiterContextMenu_inherits_base": true,
+    "WBP_RecruiterContextMenu_inherits_functions": true,
+    "WBP_RecruiterContextMenu_designer_mode": true,
+    "WBP_EnemyContextMenu_only_own_controls": true,
+    "WBP_EnemyContextMenu_own_caption": true,
+    "WBP_EnemyContextMenu_inherits_base": true,
+    "WBP_EnemyContextMenu_inherits_functions": true,
+    "WBP_EnemyContextMenu_designer_mode": true,
+    "no_graph_errors": true,
+    "controller_creates_separate_classes": true,
+    "controller_no_longer_creates_combined_menu": true,
+    "blueprint_mode_saved_enabled": true,
+    "split_checkpoint_integrity": true,
+    "combined_asset_unchanged": true,
+    "separate_menus_runtime.json": true,
+    "combined_menu_rollback_runtime.json": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true
+  },
+  "passed": true,
+  "assets": {
+    "WBP_ContextMenuBase": {
+      "controls": [],
+      "functions": [
+        "ChooseAction",
+        "ExecuteUbergraph_WBP_ContextMenuBase",
+        "GetActionButton",
+        "GetActionText",
+        "InitializeMenu",
+        "OnMouseButtonDown",
+        "OnPreviewKeyDown",
+        "PositionPopup",
+        "RequestClose"
+      ],
+      "graphs": [
+        "GetActionButton",
+        "GetActionText",
+        "PositionPopup",
+        "OnPreviewKeyDown",
+        "OnMouseButtonDown",
+        "InitializeMenu",
+        "EventGraph"
+      ]
+    },
+    "WBP_RecruiterContextMenu": {
+      "controls": [
+        "Btn_Dismiss",
+        "Btn_Recruit",
+        "Btn_Talk",
+        "ContextRoot",
+        "MenuContent",
+        "Popup",
+        "Text_Recruit",
+        "Text_Talk",
+        "Title_Recruit"
+      ],
+      "functions": [
+        "Construct",
+        "ExecuteUbergraph_WBP_RecruiterContextMenu",
+        "TalkToRecruiter"
+      ],
+      "graphs": [
+        "EventGraph"
+      ]
+    },
+    "WBP_EnemyContextMenu": {
+      "controls": [
+        "Btn_Attack",
+        "Btn_Dismiss",
+        "ContextRoot",
+        "MenuContent",
+        "Popup",
+        "Text_Attack",
+        "Title_Attack"
+      ],
+      "functions": [
+        "Construct",
+        "ExecuteUbergraph_WBP_EnemyContextMenu"
+      ],
+      "graphs": [
+        "EventGraph"
+      ]
+    }
+  },
+  "errors": {
+    "WBP_ContextMenuBase": {
+      "GetActionButton": [],
+      "GetActionText": [],
+      "PositionPopup": [],
+      "OnPreviewKeyDown": [],
+      "OnMouseButtonDown": [],
+      "InitializeMenu": [],
+      "EventGraph": []
+    },
+    "WBP_RecruiterContextMenu": {
+      "EventGraph": []
+    },
+    "WBP_EnemyContextMenu": {
+      "EventGraph": []
+    },
+    "BP_ThirdPersonPlayerController": {
+      "UserConstructionScript": [],
+      "Should Use Touch Controls": [],
+      "ToggleExplorationView": [],
+      "ApplyExplorationViewInput": [],
+      "EventGraph": []
+    }
+  }
+}

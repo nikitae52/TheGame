@@ -1,0 +1,9 @@
+{
+  "design_width": 1356.0,
+  "design_height": 819.0,
+  "dialogue_width": 760,
+  "shop_anchors": "<Struct 'Anchors' (0x000001E4338348C0) {minimum: {x: 0.095000, y: 0.060000}, maximum: {x: 0.905000, y: 0.930000}}>",
+  "errors": {
+    "EventGraph": []
+  }
+}

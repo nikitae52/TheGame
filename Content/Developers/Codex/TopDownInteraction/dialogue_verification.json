@@ -1,0 +1,54 @@
+{
+  "checks": {
+    "WBP_Dialogue_designer_saved": true,
+    "WBP_Dialogue_no_errors": true,
+    "designer_choice_class_assigned": true,
+    "WBP_DialogueChoice_designer_saved": true,
+    "WBP_DialogueChoice_no_errors": true,
+    "recruiter_data_saved": true,
+    "npc_data_assigned": true,
+    "npc_designer_class_assigned": true,
+    "talk_connected_in_blueprint": true,
+    "talk_graph_no_errors": true,
+    "dialogue_runtime.json": true,
+    "dialogue_data_validation.json": true,
+    "separate_menus_runtime.json": true,
+    "checkpoint_verified": true,
+    "native_build_succeeded": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true
+  },
+  "passed": true,
+  "assets": {
+    "WBP_Dialogue": {
+      "controls": [
+        "Box_Choices",
+        "Btn_Close",
+        "DialogueColumn",
+        "DialogueFrame",
+        "DialoguePanel",
+        "DialogueRoot",
+        "Header",
+        "SceneShade",
+        "Scroll_Choices",
+        "Scroll_Line",
+        "Text_Close",
+        "Text_Line",
+        "Text_Speaker"
+      ],
+      "errors": {
+        "EventGraph": []
+      }
+    },
+    "WBP_DialogueChoice": {
+      "controls": [
+        "AnswerSize",
+        "Btn_Choice",
+        "Text_Choice"
+      ],
+      "errors": {
+        "EventGraph": []
+      }
+    }
+  }
+}

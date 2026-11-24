@@ -1,0 +1,65 @@
+{
+  "phase": "third_person",
+  "started": 435844.046,
+  "checks": {
+    "stop_in_third_person_preserves_input": true,
+    "run_route_accepted": true,
+    "character_really_moves": true,
+    "space_event_cancels_route_immediately": true,
+    "space_has_no_residual_motion": true,
+    "distant_interaction_queues_route": true,
+    "space_cancels_pending_interaction": true,
+    "cancelled_interaction_never_opens_shop": true,
+    "pending_interaction_can_be_replaced": true,
+    "new_ground_command_clears_pending": true,
+    "replacement_route_accepted": true,
+    "unreachable_npc_rejected": true,
+    "unreachable_npc_preserves_existing_route": true,
+    "real_cursor_trace_hovers_recruiter": true,
+    "visible_mesh_gets_hover_overlay": true,
+    "base_materials_unchanged": true,
+    "leaving_npc_clears_highlight": true,
+    "short_rmb_queues_interaction_without_orbit": true,
+    "real_approach_opens_recruitment": true,
+    "shop_stops_route_and_clears_queue": true,
+    "modal_blocks_new_interaction": true,
+    "modal_clears_hover": true,
+    "modal_keeps_input_mode": true,
+    "close_restores_world_input": true,
+    "drag_release_does_not_interact": true,
+    "orbit_still_available": true,
+    "orbit_sensitivity_preserved": true,
+    "orbit_release_restores_pointer": true,
+    "near_rmb_opens_shop_immediately": true,
+    "third_person_clears_hover_and_keeps_cursor_policy": true
+  },
+  "last_sample": {
+    "position": [
+      -2016.6462240950964,
+      -1500.0000109848488,
+      58.149998774040824
+    ],
+    "velocity": 0.0,
+    "active": false,
+    "max_speed": 94.51499938964844,
+    "move_ignored": false,
+    "game_age": 0.33333349227905273
+  },
+  "materials": [
+    "<Object '/Game/Characters/Mannequins/Materials/Manny/MI_Manny_01_New.MI_Manny_01_New' (0x000001FE532CC000) Class 'MaterialInstanceConstant'>",
+    "<Object '/Game/Characters/Mannequins/Materials/Manny/MI_Manny_02_New.MI_Manny_02_New' (0x000001FE532CC800) Class 'MaterialInstanceConstant'>"
+  ],
+  "since": 435858.312,
+  "game_since": 13.80376036465168,
+  "stopped": [
+    -2373.4513256510795,
+    -1510.6194697395683,
+    58.14999949408926
+  ],
+  "npc_original": [
+    -1800.0,
+    -1500.0,
+    0.0
+  ],
+  "passed": true
+}

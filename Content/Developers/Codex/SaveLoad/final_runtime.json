@@ -1,0 +1,27 @@
+{
+  "phase": "confirmed_loading",
+  "since": 604978.015,
+  "checks": {
+    "file_readable_after_editor_restart": true,
+    "restart_load_started": true,
+    "restart_hero_and_wound": true,
+    "restart_quest_completed": true,
+    "changed_quest_rules_rejected": true,
+    "restored_rules_compatible": true,
+    "journal_prevents_save_and_load": true,
+    "third_person_selected": true,
+    "final_menu_open": true,
+    "final_overwrite_confirmation": true,
+    "confirmed_save_success": true,
+    "load_confirmation": true,
+    "cancel_load_keeps_paused_menu": true,
+    "third_person_restore": true,
+    "confirmed_load_gold": true,
+    "confirmed_load_unpaused": true,
+    "confirmed_load_controls": true,
+    "new_controller_shortcuts": true
+  },
+  "gold": 4846,
+  "view_arm": 230.0,
+  "passed": true
+}

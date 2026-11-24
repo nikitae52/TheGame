@@ -1,0 +1,35 @@
+{
+  "phase": "chase",
+  "since": 437298.671,
+  "checks": {
+    "old_npc_distance_no_longer_interacts": true,
+    "closer_npc_approach_accepted": true,
+    "shop_opens_only_after_closer_approach": true,
+    "temporary_pie_army_ready": true,
+    "enemy_still_detects_player": true,
+    "old_battle_distance_no_longer_triggers": true,
+    "smaller_battle_sphere_used_at_runtime": true,
+    "closer_enemy_really_starts_battle": true
+  },
+  "samples": [
+    {
+      "distance_cm": 127.37995817893147,
+      "enemy_speed": 149.99999822892505
+    },
+    {
+      "distance_cm": 77.37994735026928,
+      "enemy_speed": 149.99999951716785
+    },
+    {
+      "distance_cm": 71.31172717446657,
+      "enemy_speed": 150.0
+    },
+    {
+      "distance_cm": 56.31172695094915,
+      "enemy_speed": 0.0
+    }
+  ],
+  "game_since": 6.000004380941391,
+  "shop_open_distance_cm": 117.9948652822269,
+  "passed": true
+}

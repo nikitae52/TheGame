@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "widget": "/Game/Prototype/UI/ContextMenu/WBP_WorldContextMenu.WBP_WorldContextMenu",
+  "blueprint_mode": true
+}

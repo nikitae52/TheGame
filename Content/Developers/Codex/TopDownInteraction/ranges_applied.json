@@ -1,0 +1,49 @@
+{
+  "recruiter_radius": 120,
+  "battle_radius": 90,
+  "chase_acceptance": 20,
+  "blueprints": {
+    "/Game/Prototype/NPC/BP_RecruiterNPC": {
+      "component": "InterractionZone",
+      "radius": 120,
+      "errors": {
+        "UserConstructionScript": [],
+        "EventGraph": []
+      }
+    },
+    "/Game/Prototype/Encounters/BP_WorldEncounter": {
+      "component": "BattleTrigger",
+      "radius": 90,
+      "errors": {
+        "UserConstructionScript": [],
+        "EventGraph": []
+      }
+    }
+  },
+  "maps": {
+    "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground": [
+      {
+        "actor": "Navigation_Recruiter_Green",
+        "component": "InterractionZone",
+        "radius": 120.0
+      },
+      {
+        "actor": "Navigation_Encounter_Red",
+        "component": "BattleTrigger",
+        "radius": 90.0
+      }
+    ],
+    "/Game/Prototype/Maps/L_Exploration": [
+      {
+        "actor": "BP_RecruiterNPC",
+        "component": "InterractionZone",
+        "radius": 120.0
+      },
+      {
+        "actor": "BP_WorldEncounter",
+        "component": "BattleTrigger",
+        "radius": 90.0
+      }
+    ]
+  }
+}

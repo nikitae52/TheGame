@@ -1,0 +1,13 @@
+{
+  "asset": "/Game/Prototype/UI/ContextMenu/WBP_ContextMenuBase",
+  "errors": {
+    "GetActionButton": [],
+    "GetActionText": [],
+    "PositionPopup": [],
+    "OnPreviewKeyDown": [],
+    "OnMouseButtonDown": [],
+    "InitializeMenu": [],
+    "EventGraph": []
+  },
+  "designer_empty": true
+}

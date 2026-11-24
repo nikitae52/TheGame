@@ -1,4 +1,6 @@
 #include "TGIntroScreen.h"
+#include "TGCampaignSave.h"
+#include "TGSaveMenu.h"
 #include "TGIntroPromptWidget.h"
 #include "TGMainMenuWidget.h"
 #include "Engine/Canvas.h"
@@ -92,6 +94,7 @@ bool ATGIntroController::InputKey(const FInputKeyEventArgs& Params)
 }
 bool ATGIntroHUD::HandleMenuKey(FKey Key)
 {
+    if(const auto* Saves=UTGSaveMenuLibrary::GetPresenter(GetOwningPlayerController());Saves && Saves->IsMenuOpen())return false;
     return FadeStart<0 && MenuWidget && MenuWidget->HandleKey(Key);
 }
 void ATGIntroHUD::Accept()
@@ -99,6 +102,8 @@ void ATGIntroHUD::Accept()
     const float T = GetWorld()->GetTimeSeconds() - StartTime;
     if (FadeStart < 0 && T > .5f)
     {
+        if(bMenu)if(auto* Saves=GetGameInstance()->GetSubsystem<UTGCampaignSaveSubsystem>();Saves && !Saves->StartNewCampaign())return;
+        if(bMenu && MenuWidget)MenuWidget->SetIsEnabled(false);
         FadeStart = T;
         UE_LOG(LogTemp, Display, TEXT("INTRO: Input accepted; fading to %s"), bMenu ? TEXT("gameplay") : TEXT("main menu"));
     }
@@ -207,7 +212,7 @@ void ATGIntroHUD::DrawHUD()
         if (A>=1 && !bOpened)
         {
             bOpened = true;
-            UGameplayStatics::OpenLevel(this,bMenu ? FName(TEXT("/Game/TopDown/Lvl_TopDown")) : FName(TEXT("/Game/Intro/L_MainMenu")));
+            UGameplayStatics::OpenLevel(this,bMenu ? UTGCampaignSaveSubsystem::GetNewGameMap() : FName(TEXT("/Game/Intro/L_MainMenu")));
         }
     }
     // Deterministic second-screen captures, independent of shader warm-up and load time.

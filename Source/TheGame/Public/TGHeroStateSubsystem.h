@@ -105,11 +105,21 @@ public:
     /** Explicit new-game operation; never called when entering a map or resetting an encounter. */
     UFUNCTION(BlueprintCallable, Category="Hero State") void ResetToInitialState();
     UPROPERTY(BlueprintAssignable, Category="Hero State") FTGHeroStateChanged OnHeroStateChanged;
+    UPROPERTY(BlueprintAssignable, Category="Hero State") FTGHeroStateChanged OnCampaignReset;
+
+    UFUNCTION(BlueprintPure, Category="Hero State|Treasure")
+    bool HasCollectedTreasure(const FString& Key) const { return !Key.IsEmpty() && CollectedTreasures.Contains(Key); }
+    /** Gold and identity are committed together before notifying UI / gameplay observers. */
+    bool TryCollectTreasure(const FString& Key, int64 Gold);
+    void ExportCampaignState(FTGHeroState& Hero, TArray<FString>& Treasures) const;
+    bool ValidateCampaignState(const FTGHeroState& Hero, const TArray<FString>& Treasures, FString& Error) const;
+    void ApplyValidatedCampaignState(const FTGHeroState& Hero, const TArray<FString>& Treasures);
 
     const FUnitDataRow* FindUnitData(FName UnitId) const;
 
 private:
     UPROPERTY(Transient) FTGHeroState State;
+    UPROPERTY(Transient) TSet<FString> CollectedTreasures;
     UPROPERTY(Transient) TObjectPtr<UDataTable> UnitTable;
     UPROPERTY(Transient) FName BattleEncounter;
     UPROPERTY(Transient) TArray<FTGHeroArmyStack> BattleArmy;

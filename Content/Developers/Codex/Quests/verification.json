@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "checks": {
+    "authored_definitions_valid": true,
+    "empty_definition_rejected": true,
+    "empty_id_rejected": true,
+    "negative_reward_rejected": true,
+    "auto_start_needs_map": true,
+    "empty_objectives_rejected": true,
+    "empty_targets_rejected": true,
+    "duplicate_targets_rejected": true,
+    "target_without_map_rejected": true,
+    "target_without_id_rejected": true,
+    "duplicate_objective_ids_rejected": true,
+    "unique_live_target_Navigation_Playground_Encounter_02": true,
+    "correct_map_Navigation_Playground_Encounter_02": true,
+    "unique_live_target_Navigation_Playground_Encounter_03": true,
+    "correct_map_Navigation_Playground_Encounter_03": true,
+    "unique_live_target_Navigation_Playground_Encounter_04": true,
+    "correct_map_Navigation_Playground_Encounter_04": true,
+    "unique_live_target_Playground_Treasure_South": true,
+    "correct_map_Playground_Treasure_South": true,
+    "main_targets_exactly_three_new_encounters": true,
+    "side_target_is_south_cache": true,
+    "one_non_trading_villager": true,
+    "villager_offers_side_quest": true,
+    "villager_dialogue_valid": true,
+    "no_blueprint_errors": true,
+    "journal_live_text_wraps_to_actual_width": true,
+    "journal_checkpoint_intact": true,
+    "checkpoint_intact": true,
+    "runtime.json_passed": true,
+    "edge_cases.json_passed": true,
+    "authoring.json_passed": true,
+    "native_build_succeeded": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true
+  },
+  "blueprint_errors": {
+    "/Game/Prototype/NPC/BP_QuestVillager": {
+      "UserConstructionScript": [],
+      "EventGraph": []
+    },
+    "/Game/Prototype/NPC/BP_RecruiterNPC": {
+      "UserConstructionScript": [],
+      "EventGraph": []
+    },
+    "/Game/Prototype/UI/ContextMenu/WBP_NPCContextMenu": {
+      "EventGraph": []
+    },
+    "/Game/Prototype/UI/Dialogue/WBP_Dialogue": {
+      "EventGraph": []
+    },
+    "/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController": {
+      "UserConstructionScript": [],
+      "Should Use Touch Controls": [],
+      "ToggleExplorationView": [],
+      "ApplyExplorationViewInput": [],
+      "EventGraph": []
+    }
+  }
+}

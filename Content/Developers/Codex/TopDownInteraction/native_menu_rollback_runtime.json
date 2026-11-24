@@ -1,0 +1,53 @@
+{
+  "phase": "final_approach",
+  "since": 442377.953,
+  "checks": {
+    "rmb_opens_recruiter_context": true,
+    "selected_implementation_class_is_correct": true,
+    "designer_mode_matches_switch": true,
+    "recruiter_action_caption": true,
+    "opening_context_does_not_recruit": true,
+    "world_commands_blocked_under_context": true,
+    "action_button_exists": true,
+    "context_remains_open_while_choosing": true,
+    "dismiss_keeps_world_blocked_until_next_tick": true,
+    "dismiss_restores_input_without_world_click": true,
+    "hire_dispatch_is_deferred": true,
+    "hire_button_opens_recruitment": true,
+    "shop_close_has_no_context_lock_leak": true,
+    "another_modal_closes_context_first": true,
+    "external_modal_close_restores_world": true,
+    "v_closes_context_and_restores_third_person": true,
+    "navigation_ready_before_attack_selection": true,
+    "rmb_opens_attack_context": true,
+    "enemy_action_caption": true,
+    "opening_context_does_not_attack": true,
+    "selected_enemy_keeps_red_outline": true,
+    "dismissing_enemy_menu_does_not_attack": true,
+    "drag_does_not_open_context": true,
+    "camera_orbit_preserved": true,
+    "attack_dispatch_is_deferred": true,
+    "attack_button_queues_target_route": true,
+    "space_cancels_selected_attack": true,
+    "selected_attack_reaches_real_battle": true,
+    "army_locked_for_selected_attack": true
+  },
+  "last_navigation": {
+    "bUIBlocked": "False",
+    "bHasActiveMove": "False",
+    "PendingEnemy": "None",
+    "LastResult": "<TGClickMoveResult.ACCEPTED: 0>"
+  },
+  "game_since": 13.400008618831635,
+  "enemy_probe_position": [
+    1500.0,
+    -1800.0,
+    90.14999866485596
+  ],
+  "navigation_probe": "<Struct 'Vector' (0x0000024DABB20C90) {x: 1437.000000, y: -1800.000000, z: 10.000000}>",
+  "passed": true,
+  "screenshots": [
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\Saved\\Screenshots\\WindowsEditor\\ScreenShot00027.png",
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\Saved\\Screenshots\\WindowsEditor\\ScreenShot00028.png"
+  ]
+}

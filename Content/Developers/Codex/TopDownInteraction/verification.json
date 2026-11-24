@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "space_bound_to_stop": true,
+    "space_does_not_consume_character_input": true,
+    "rmb_press_bound_to_action": true,
+    "rmb_release_bound_to_action": true,
+    "hover_material_saved": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true,
+    "blueprint_without_errors": true,
+    "keyboard_uses_third_person_handler": true,
+    "custom_depth_stencil_enabled": true,
+    "enemy_has_hover_component": true,
+    "enemy_blueprint_without_errors": true
+  },
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "passed": true
+}

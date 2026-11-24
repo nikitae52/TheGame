@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WorkspaceBuild")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2abb388e0bbb88acb11cc9bddf00a55d290f5b2d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e7a19cf262502feca31fedd686650a3686d4430b")]
 [assembly: System.Reflection.AssemblyProductAttribute("WorkspaceBuild")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WorkspaceBuild")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

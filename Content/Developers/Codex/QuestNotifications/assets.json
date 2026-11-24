@@ -1,0 +1,9 @@
+{
+  "widget": "/Game/Prototype/UI/Quests/WBP_QuestNotification.WBP_QuestNotification",
+  "duration": 5,
+  "width": 540,
+  "language": "uk",
+  "blueprint_errors": {
+    "EventGraph": []
+  }
+}

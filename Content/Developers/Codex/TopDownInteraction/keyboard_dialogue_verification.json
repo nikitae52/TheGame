@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": {
+    "runtime_passed": true,
+    "keyboard_and_input_checks_passed": true,
+    "old_keyboard_hire_call_removed": true,
+    "no_graph_errors": true,
+    "talk_prompt_saved": true,
+    "controller_checkpoint_verified": true,
+    "original_prompt_backed_up": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true
+  },
+  "runtime_checks": 30
+}

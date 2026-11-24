@@ -1,0 +1,56 @@
+{
+  "phase": "finished",
+  "since": 552323.984,
+  "checks": {
+    "topdown_e_does_not_open_dialogue": true,
+    "cannot_open_dialogue_from_distance": true,
+    "talk_button_delegate_bound": true,
+    "talk_dispatch_deferred": true,
+    "talk_queues_complete_path": true,
+    "space_cancels_pending_talk": true,
+    "cancelled_talk_stays_stopped": true,
+    "dialogue_opens_only_after_arrival": true,
+    "dialogue_has_authored_entry": true,
+    "dialogue_has_three_answers": true,
+    "dialogue_blocks_world_commands": true,
+    "invalid_answer_has_no_effect": true,
+    "talk_does_not_open_shop": true,
+    "answer_button_delegate_bound": true,
+    "answer_changes_node": true,
+    "old_answer_cannot_act_on_new_node": true,
+    "answer_can_return_to_entry": true,
+    "dialogue_hire_opens_existing_shop": true,
+    "conversation_has_no_economy_side_effect": true,
+    "shop_handoff_restores_world_input": true,
+    "goodbye_defers_input_restore": true,
+    "goodbye_restores_world_input": true,
+    "close_button_restores_world_input": true,
+    "lost_speaker_closes_dialogue": true,
+    "third_person_has_nearby_recruiter": true,
+    "third_person_e_opens_same_dialogue": true,
+    "third_person_e_does_not_open_shop": true,
+    "third_person_cursor_and_input_restored": true,
+    "leaving_zone_clears_recruiter_reference": true,
+    "third_person_e_outside_zone_does_nothing": true
+  },
+  "game_since": 32.860900193452835,
+  "baseline_input": {
+    "move_ignored": false,
+    "look_ignored": true
+  },
+  "after_talk": "target_lost",
+  "stopped_location": [
+    -2300.0,
+    -1500.0
+  ],
+  "gold_before": 2500,
+  "input_debug": {
+    "ui_blocked": false,
+    "move_ignored": false,
+    "look_ignored": false
+  },
+  "passed": true,
+  "screenshots": [
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\Saved\\Screenshots\\WindowsEditor\\ScreenShot00070.png"
+  ]
+}

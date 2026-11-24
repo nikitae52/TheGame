@@ -1,0 +1,35 @@
+{
+  "phase": "back_third",
+  "since": 438389.875,
+  "checks": {
+    "third_person_keyboard_prompt_visible": true,
+    "near_recruiter_reference_exists": true,
+    "third_person_e_still_opens_recruitment": true,
+    "topdown_hides_old_keyboard_prompt": true,
+    "topdown_e_does_not_open_recruitment": true,
+    "recruiter_hover_label_visible": true,
+    "topdown_rmb_still_opens_recruitment": true,
+    "modal_hides_hover_label": true,
+    "real_cursor_trace_hovers_enemy": true,
+    "enemy_highlight_component_active": true,
+    "outline_volume_has_visible_pawn_owner": true,
+    "enemy_meshes_use_red_outline_stencil": true,
+    "enemy_does_not_show_recruiter_label": true,
+    "leaving_enemy_restores_custom_depth": true,
+    "enemy_can_be_hovered_again": true,
+    "modal_clears_enemy_outline": true,
+    "third_person_has_no_enemy_outline": true
+  },
+  "enemy_depth_before": {
+    "CharacterMesh0": [
+      false,
+      0
+    ]
+  },
+  "game_since": 13.801421348005533,
+  "passed": true,
+  "screenshots": [
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\Saved\\Screenshots\\WindowsEditor\\ScreenShot00016.png",
+    "C:\\Users\\Orsted\\Documents\\Unreal Projects\\FriendGame\\Saved\\Screenshots\\WindowsEditor\\ScreenShot00017.png"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "phase": "walking",
+  "since": 551542.687,
+  "checks": {
+    "unknown_quest_cannot_accept": true,
+    "different_asset_with_same_id_rejected": true,
+    "invalid_definition_rejected": true,
+    "target_can_be_dug_before_acceptance": true,
+    "dig_does_not_accept_side_quest": true,
+    "early_treasure_dialogue_opens": true,
+    "already_dug_target_immediately_ready": true,
+    "overflow_keeps_quest_ready": true,
+    "reward_can_retry_after_overflow": true,
+    "overflow_retry_cannot_duplicate_reward": true,
+    "new_campaign_resets_quest_states": true,
+    "new_campaign_resets_treasure": true,
+    "topdown_rejects_keyboard_dialogue": true,
+    "npc_inside_topdown_view": true,
+    "ordinary_npc_hovered": true,
+    "rmb_opens_own_npc_designer": true,
+    "rmb_does_not_immediately_talk": true,
+    "npc_menu_has_talk_caption": true,
+    "npc_menu_talk_opens_dialogue": true,
+    "real_answer_buttons_accept_quest": true,
+    "ordinary_npc_approach_queues": true,
+    "space_cancels_ordinary_npc_approach": true,
+    "ordinary_npc_approach_can_restart": true,
+    "approach_opens_only_inside_zone": true,
+    "approach_finishes_pending_command": true
+  },
+  "game_since": 14.756966542452574,
+  "menu_debug": {
+    "menu": "/Game/Prototype/UI/ContextMenu/WBP_NPCContextMenu.WBP_NPCContextMenu_C",
+    "configured_class": "<Object '/Game/Prototype/UI/ContextMenu/WBP_NPCContextMenu.WBP_NPCContextMenu_C' (0x000001F003028000) Class 'WidgetBlueprintGeneratedClass'>",
+    "hovered": "<Object '/Game/Prototype/NavigationTest/Maps/UEDPIE_0_L_NavigationPlayground.L_NavigationPlayground:PersistentLevel.BP_QuestVillager_C_0' (0x000001F0A6B30000) Class 'BP_QuestVillager_C'>",
+    "target": "<Object '/Game/Prototype/NavigationTest/Maps/UEDPIE_0_L_NavigationPlayground.L_NavigationPlayground:PersistentLevel.BP_QuestVillager_C_0' (0x000001F0A6B30000) Class 'BP_QuestVillager_C'>",
+    "trace": "<Struct 'HitResult' (0x000001F091766900) {}>"
+  },
+  "passed": true
+}

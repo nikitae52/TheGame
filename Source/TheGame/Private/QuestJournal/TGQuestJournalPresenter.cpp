@@ -1,6 +1,8 @@
 #include "QuestJournal/TGQuestJournalPresenter.h"
 
 #include "TGPlayerController.h"
+#include "TGQuest.h"
+#include "Engine/GameInstance.h"
 #include "TGExplorationHUDSubsystem.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -57,6 +59,10 @@ UTGQuestJournalWidget* UTGQuestJournalPresenter::OpenJournal()
     Journal->OnCloseRequested.AddUniqueDynamic(this,&ThisClass::HandleCloseRequested);
     Journal->AddToPlayerScreen(9000);
     InputState.CaptureAndLock(PC,Journal);
+    Journal->OnShowCompletedChanged.AddUniqueDynamic(this,&ThisClass::ChangeCompletedFilter);
+    if(auto* Quests=GetWorld()->GetGameInstance()->GetSubsystem<UTGQuestSubsystem>())
+        Quests->OnQuestsChanged.AddUniqueDynamic(this,&ThisClass::RefreshQuests);
+    RefreshQuests();
     OnJournalOpened.Broadcast(Journal);
     return Journal;
 }
@@ -68,6 +74,9 @@ void UTGQuestJournalPresenter::CloseJournal()
     bClosing=true;
     auto* ClosingJournal=Journal.Get();Journal=nullptr;
     ClosingJournal->OnCloseRequested.RemoveDynamic(this,&ThisClass::HandleCloseRequested);
+    ClosingJournal->OnShowCompletedChanged.RemoveDynamic(this,&ThisClass::ChangeCompletedFilter);
+    if(auto* World=GetWorld())if(auto* GI=World->GetGameInstance())
+        if(auto* Quests=GI->GetSubsystem<UTGQuestSubsystem>())Quests->OnQuestsChanged.RemoveDynamic(this,&ThisClass::RefreshQuests);
     ClosingJournal->RemoveFromParent();
     // Keep UIOnly until the closing mouse-up has completed its route. No click-through.
     if(auto* World=InputState.GetWorld())RestoreTimer=World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this,&ThisClass::RestoreInput));
@@ -80,6 +89,19 @@ void UTGQuestJournalPresenter::RestoreInput()
     const bool WasClosing=bClosing;
     bClosing=false;
     if(WasClosing)OnJournalClosed.Broadcast();
+}
+
+void UTGQuestJournalPresenter::ChangeCompletedFilter(bool bChecked) { bShowCompleted=bChecked;RefreshQuests(); }
+void UTGQuestJournalPresenter::RefreshQuests()
+{
+    if(!Journal || !GetWorld())return;
+    if(auto* Quests=GetWorld()->GetGameInstance()->GetSubsystem<UTGQuestSubsystem>())
+    {
+        const FName Selected=Journal->SelectedQuestId;
+        const auto Entries=Quests->GetJournalEntries(bShowCompleted);
+        Journal->SetQuestEntries(Entries);Journal->SetShowCompletedChecked(bShowCompleted);
+        if(!Journal->SetSelectedQuestId(Selected) && !Entries.IsEmpty())Journal->SetSelectedQuestId(Entries[0].QuestId);
+    }
 }
 void UTGQuestJournalPresenter::CloseForTravel()
 {

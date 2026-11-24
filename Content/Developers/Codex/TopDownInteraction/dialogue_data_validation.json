@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": {
+    "authored_recruiter_graph_valid": true,
+    "empty_graph_rejected": true,
+    "missing_transition_rejected": true,
+    "intentional_loop_allowed": true,
+    "duplicate_ids_rejected": true,
+    "empty_line_rejected": true,
+    "empty_answer_rejected": true,
+    "terminal_node_with_close_button_allowed": true,
+    "missing_entry_rejected": true
+  }
+}
