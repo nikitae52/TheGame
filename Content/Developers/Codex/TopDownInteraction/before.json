@@ -1,0 +1,69 @@
+{
+  "map": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "dirty_maps": [],
+  "dirty_content": [],
+  "recruiters": [
+    {
+      "name": "BP_RecruiterNPC_C_0",
+      "location": "<Struct 'Vector' (0x000002909F3DDAF0) {x: -1800.000000, y: -1500.000000, z: 0.000000}>",
+      "components": [
+        {
+          "name": "BillboardComponent_1",
+          "type": "BillboardComponent",
+          "visibility": "<CollisionResponseType.ECR_IGNORE: 0>",
+          "bounds": "",
+          "profile": "NoCollision"
+        },
+        {
+          "name": "NPCMesh",
+          "type": "SkeletalMeshComponent",
+          "visibility": "<CollisionResponseType.ECR_IGNORE: 0>",
+          "bounds": "",
+          "profile": "NoCollision"
+        },
+        {
+          "name": "head",
+          "type": "SkeletalMeshComponent",
+          "visibility": "<CollisionResponseType.ECR_IGNORE: 0>",
+          "bounds": "",
+          "profile": "NoCollision"
+        },
+        {
+          "name": "body_colision",
+          "type": "CapsuleComponent",
+          "visibility": "<CollisionResponseType.ECR_OVERLAP: 1>",
+          "bounds": "",
+          "profile": "Custom"
+        },
+        {
+          "name": "InterractionZone",
+          "type": "SphereComponent",
+          "visibility": "<CollisionResponseType.ECR_IGNORE: 0>",
+          "bounds": "",
+          "profile": "Custom"
+        },
+        {
+          "name": "InterractionPromt",
+          "type": "WidgetComponent",
+          "visibility": "<CollisionResponseType.ECR_BLOCK: 2>",
+          "bounds": "",
+          "profile": "UI"
+        }
+      ]
+    }
+  ],
+  "input_nodes": [
+    {
+      "name": "K2Node_InputKey_5",
+      "title": "Right Mouse Button"
+    },
+    {
+      "name": "K2Node_CallFunction_12",
+      "title": "BeginOrbit"
+    },
+    {
+      "name": "K2Node_CallFunction_13",
+      "title": "EndOrbit"
+    }
+  ]
+}

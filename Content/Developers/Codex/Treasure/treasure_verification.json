@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "test_map_has_two_treasures": true,
+    "unique_stable_ids": true,
+    "gold_rewards_configured": true,
+    "placed_treasures_inherit_authored_materials": true,
+    "effects_do_not_block_world": true,
+    "editable_designer_saved": true,
+    "coin_image_has_persistent_size_constraint": true,
+    "no_blueprint_errors": true,
+    "checkpoint_integrity": true,
+    "original_shovel_designer_unchanged": true,
+    "native_build_succeeded": true,
+    "treasure_runtime_passed": true,
+    "dialogue_hire_and_e_regression_passed": true,
+    "no_dirty_maps": true,
+    "no_dirty_assets": true
+  },
+  "passed": true,
+  "errors": {
+    "WBP_TreasureFound": {
+      "EventGraph": []
+    },
+    "BP_BuriedTreasure": {
+      "UserConstructionScript": [],
+      "EventGraph": []
+    }
+  },
+  "runtime_checks": 31,
+  "dialogue_checks": 30,
+  "designer_controls": [
+    "Body",
+    "Btn_Close",
+    "CoinScale",
+    "CoinSize",
+    "Content",
+    "Frame",
+    "Image_Coins",
+    "Shade",
+    "Text_Close",
+    "Text_Reward",
+    "Text_Title",
+    "TitleSize",
+    "TreasureRoot"
+  ]
+}

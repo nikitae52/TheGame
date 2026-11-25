@@ -1,0 +1,10 @@
+{
+  "status": "<BlueprintStatus.BS_UP_TO_DATE: 3>",
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  }
+}

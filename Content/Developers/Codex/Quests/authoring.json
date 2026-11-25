@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": {
+    "empty_does_not_change_targets": true,
+    "duplicate_does_not_change_targets": true,
+    "wrong_type_does_not_change_targets": true,
+    "selected_actors_capture_exact_ids": true,
+    "selected_actors_capture_correct_map": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "blueprint": "/Game/Prototype/Treasure/BP_BuriedTreasure.BP_BuriedTreasure",
+  "result_widget": "/Game/Prototype/UI/Treasure/WBP_TreasureFound.WBP_TreasureFound",
+  "placements": [
+    {
+      "id": "Playground_Treasure_Start",
+      "position": [
+        -2200,
+        -1900,
+        0
+      ],
+      "gold": 250
+    },
+    {
+      "id": "Playground_Treasure_South",
+      "position": [
+        -800,
+        -1600,
+        0
+      ],
+      "gold": 500
+    }
+  ],
+  "ui_errors": {
+    "EventGraph": []
+  }
+}

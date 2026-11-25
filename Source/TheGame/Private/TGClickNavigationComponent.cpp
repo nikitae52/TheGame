@@ -1,6 +1,13 @@
 #include "TGClickNavigationComponent.h"
 
 #include "JRPGPrototype.h"
+#include "TGRecruiter.h"
+#include "TGDialogue.h"
+#include "TGEnemyHoverComponent.h"
+#include "TGHeroStateSubsystem.h"
+#include "Engine/Engine.h"
+#include "TGExplorationHUDSubsystem.h"
+#include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -181,6 +188,10 @@ ETGClickMoveResult UTGClickNavigationComponent::TryMoveToLocationWithPace(FVecto
     const FAIRequestID NewRequest = PathFollowing->RequestMove(Request, Result.Path);
     if (!NewRequest.IsValid()) return Reject(ETGClickMoveResult::MovementUnavailable, &WorldLocation);
     ActiveRequest = NewRequest;
+    PendingRecruiter.Reset();
+    PendingDialogueNPC.Reset();
+    bPendingRecruiterDialogue = false;
+    PendingEnemy.Reset();
     bWalkToDestination = bWalk;
     CurrentDestination = Goal.Location;
     bHasActiveMove = true;
@@ -191,11 +202,143 @@ ETGClickMoveResult UTGClickNavigationComponent::TryMoveToLocationWithPace(FVecto
 
 void UTGClickNavigationComponent::CancelClickMovement()
 {
+    PendingRecruiter.Reset();
+    PendingDialogueNPC.Reset();
+    bPendingRecruiterDialogue = false;
+    PendingEnemy.Reset();
+    const bool bWasMoving = bHasActiveMove;
     if (PathFollowing && bHasActiveMove)
         PathFollowing->AbortMove(*this, FPathFollowingResultFlags::ForcedScript, ActiveRequest);
     bHasActiveMove = false;
     ActiveRequest = FAIRequestID::InvalidRequest;
+    if (bWasMoving)
+    {
+        auto* PC = GetPlayerController();
+        if (auto* Hero = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr)
+        {
+            // Acceleration-based path following may have queued input earlier this frame.
+            Hero->ConsumeMovementInputVector();
+            Hero->GetCharacterMovement()->StopMovementImmediately();
+        }
+    }
     if (IsValid(DestinationMarker)) DestinationMarker->SetActorHiddenInGame(true);
+}
+
+void UTGClickNavigationComponent::StopCurrentAction()
+{
+    if (!bNavigationEnabled || IsWorldInputBlocked()) return;
+    CancelClickMovement();
+    if (auto* PC = GetPlayerController())
+    {
+        PC->StopMovement();
+        if (auto* Hero = Cast<ACharacter>(PC->GetPawn()))
+        {
+            Hero->ConsumeMovementInputVector();
+            Hero->GetCharacterMovement()->StopMovementImmediately();
+        }
+    }
+    if (IsValid(RejectionMarker)) RejectionMarker->SetActorHiddenInGame(true);
+}
+
+bool UTGClickNavigationComponent::TryInteractWithRecruiter(ATGRecruiter* Recruiter)
+{
+    return TryApproachRecruiter(Recruiter, false);
+}
+
+bool UTGClickNavigationComponent::TryTalkToRecruiter(ATGRecruiter* Recruiter)
+{
+    return TryApproachRecruiter(Recruiter, true);
+}
+
+bool UTGClickNavigationComponent::TryTalkToNPC(ATGInteractionNPC* NPC) { return TryApproachRecruiter(NPC,true); }
+
+bool UTGClickNavigationComponent::TryApproachRecruiter(ATGInteractionNPC* Recruiter, bool bDialogue)
+{
+    auto* PC = GetPlayerController();
+    APawn* Hero = PC ? PC->GetPawn() : nullptr;
+    if (!bNavigationEnabled || IsWorldInputBlocked() || !Hero || !IsValid(Recruiter)
+        || Recruiter->GetWorld() != GetWorld() || (!bDialogue && (!Cast<ATGRecruiter>(Recruiter) || !Cast<ATGRecruiter>(Recruiter)->bTradingEnabled))) return false;
+    FString Error;
+    if (bDialogue && (!Recruiter->Dialogue || !Recruiter->DialogueWidgetClass
+        || !Recruiter->Dialogue->ValidateDialogue(Error))) return false;
+    if (Recruiter->IsInInteractionRange(Hero))
+    {
+        StopCurrentAction();
+        if (auto* HUD = UTGExplorationHUDLibrary::GetPresenter(PC))
+            return bDialogue ? HUD->OpenDialogue(Recruiter) : HUD->OpenRecruitment(Recruiter);
+        return false;
+    }
+    const auto* Zone = Recruiter->GetInteractionZone();
+    if (!Zone) return false;
+    const FVector Center = Zone->GetComponentLocation();
+    // Stay comfortably inside the overlap, outside the NPC body, and use only complete paths.
+    const float Radius = Zone->GetScaledSphereRadius() * 0.7f;
+    TArray<FVector> Candidates;
+    for (int32 Index = 0; Index < 16; ++Index)
+    {
+        const float Angle = 2 * PI * Index / 16;
+        Candidates.Add(FVector(Center.X + Radius * FMath::Cos(Angle),
+            Center.Y + Radius * FMath::Sin(Angle), Recruiter->GetActorLocation().Z));
+    }
+    Candidates.Sort([Hero](const FVector& A, const FVector& B)
+        { return FVector::DistSquared2D(Hero->GetActorLocation(), A) < FVector::DistSquared2D(Hero->GetActorLocation(), B); });
+    for (const FVector& Candidate : Candidates)
+    {
+        if (TryMoveToLocation(Candidate) == ETGClickMoveResult::Accepted && bHasActiveMove)
+        {
+            PendingRecruiter = Cast<ATGRecruiter>(Recruiter);
+            PendingDialogueNPC = bDialogue ? Recruiter : nullptr;
+            bPendingRecruiterDialogue = bDialogue;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool UTGClickNavigationComponent::TryAttackEnemy(AActor* Enemy)
+{
+    auto* PC = GetPlayerController();
+    APawn* Hero = PC ? PC->GetPawn() : nullptr;
+    auto* Target = IsValid(Enemy) ? Enemy->FindComponentByClass<UTGEnemyHoverComponent>() : nullptr;
+    if (!bNavigationEnabled || IsWorldInputBlocked() || !Hero || !Target
+        || Enemy->GetWorld() != GetWorld() || !Target->CanBeAttacked()) return false;
+    const auto* State = UTGHeroStateLibrary::GetHeroState(this);
+    if (!State || State->GetArmy().IsEmpty())
+    {
+        if (GEngine) GEngine->AddOnScreenDebugMessage(0x54474152, 5.f, FColor::Orange,
+            TEXT("Для нападения нужен хотя бы один отряд. Наймите войска у рекрутера."));
+        return false;
+    }
+    auto* Zone = Target->GetBattleTrigger();
+    if (Zone->IsOverlappingActor(Hero))
+    {
+        StopCurrentAction();
+        return Target->TryStartBattle(PC);
+    }
+
+    const FVector Center = Zone->GetComponentLocation();
+    const auto* EnemyPawn = Cast<APawn>(Enemy);
+    const double GroundZ = EnemyPawn ? EnemyPawn->GetNavAgentLocation().Z : Enemy->GetActorLocation().Z;
+    const float Radius = Zone->GetScaledSphereRadius() * 0.7f;
+    TArray<FVector> Candidates;
+    for (int32 Index = 0; Index < 16; ++Index)
+    {
+        const float Angle = 2 * PI * Index / 16;
+        Candidates.Add(FVector(Center.X + Radius * FMath::Cos(Angle),
+            Center.Y + Radius * FMath::Sin(Angle), GroundZ));
+    }
+    Candidates.Sort([Hero](const FVector& A, const FVector& B)
+        { return FVector::DistSquared2D(Hero->GetActorLocation(), A) < FVector::DistSquared2D(Hero->GetActorLocation(), B); });
+    for (const FVector& Candidate : Candidates)
+        if (TryMoveToLocation(Candidate) == ETGClickMoveResult::Accepted && bHasActiveMove)
+        {
+            PendingEnemy = Enemy;
+            LastAttackTargetLocation = Enemy->GetActorLocation();
+            NextAttackRepathTime = GetWorld()->GetTimeSeconds() + 0.35;
+            if (IsValid(RejectionMarker)) RejectionMarker->SetActorHiddenInGame(true);
+            return true;
+        }
+    return false;
 }
 
 void UTGClickNavigationComponent::HandleMoveFinished(FAIRequestID RequestID, const FPathFollowingResult& Result)
@@ -245,6 +388,46 @@ void UTGClickNavigationComponent::TickComponent(float DeltaTime, ELevelTick Tick
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
     if (IsValid(RejectionMarker) && GetWorld()->GetTimeSeconds() >= RejectionExpiry)
         RejectionMarker->SetActorHiddenInGame(true);
+    if (PendingEnemy.IsStale() || PendingRecruiter.IsStale() || PendingDialogueNPC.IsStale()) CancelClickMovement();
+    if (PendingEnemy.IsValid())
+    {
+        AActor* Enemy = PendingEnemy.Get();
+        auto* Target = Enemy->FindComponentByClass<UTGEnemyHoverComponent>();
+        auto* PC = GetPlayerController();
+        if (!bNavigationEnabled || IsWorldInputBlocked() || !PC || !PC->GetPawn()
+            || !Target || !Target->CanBeAttacked())
+            CancelClickMovement();
+        else if (Target->GetBattleTrigger()->IsOverlappingActor(PC->GetPawn()))
+        {
+            StopCurrentAction();
+            Target->TryStartBattle(PC);
+        }
+        else if (GetWorld()->GetTimeSeconds() >= NextAttackRepathTime
+            && (!bHasActiveMove || FVector::DistSquared2D(LastAttackTargetLocation, Enemy->GetActorLocation()) > FMath::Square(60.0)))
+        {
+            // Validate a new complete path when the selected enemy changes position.
+            if (!TryAttackEnemy(Enemy)) CancelClickMovement();
+        }
+    }
+    if (PendingRecruiter.IsValid() || PendingDialogueNPC.IsValid())
+    {
+        ATGInteractionNPC* Recruiter = PendingDialogueNPC.IsValid() ? PendingDialogueNPC.Get() : PendingRecruiter.Get();
+        const auto* Trader=Cast<ATGRecruiter>(Recruiter);
+        auto* PC = GetPlayerController();
+        if (!bNavigationEnabled || IsWorldInputBlocked() || (!bPendingRecruiterDialogue && (!Trader || !Trader->bTradingEnabled)) || !PC || !PC->GetPawn())
+            CancelClickMovement();
+        else if (Recruiter->IsInInteractionRange(PC->GetPawn()))
+        {
+            const bool bDialogue = bPendingRecruiterDialogue;
+            StopCurrentAction();
+            if (auto* HUD = UTGExplorationHUDLibrary::GetPresenter(PC))
+            {
+                if (bDialogue) HUD->OpenDialogue(Recruiter);
+                else HUD->OpenRecruitment(Recruiter);
+            }
+        }
+        else if (!bHasActiveMove) { PendingRecruiter.Reset(); PendingDialogueNPC.Reset(); bPendingRecruiterDialogue = false; }
+    }
     if (!bHasActiveMove) return;
     const UJRPGPrototypeGameInstance* GI = GetWorld()->GetGameInstance<UJRPGPrototypeGameInstance>();
     const FNavPathSharedPtr Path = PathFollowing ? PathFollowing->GetPath() : nullptr;

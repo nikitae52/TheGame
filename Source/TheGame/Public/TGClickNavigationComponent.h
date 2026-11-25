@@ -11,6 +11,8 @@ class AStaticMeshActor;
 class UMaterialInterface;
 class UPathFollowingComponent;
 class UStaticMesh;
+class ATGRecruiter;
+class ATGInteractionNPC;
 struct FPathFollowingResult;
 
 UENUM(BlueprintType)
@@ -54,6 +56,30 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Exploration|Navigation")
     void CancelClickMovement();
+
+    /** Space: cancel the route and any interaction queued at its end. Top-down only. */
+    UFUNCTION(BlueprintCallable, Category="Exploration|Navigation")
+    void StopCurrentAction();
+
+    UFUNCTION(BlueprintCallable, Category="Exploration|Interaction")
+    bool TryInteractWithRecruiter(ATGRecruiter* Recruiter);
+
+    UFUNCTION(BlueprintCallable, Category="Exploration|Dialogue")
+    bool TryTalkToRecruiter(ATGRecruiter* Recruiter);
+    UFUNCTION(BlueprintCallable, Category="Exploration|Dialogue") bool TryTalkToNPC(ATGInteractionNPC* NPC);
+    UPROPERTY(BlueprintReadOnly, Category="Exploration|Dialogue") TWeakObjectPtr<ATGInteractionNPC> PendingDialogueNPC;
+
+    UPROPERTY(BlueprintReadOnly, Category="Exploration|Interaction")
+    TWeakObjectPtr<ATGRecruiter> PendingRecruiter;
+
+    UPROPERTY(BlueprintReadOnly, Category="Exploration|Dialogue")
+    bool bPendingRecruiterDialogue = false;
+
+    UFUNCTION(BlueprintCallable, Category="Exploration|Interaction")
+    bool TryAttackEnemy(AActor* Enemy);
+
+    UPROPERTY(BlueprintReadOnly, Category="Exploration|Interaction")
+    TWeakObjectPtr<AActor> PendingEnemy;
 
     /** Gate locomotion input without disabling acceleration-based path following. */
     UFUNCTION(BlueprintPure, Category="Exploration|Navigation")
@@ -114,9 +140,12 @@ private:
 
     FAIRequestID ActiveRequest = FAIRequestID::InvalidRequest;
     double RejectionExpiry = 0.0;
+    double NextAttackRepathTime = 0.0;
+    FVector LastAttackTargetLocation = FVector::ZeroVector;
 
     APlayerController* GetPlayerController() const;
     bool EnsurePathFollowing();
+    bool TryApproachRecruiter(ATGInteractionNPC* Recruiter, bool bDialogue);
     bool IsPointerOverGameViewport() const;
     bool IsWorldInputBlocked() const;
     ETGClickMoveResult Reject(ETGClickMoveResult Reason, const FVector* Location = nullptr);

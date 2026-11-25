@@ -21,8 +21,10 @@ void UTGHeroStateSubsystem::ResetToInitialState()
 {
     if(IsArmyBattleLocked())return;
     State=FTGHeroState();
+    CollectedTreasures.Reset();
     State.Gold=FMath::Max(int64(0),InitialGold);
     State.Leadership=FMath::Max(0,InitialLeadership);
+    OnCampaignReset.Broadcast();
     OnHeroStateChanged.Broadcast();
 }
 
@@ -68,6 +70,16 @@ ETGHeroStateResult UTGHeroStateSubsystem::TryChangeGold(int64 Delta)
     if(Delta>0&&State.Gold>MAX_int64-Delta)return ETGHeroStateResult::GoldOverflow;
     if(Delta!=0){State.Gold+=Delta;OnHeroStateChanged.Broadcast();}
     return ETGHeroStateResult::Success;
+}
+
+bool UTGHeroStateSubsystem::TryCollectTreasure(const FString& Key, int64 Gold)
+{
+    if (Key.IsEmpty() || Gold <= 0 || IsArmyBattleLocked() || CollectedTreasures.Contains(Key)
+        || State.Gold > MAX_int64-Gold) return false;
+    CollectedTreasures.Add(Key);
+    State.Gold += Gold;
+    OnHeroStateChanged.Broadcast();
+    return true;
 }
 
 ETGHeroStateResult UTGHeroStateSubsystem::TrySetLeadership(int32 Leadership)
@@ -242,3 +254,32 @@ UTGHeroStateSubsystem* UTGHeroStateLibrary::GetHeroState(const UObject* WorldCon
     auto* GI=UGameplayStatics::GetGameInstance(WorldContextObject);
     return GI?GI->GetSubsystem<UTGHeroStateSubsystem>():nullptr;
 }
+
+void UTGHeroStateSubsystem::ExportCampaignState(FTGHeroState& Hero,TArray<FString>& Treasures) const
+{ Hero=State;Treasures=CollectedTreasures.Array();Treasures.Sort(); }
+bool UTGHeroStateSubsystem::ValidateCampaignState(const FTGHeroState& Hero,const TArray<FString>& Treasures,FString& Error) const
+{
+    if(Hero.Gold<0 || Hero.Leadership<0 || Hero.Army.Num()>MaxArmySlots || Treasures.Num()>10000)
+    {Error=TEXT("Invalid hero totals.");return false;}
+    TSet<FName> Squads,Types;
+    for(const auto& Stack:Hero.Army)
+    {
+        const auto* Row=FindUnitData(Stack.UnitId);
+        if(!Row || Stack.SquadId.IsNone() || Squads.Contains(Stack.SquadId) || Types.Contains(Stack.UnitId)
+            || Stack.Count<=0 || Stack.Count>CapacityAtLeadership(*Row,Hero.Leadership)
+            || Stack.WoundedUnitHealth<0 || Stack.WoundedUnitHealth>=Row->MaxHealth)
+        {Error=TEXT("Invalid campaign army.");return false;}
+        Squads.Add(Stack.SquadId);Types.Add(Stack.UnitId);
+    }
+    TSet<FString> Keys;
+    for(const auto& Key:Treasures)
+    {
+        FString Map,Id;
+        if(Key.Len()>512 || !Key.Split(TEXT(":"),&Map,&Id) || !Map.StartsWith(TEXT("/Game/")) || Id.IsEmpty() || Keys.Contains(Key))
+        {Error=TEXT("Invalid treasure ledger.");return false;}
+        Keys.Add(Key);
+    }
+    return true;
+}
+void UTGHeroStateSubsystem::ApplyValidatedCampaignState(const FTGHeroState& Hero,const TArray<FString>& Treasures)
+{ State=Hero;CollectedTreasures=TSet<FString>(Treasures);CancelBattleSnapshot(); }

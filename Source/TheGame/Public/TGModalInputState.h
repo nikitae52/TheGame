@@ -10,7 +10,7 @@ class SWidget;
 /** One modal input lease. Restores only the locks and navigation policy it changed. */
 struct THEGAME_API FTGModalInputState
 {
-    void CaptureAndLock(APlayerController* PC, UUserWidget* FocusWidget);
+    void CaptureAndLock(APlayerController* PC, UUserWidget* FocusWidget, bool bGameAndUI = false);
     void Restore();
     UWorld* GetWorld() const { return World.Get(); }
 

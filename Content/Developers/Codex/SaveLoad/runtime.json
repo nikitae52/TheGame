@@ -1,0 +1,84 @@
+{
+  "phase": "roundtrip_loading",
+  "since": 604473.109,
+  "checks": {
+    "initial_can_save": true,
+    "four_menu_slots": true,
+    "unsafe_slot_rejected": true,
+    "army_fixture": true,
+    "shortcut_component_attached": true,
+    "side_accept": true,
+    "collect_target_treasure": true,
+    "save_blocked_by_modal": true,
+    "side_turn_in": true,
+    "battle_save_blocked": true,
+    "battle_load_blocked": true,
+    "real_battle_wound": true,
+    "battle_victory_fact": true,
+    "ready_to_save": true,
+    "snapshot_disk_write": true,
+    "metadata_loadable": true,
+    "menu_open": true,
+    "menu_pauses_and_blocks": true,
+    "ukrainian_title": true,
+    "manual_slot_written": true,
+    "overwrite_requires_confirm": true,
+    "confirmation_locks_selection": true,
+    "cancel_preserves_file": true,
+    "close_releases_pause_and_input": true,
+    "quicksave_handler_writes": true,
+    "backup_first_save": true,
+    "backup_second_save": true,
+    "backup_file_exists": true,
+    "crc_corruption_falls_back": true,
+    "corrupt_load_rejected": true,
+    "failed_write_preserves_save": true,
+    "backup_load_accepted": true,
+    "busy_rejects_second_load": true,
+    "backup_restored_previous_gold": true,
+    "roundtrip_accepted": true,
+    "roundtrip_gold": true,
+    "roundtrip_leadership": true,
+    "roundtrip_army": true,
+    "roundtrip_main": true,
+    "roundtrip_side": true,
+    "roundtrip_treasures": true,
+    "roundtrip_defeated": true,
+    "roundtrip_topdown": true,
+    "roundtrip_arm": true,
+    "roundtrip_position": true,
+    "defeated_actor_absent": true,
+    "completed_reward_not_repeated": true,
+    "load_does_not_replay_notification": true,
+    "loaded_controls_unblocked": true,
+    "completed_campaign_disk": true
+  },
+  "expected": {
+    "gold": 4823,
+    "leadership": 200,
+    "army": [
+      {
+        "squad": "Hero_C21C9BF844E10621DC97448DEAC0477B",
+        "unit": "Human_Guard",
+        "count": 2,
+        "hp": 24
+      }
+    ],
+    "main": "<TGQuestStatus.ACTIVE: 2>",
+    "side": "<TGQuestStatus.COMPLETED: 4>",
+    "treasures": [
+      "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground:Playground_Treasure_South"
+    ],
+    "defeated": [
+      "Navigation_Playground_Encounter_02"
+    ],
+    "location": [
+      -2350.0,
+      -1850.0,
+      58.149999141693115
+    ],
+    "topdown": true,
+    "arm": 1340.0
+  },
+  "passed": true
+}

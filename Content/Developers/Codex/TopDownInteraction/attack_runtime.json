@@ -1,0 +1,45 @@
+{
+  "phase": "final_approach",
+  "since": 438975.906,
+  "checks": {
+    "third_person_rejects_click_attack": true,
+    "recruiter_rmb_still_opens_shop": true,
+    "modal_rejects_attack": true,
+    "ground_route_before_attack_accepted": true,
+    "empty_army_cannot_attack": true,
+    "rejected_attack_preserves_route": true,
+    "temporary_pie_squad_ready": true,
+    "camera_drag_does_not_attack": true,
+    "real_rmb_queues_attack_route": true,
+    "space_clears_attack_and_motion": true,
+    "cancelled_attack_stays_stopped": true,
+    "attack_can_be_reissued": true,
+    "new_ground_command_clears_attack": true,
+    "attack_before_modal_accepted": true,
+    "opening_modal_cancels_attack": true,
+    "route_before_unreachable_attack_accepted": true,
+    "unreachable_enemy_attack_rejected": true,
+    "unreachable_enemy_preserves_route": true,
+    "final_rmb_selects_enemy": true,
+    "moving_enemy_updates_attack_destination": true,
+    "battle_started_only_after_attack_approach": true,
+    "campaign_army_locked_for_real_battle": true
+  },
+  "enemy_origin": [
+    1500.0,
+    -1800.0,
+    90.14999866485596
+  ],
+  "game_since": 11.455366548150778,
+  "stopped": [
+    1084.0066515697458,
+    -1800.0000004839692,
+    58.149999141693115
+  ],
+  "initial_attack_goal": [
+    1437.0,
+    -1800.0000055076348,
+    10.0
+  ],
+  "passed": true
+}

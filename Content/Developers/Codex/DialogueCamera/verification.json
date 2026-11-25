@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "matching_fit_anchors": true,
+    "matching_fit_offsets": true,
+    "matching_stretch": true,
+    "matching_design_size": true,
+    "matching_slot_alignment": true,
+    "dialogue_frame_matches_shop_height": true,
+    "right_region_left_for_speaker": true,
+    "no_dialogue_graph_errors": true,
+    "camera_runtime": true,
+    "dialogue_regression": true,
+    "checkpoint_verified": true,
+    "recruitment_designer_unchanged": true,
+    "native_build_succeeded": true,
+    "no_unsaved_maps": true,
+    "no_unsaved_assets": true
+  },
+  "errors": {
+    "EventGraph": []
+  },
+  "height": 819.0
+}

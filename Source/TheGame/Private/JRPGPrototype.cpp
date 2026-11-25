@@ -1,4 +1,6 @@
 #include "JRPGPrototype.h"
+#include "TGQuest.h"
+#include "TGCampaignSave.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
 #include "TGExplorationCameraComponent.h"
 #include "TGClickNavigationComponent.h"
@@ -83,6 +85,7 @@ bool UJRPGPrototypeGameInstance::RejectEncounter(const FString& Error)
 
 bool UJRPGPrototypeGameInstance::BeginEncounterWithScenario(FName Id,AActor* Traveller,UTGBattleScenario* Scenario)
 {
+    if(const auto* Saves=GetSubsystem<UTGCampaignSaveSubsystem>();Saves && Saves->IsBusy())return false;
     if(!Traveller||Id.IsNone()||bInBattle||bTransitioning||IsDefeated(Id)||FPlatformTime::Seconds()<EncounterBlockedUntil)return false;
     auto* PC=GetFirstLocalPlayerController();
     if(!PC||Traveller!=PC->GetPawn()||Traveller->GetWorld()!=GetWorld())return RejectEncounter(TEXT("The travelling hero is not available."));
@@ -98,7 +101,7 @@ bool UJRPGPrototypeGameInstance::BeginEncounterWithScenario(FName Id,AActor* Tra
     {Session->CancelQueuedBattle();return RejectEncounter(TEXT("The campaign army is already in a battle."));}
     LastEncounterError.Reset();LastBattleOutcome=ETGCampaignBattleOutcome::None;bCampaignBattle=true;
     ActiveEncounter = Id;
-    ReturnMap = FName(*UGameplayStatics::GetCurrentLevelName(this, true));
+    ReturnMap = FName(*UWorld::RemovePIEPrefix(Traveller->GetWorld()->GetOutermost()->GetName()));
     ReturnTransform = Traveller->GetActorTransform();
     ReturnExplorationView = FTGExplorationViewState();
     if (PC)
@@ -139,6 +142,19 @@ void UJRPGPrototypeGameInstance::Travel(FName Map,bool bBattleTravel)
     }), 0.15f, false);
 }
 
+void UJRPGPrototypeGameInstance::ClearCampaignSession(const TArray<FName>& Defeated)
+{
+    DefeatedEncounters=TSet<FName>(Defeated);VictoryCount=DefeatedEncounters.Num();
+    bCampaignBattle=bInBattle=bTransitioning=bHasReturn=false;ActiveEncounter=NAME_None;EncounterBlockedUntil=0;
+    LastBattleOutcome=ETGCampaignBattleOutcome::None;LastEncounterError.Reset();
+    if(auto* Hero=GetSubsystem<UTGHeroStateSubsystem>())Hero->CancelBattleSnapshot();
+    if(auto* Session=GetSubsystem<UTGBattleSessionSubsystem>())Session->CancelQueuedBattle();
+}
+void UJRPGPrototypeGameInstance::PrepareSavedCampaign(const TArray<FName>& Defeated,FName Map,const FTransform& Transform,const FRotator& Rotation,const FTGExplorationViewState& View)
+{
+    ClearCampaignSession(Defeated);ReturnMap=Map;ReturnTransform=Transform;ReturnCamera=Rotation;ReturnExplorationView=View;bHasReturn=true;
+}
+
 void UJRPGPrototypeGameInstance::ExplorationReady(bool bShowExplorationOverlay)
 {
     // Direct arena exits abandon only the pending snapshot; never guess at missing results.
@@ -152,7 +168,7 @@ void UJRPGPrototypeGameInstance::ExplorationReady(bool bShowExplorationOverlay)
     bTransitioning = false;
     APlayerController* PC = GetFirstLocalPlayerController();
     const bool bRestoreReturn = bHasReturn && PC && PC->GetPawn()
-        && ReturnMap == FName(*UGameplayStatics::GetCurrentLevelName(this, true));
+        && ReturnMap == FName(*UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName()));
     if (PC)
     {
         UTGExplorationCameraComponent* Camera = PC->FindComponentByClass<UTGExplorationCameraComponent>();
@@ -228,7 +244,10 @@ void UJRPGPrototypeGameInstance::FinishCampaignBattle(bool bVictory,const TArray
     {AbortCampaignBattle(FString::Join(Errors,TEXT("; ")));return;}
     LastBattleOutcome=bVictory?ETGCampaignBattleOutcome::Victory:ETGCampaignBattleOutcome::Defeat;
     if(bVictory&&!DefeatedEncounters.Contains(ActiveEncounter))
-    {DefeatedEncounters.Add(ActiveEncounter);++VictoryCount;}
+    {
+        DefeatedEncounters.Add(ActiveEncounter);++VictoryCount;
+        if(auto* Quests=GetSubsystem<UTGQuestSubsystem>())Quests->RecordEncounterVictory(ReturnMap,ActiveEncounter);
+    }
     bCampaignBattle=false;FreezeBattle();
     UE_LOG(LogJRPGPrototype,Display,TEXT("CAMPAIGN_BATTLE_FINISHED id=%s victory=%d survivors=%d"),*ActiveEncounter.ToString(),bVictory,Hero->GetArmy().Num());
     Travel(ReturnMap);

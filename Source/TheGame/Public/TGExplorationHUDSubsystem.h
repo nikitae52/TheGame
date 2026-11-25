@@ -46,6 +46,16 @@ public:
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     bool OpenRecruitment(AActor* Recruiter);
 
+    UFUNCTION(BlueprintCallable, Category="Exploration|Dialogue")
+    bool OpenDialogue(class ATGInteractionNPC* Recruiter);
+
+    UFUNCTION(BlueprintCallable, Category="Exploration|Treasure")
+    bool DigForTreasure();
+    UFUNCTION(BlueprintPure, Category="Exploration|Treasure")
+    bool CanUseDigButton() const;
+    UPROPERTY(BlueprintReadOnly, Category="Exploration|Treasure") bool bTreasureNearby = false;
+    UPROPERTY(BlueprintReadOnly, Category="Exploration|Treasure") bool bCanDigTreasure = false;
+
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     void CloseMenu();
 
@@ -79,6 +89,8 @@ private:
     UPROPERTY() TSubclassOf<UUserWidget> ArmyPanelClass;
     UPROPERTY() TSubclassOf<UUserWidget> SpellbookClass;
     UPROPERTY() TSubclassOf<UUserWidget> RecruitmentClass;
+    UPROPERTY() TSoftClassPtr<class UTGTreasureFoundWidget> TreasureFoundClass;
+    UPROPERTY(Transient) TObjectPtr<class UButton> DigButton;
     UPROPERTY() TObjectPtr<class UTexture2D> EmptyArmyPortrait;
     UPROPERTY(Transient) TObjectPtr<UUserWidget> OpenWorldHUD;
     UPROPERTY(Transient) TObjectPtr<UUserWidget> ArmyPanel;
@@ -89,8 +101,12 @@ private:
     FTimerHandle MenuRestoreTimer;
     TWeakObjectPtr<APlayerController> OwnerController;
     bool bOwnsPointerLookLock = false;
+    bool bPreserveDialogueCamera = false;
 
     bool CanUseHUDKeys() const;
+    void RefreshTreasureIndicators();
+    UFUNCTION() void HandleDigClicked();
+    double NextTreasureRefresh = 0;
     bool ApplyArmyPanelVisibility();
     void ReleasePointerLookLock();
     void OnWorldBeginTearDown(UWorld* World);
@@ -116,4 +132,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     static bool OpenRecruitment(APlayerController* PlayerController,AActor* Recruiter);
+
+    /** E is reserved for nearby interaction in third person; top-down uses RMB. */
+    UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
+    static bool OpenRecruitmentFromKeyboard(APlayerController* PlayerController,AActor* Recruiter);
 };

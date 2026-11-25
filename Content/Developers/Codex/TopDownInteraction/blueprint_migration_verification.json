@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "designer_controls_saved": true,
+    "designer_mode_enabled": true,
+    "blueprint_mode_saved_as_default": true,
+    "ui_logic_owned_by_blueprint": true,
+    "designer_captions_editable": true,
+    "blueprints_compile_without_errors": true,
+    "controller_opens_designer_widget": true,
+    "controller_receives_context_request": true,
+    "pre_migration_backup_integrity": true,
+    "blueprint_menu_runtime": true,
+    "native_menu_rollback_runtime": true,
+    "no_unsaved_maps": true,
+    "no_unsaved_assets": true
+  },
+  "passed": true,
+  "errors": {
+    "WBP_WorldContextMenu": {
+      "GetActionButton": [],
+      "GetActionText": [],
+      "PositionPopup": [],
+      "OnPreviewKeyDown": [],
+      "OnMouseButtonDown": [],
+      "EventGraph": []
+    },
+    "BP_ThirdPersonPlayerController": {
+      "UserConstructionScript": [],
+      "Should Use Touch Controls": [],
+      "ToggleExplorationView": [],
+      "ApplyExplorationViewInput": [],
+      "EventGraph": []
+    }
+  },
+  "blueprint_functions": [
+    "Btn_Attack_Clicked",
+    "Btn_Dismiss_Clicked",
+    "Btn_Recruit_Clicked",
+    "ChooseAction",
+    "Construct",
+    "ExecuteUbergraph_WBP_WorldContextMenu",
+    "GetActionButton",
+    "GetActionText",
+    "OnMouseButtonDown",
+    "OnPreviewKeyDown",
+    "PositionPopup",
+    "RequestClose"
+  ],
+  "designer_controls": [
+    "Btn_Attack",
+    "Btn_Dismiss",
+    "Btn_Recruit",
+    "ContextRoot",
+    "MenuContent",
+    "Popup",
+    "Text_Attack",
+    "Text_Recruit",
+    "Title_Attack",
+    "Title_Recruit"
+  ]
+}

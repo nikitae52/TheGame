@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "UserConstructionScript": [],
+    "Should Use Touch Controls": [],
+    "ToggleExplorationView": [],
+    "ApplyExplorationViewInput": [],
+    "EventGraph": []
+  },
+  "recruiter_class": "/Game/Prototype/UI/ContextMenu/WBP_RecruiterContextMenu.WBP_RecruiterContextMenu_C",
+  "enemy_class": "/Game/Prototype/UI/ContextMenu/WBP_EnemyContextMenu.WBP_EnemyContextMenu_C"
+}

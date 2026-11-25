@@ -1,0 +1,78 @@
+{
+  "phase": "npc_photo",
+  "since": 551986.234,
+  "age": 13.091425508260727,
+  "journal": {
+    "Heading_Objectives": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B45E0) {x: 171.208466, y: 45.875034}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B4920) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B4920) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "Text_Objectives": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B4920) {x: 586.452820, y: 157.285828}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B6820) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B6820) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "DetailDividerHeight": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B6820) {x: 2034.000000, y: 6.000000}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B64E0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B64E0) {x: 0.000000, y: 0.000000}>"
+    },
+    "Heading_Description": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B64E0) {x: 186.500153, y: 45.875034}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B70E0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B70E0) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "Text_Description": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B70E0) {x: 701.232666, y: 117.964378}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B7460) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B7460) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "Details_Content": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B7460) {x: 2034.000000, y: 530.196777}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B4320) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B4320) {x: 0.000000, y: 0.000000}>"
+    }
+  },
+  "auto_wrap": {
+    "Heading_Objectives": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B78A0) {x: 171.208466, y: 45.875034}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B6AA0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B6AA0) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "Text_Objectives": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B6AA0) {x: 586.452820, y: 157.285828}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B7420) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B7420) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "DetailDividerHeight": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B7420) {x: 2034.000000, y: 6.000000}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B7A20) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B7A20) {x: 0.000000, y: 0.000000}>"
+    },
+    "Heading_Description": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B7A20) {x: 186.500153, y: 45.875034}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B4360) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B4360) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "Text_Description": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B4360) {x: 701.232666, y: 117.964378}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B4E60) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B4E60) {x: 0.000000, y: 0.000000}>",
+      "simple": false
+    },
+    "Details_Content": {
+      "desired": "<Struct 'Vector2D' (0x000001F0736B4E60) {x: 2034.000000, y: 530.196777}>",
+      "position": "<Struct 'Vector2D' (0x000001F0736B4BA0) {x: 0.000000, y: 0.000000}>",
+      "size": "<Struct 'Vector2D' (0x000001F0736B4BA0) {x: 0.000000, y: 0.000000}>"
+    }
+  },
+  "npc_screen_position": "<Struct 'Vector2D' (0x000001F07370D0E0) {x: 1079.245483, y: 382.229645}>"
+}

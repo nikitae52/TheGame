@@ -1,0 +1,364 @@
+{
+  "map": "/Game/Prototype/NavigationTest/Maps/L_NavigationPlayground.L_NavigationPlayground",
+  "dirty_maps": [],
+  "dirty_assets": [],
+  "blueprints": {
+    "/Game/Prototype/NPC/BP_RecruiterNPC": {
+      "components": [
+        {
+          "name": "InterractionZone_GEN_VARIABLE",
+          "path": "/Game/Prototype/NPC/BP_RecruiterNPC.BP_RecruiterNPC_C:InterractionZone_GEN_VARIABLE",
+          "radius": 400.0,
+          "scaled_radius": 400.0,
+          "location": "<Struct 'Vector' (0x000001FEDF5C0180) {x: 0.000000, y: 0.000000, z: 100.000000}>",
+          "scale": "<Struct 'Vector' (0x000001FEDF5C01B0) {x: 1.000000, y: 1.000000, z: 1.000000}>"
+        },
+        {
+          "name": "InterractionZone_GEN_VARIABLE",
+          "path": "/Game/Prototype/NPC/BP_RecruiterNPC.BP_RecruiterNPC_C:InterractionZone_GEN_VARIABLE",
+          "radius": 400.0,
+          "scaled_radius": 400.0,
+          "location": "<Struct 'Vector' (0x000001FEDF5C0180) {x: 0.000000, y: 0.000000, z: 100.000000}>",
+          "scale": "<Struct 'Vector' (0x000001FEDF5C01B0) {x: 1.000000, y: 1.000000, z: 1.000000}>"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "K2Node_ComponentBoundEvent_0",
+          "title": "On Component Begin Overlap (InterractionZone)",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "Branch"
+              ]
+            },
+            {
+              "name": "OverlappedComponent",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OtherActor",
+              "value": "",
+              "links": [
+                "Equal (Object)"
+              ]
+            },
+            {
+              "name": "OtherComp",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OtherBodyIndex",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "bFromSweep",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "SweepResult",
+              "value": "",
+              "links": []
+            }
+          ]
+        }
+      ]
+    },
+    "/Game/Prototype/Encounters/BP_WorldEncounter": {
+      "components": [
+        {
+          "name": "BattleTrigger_GEN_VARIABLE",
+          "path": "/Game/Prototype/Encounters/BP_WorldEncounter.BP_WorldEncounter_C:BattleTrigger_GEN_VARIABLE",
+          "radius": 180.0,
+          "scaled_radius": 180.0,
+          "location": "<Struct 'Vector' (0x000001FEB32D5580) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+          "scale": "<Struct 'Vector' (0x000001FEB32D55B0) {x: 1.000000, y: 1.000000, z: 1.000000}>"
+        },
+        {
+          "name": "DetectionZone_GEN_VARIABLE",
+          "path": "/Game/Prototype/Encounters/BP_WorldEncounter.BP_WorldEncounter_C:DetectionZone_GEN_VARIABLE",
+          "radius": 300.0,
+          "scaled_radius": 300.0,
+          "location": "<Struct 'Vector' (0x000001FEB32D2480) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+          "scale": "<Struct 'Vector' (0x000001FEB32D24B0) {x: 1.000000, y: 1.000000, z: 1.000000}>"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "K2Node_AIMoveTo_0",
+          "title": "AI MoveTo",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "Branch",
+                "Set IsReturning"
+              ]
+            },
+            {
+              "name": "Pawn",
+              "value": "",
+              "links": [
+                "Self-Reference"
+              ]
+            },
+            {
+              "name": "Destination",
+              "value": "0, 0, 0",
+              "links": []
+            },
+            {
+              "name": "TargetActor",
+              "value": "",
+              "links": [
+                "GetPlayerCharacter"
+              ]
+            },
+            {
+              "name": "AcceptanceRadius",
+              "value": "120.0",
+              "links": []
+            },
+            {
+              "name": "bStopOnOverlap",
+              "value": "true",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OnSuccess",
+              "value": "",
+              "links": [
+                "Delay"
+              ]
+            },
+            {
+              "name": "OnFail",
+              "value": "",
+              "links": [
+                "Delay"
+              ]
+            },
+            {
+              "name": "MovementResult",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_ComponentBoundEvent_0",
+          "title": "On Component Begin Overlap (DetectionZone)",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "Branch"
+              ]
+            },
+            {
+              "name": "OverlappedComponent",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OtherActor",
+              "value": "",
+              "links": [
+                "Equal (Object)"
+              ]
+            },
+            {
+              "name": "OtherComp",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OtherBodyIndex",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "bFromSweep",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "SweepResult",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_AIMoveTo_1",
+          "title": "AI MoveTo",
+          "pins": [
+            {
+              "name": "execute",
+              "value": "",
+              "links": [
+                "Set IsReturning",
+                "Branch"
+              ]
+            },
+            {
+              "name": "Pawn",
+              "value": "",
+              "links": [
+                "Self-Reference"
+              ]
+            },
+            {
+              "name": "Destination",
+              "value": "0, 0, 0",
+              "links": [
+                "Get Home Location"
+              ]
+            },
+            {
+              "name": "TargetActor",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "AcceptanceRadius",
+              "value": "30.000000",
+              "links": []
+            },
+            {
+              "name": "bStopOnOverlap",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OnSuccess",
+              "value": "",
+              "links": [
+                "Set IsReturning"
+              ]
+            },
+            {
+              "name": "OnFail",
+              "value": "",
+              "links": [
+                "Delay"
+              ]
+            },
+            {
+              "name": "MovementResult",
+              "value": "",
+              "links": []
+            }
+          ]
+        },
+        {
+          "name": "K2Node_ComponentBoundEvent_1",
+          "title": "On Component Begin Overlap (BattleTrigger)",
+          "pins": [
+            {
+              "name": "OutputDelegate",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "then",
+              "value": "",
+              "links": [
+                "Branch"
+              ]
+            },
+            {
+              "name": "OverlappedComponent",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OtherActor",
+              "value": "",
+              "links": [
+                "Equal (Object)"
+              ]
+            },
+            {
+              "name": "OtherComp",
+              "value": "",
+              "links": []
+            },
+            {
+              "name": "OtherBodyIndex",
+              "value": "0",
+              "links": []
+            },
+            {
+              "name": "bFromSweep",
+              "value": "false",
+              "links": []
+            },
+            {
+              "name": "SweepResult",
+              "value": "",
+              "links": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "actors": [
+    {
+      "name": "BP_RecruiterNPC_C_0",
+      "label": "Navigation_Recruiter_Green",
+      "spheres": [
+        {
+          "name": "InterractionZone",
+          "radius": 225.0,
+          "scaled_radius": 225.0
+        }
+      ]
+    },
+    {
+      "name": "BP_WorldEncounter_C_0",
+      "label": "Navigation_Encounter_Red",
+      "spheres": [
+        {
+          "name": "DetectionZone",
+          "radius": 300.0,
+          "scaled_radius": 300.0
+        },
+        {
+          "name": "BattleTrigger",
+          "radius": 180.0,
+          "scaled_radius": 180.0
+        }
+      ]
+    }
+  ]
+}

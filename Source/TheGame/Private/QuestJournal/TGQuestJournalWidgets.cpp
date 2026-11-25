@@ -130,13 +130,15 @@ void UTGQuestJournalWidget::RefreshDetails()
     FText Objectives=FText::GetEmpty();
     for(const auto& Objective:Entry->Objectives)
     {
-        const FText Line=FText::Format(Objective.bCompleted?LOCTEXT("CompleteObjective","• {0} (completed)"):LOCTEXT("Objective","• {0}"),Objective.Text);
+        const FText Line=FText::Format(Objective.bCompleted?LOCTEXT("CompleteObjective","[+] {0}"):LOCTEXT("Objective","• {0}"),Objective.Text);
         Objectives=Objectives.IsEmpty()?Line:FText::Format(LOCTEXT("ObjectiveLines","{0}\n{1}"),Objectives,Line);
     }
     Text_Objectives->SetText(Objectives);
     Text_Description->SetText(Entry->Description);Text_Reward->SetText(Entry->RewardText);
     Heading_Reward->SetVisibility(Entry->RewardText.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
     Text_Reward->SetVisibility(Entry->RewardText.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+    Details_Content->InvalidateLayoutAndVolatility();
+    ForceLayoutPrepass();
 }
 void UTGQuestJournalWidget::SetShowCompletedChecked(bool bChecked)
 {

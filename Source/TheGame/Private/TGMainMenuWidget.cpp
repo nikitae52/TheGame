@@ -1,5 +1,7 @@
 #include "TGMainMenuWidget.h"
 #include "TGIntroScreen.h"
+#include "TGCampaignSave.h"
+#include "TGSaveMenu.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/Button.h"
@@ -158,9 +160,16 @@ void UTGMainMenuWidget::FocusSelection()
 }
 void UTGMainMenuWidget::Activate(int32 Index)
 {
+    if(const auto* Saves=GetGameInstance()->GetSubsystem<UTGCampaignSaveSubsystem>();Saves && Saves->IsBusy())return;
     if(bDialogOpen){CloseDialog();return;}
     UE_LOG(LogTemp,Display,TEXT("FANTASY_MENU: action=%d"),Index);
     if(Index==0){if(auto* HUD=Cast<ATGIntroHUD>(GetOwningPlayer()->GetHUD()))HUD->Accept();}
+    else if(Index==1)
+    {
+        auto* Saves=GetGameInstance()->GetSubsystem<UTGCampaignSaveSubsystem>();
+        if(!Saves || !Saves->ContinueLatest()){ShowDialog(Index);if(Saves)DialogText->SetText(Saves->GetLastMessage());}
+    }
+    else if(Index==2)UTGSaveMenuLibrary::OpenSaveLoadMenu(GetOwningPlayer(),true);
     else if(Index==4)UKismetSystemLibrary::QuitGame(this,GetOwningPlayer(),EQuitPreference::Quit,false);
     else ShowDialog(Index);
 }

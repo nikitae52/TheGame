@@ -1,6 +1,18 @@
 #include "TGExplorationCameraComponent.h"
 
 #include "TGClickNavigationComponent.h"
+#include "TGRecruiter.h"
+#include "TGEnemyHoverComponent.h"
+#include "TGWorldHoverLabel.h"
+#include "TGWorldContextMenu.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "TimerManager.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Components/PostProcessComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
 #include "JRPGPrototype.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -13,8 +25,12 @@
 
 UTGExplorationCameraComponent::UTGExplorationCameraComponent()
 {
+    DialogueContextMenuClass=TSoftClassPtr<UTGWorldContextMenu>(FSoftObjectPath(TEXT("/Game/Prototype/UI/ContextMenu/WBP_NPCContextMenu.WBP_NPCContextMenu_C")));
     PrimaryComponentTick.bCanEverTick = true;
     PrimaryComponentTick.TickGroup = TG_PrePhysics;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Outline(
+        TEXT("/Game/Prototype/Interaction/M_EnemyHoverOutline.M_EnemyHoverOutline"));
+    EnemyOutlineMaterial = Outline.Object;
 }
 
 void UTGExplorationCameraComponent::BeginPlay()
@@ -31,6 +47,8 @@ APlayerController* UTGExplorationCameraComponent::GetPlayerController() const
 
 void UTGExplorationCameraComponent::PrepareViewToggle()
 {
+    EndDialogueFocus(true);
+    CloseContextMenuForExternalUI();
     APlayerController* PC = GetPlayerController();
     USpringArmComponent* Boom = FindCameraBoom();
     if (!PC || !Boom) return;
@@ -62,6 +80,8 @@ FTGExplorationViewState UTGExplorationCameraComponent::CaptureViewState()
 
 void UTGExplorationCameraComponent::RestoreViewState(const FTGExplorationViewState& State)
 {
+    EndDialogueFocus(true);
+    CloseContextMenuForExternalUI();
     APlayerController* PC = GetPlayerController();
     USpringArmComponent* Boom = FindCameraBoom();
     if (!State.bValid || !PC || !Boom) return;
@@ -105,7 +125,7 @@ bool UTGExplorationCameraComponent::IsWorldUIBlocked() const
 bool UTGExplorationCameraComponent::CanControlCamera(bool bRequireScenePointer) const
 {
     APlayerController* PC = GetPlayerController();
-    return bTopDownCameraEnabled && PC && PC->IsLocalController() && !IsWorldUIBlocked()
+    return !DialogueCamera && bTopDownCameraEnabled && PC && PC->IsLocalController() && !IsWorldUIBlocked()
         && (!bRequireScenePointer || UTGClickNavigationComponent::IsPointerOverScene(PC));
 }
 
@@ -159,6 +179,8 @@ bool UTGExplorationCameraComponent::BeginOrbit()
 
 void UTGExplorationCameraComponent::StopOrbit(bool bRestoreInput)
 {
+    bRightMousePending = false;
+    PressedTarget.Reset();
     if (!bOrbiting) return;
     bOrbiting = false;
     APlayerController* PC = GetPlayerController();
@@ -179,6 +201,198 @@ void UTGExplorationCameraComponent::EndOrbit()
     StopOrbit(true);
 }
 
+AActor* UTGExplorationCameraComponent::GetActorUnderCursor() const
+{
+    auto* PC = GetPlayerController();
+    if (bOrbiting || !CanControlCamera(true)) return nullptr;
+    FHitResult Hit;
+    if (!PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, Hit))
+        return nullptr;
+    return Hit.GetActor();
+}
+
+void UTGExplorationCameraComponent::UpdateWorldHover()
+{
+    AActor* Target = ContextMenu ? ContextTarget.Get() : GetActorUnderCursor();
+    auto* Next = Cast<ATGInteractionNPC>(Target);
+    const auto* Trader=Cast<ATGRecruiter>(Next);
+    if (Next && !Next->Dialogue && !(Trader && Trader->bTradingEnabled)) Next = nullptr;
+    if (HoveredNPC.Get() != Next)
+    {
+        if (HoveredNPC.IsValid()) HoveredNPC->SetInteractionHighlighted(false);
+        HoveredNPC = Next;
+        HoveredRecruiter = Cast<ATGRecruiter>(Next);
+        if (Next) Next->SetInteractionHighlighted(true);
+    }
+    AActor* NextEnemy = Target && Target->FindComponentByClass<UTGEnemyHoverComponent>() ? Target : nullptr;
+    if (HoveredEnemy.Get() != NextEnemy)
+    {
+        if (HoveredEnemy.IsValid())
+            if (auto* Hover = HoveredEnemy->FindComponentByClass<UTGEnemyHoverComponent>()) Hover->SetHighlighted(false);
+        HoveredEnemy = NextEnemy;
+        if (NextEnemy)
+        {
+            NextEnemy->FindComponentByClass<UTGEnemyHoverComponent>()->SetHighlighted(true);
+            if (!EnemyOutline && EnemyOutlineMaterial)
+            {
+                // Controllers are hidden actors: their scene components fail ShouldRender().
+                EnemyOutline = NewObject<UPostProcessComponent>(GetPlayerController()->GetPawn(), NAME_None, RF_Transient);
+                EnemyOutline->bUnbound = true;
+                EnemyOutline->Settings.WeightedBlendables.Array.Add(FWeightedBlendable(1.0f, EnemyOutlineMaterial));
+                EnemyOutline->RegisterComponentWithWorld(GetWorld());
+            }
+        }
+        if (EnemyOutline) EnemyOutline->bEnabled = NextEnemy != nullptr;
+    }
+    if (Next && !ContextMenu)
+    {
+        auto* PC = GetPlayerController();
+        if (!HoverLabel)
+        {
+            HoverLabel = CreateWidget<UTGWorldHoverLabel>(PC);
+            if (HoverLabel)
+            {
+                HoverLabel->AddToPlayerScreen(11000);
+                HoverLabel->SetDesiredSizeInViewport(FVector2D(220, 62));
+            }
+        }
+        FVector2D Mouse;
+        int32 Width = 0, Height = 0;
+        PC->GetViewportSize(Width, Height);
+        if (HoverLabel && PC->GetMousePosition(Mouse.X, Mouse.Y))
+        {
+            HoverLabel->SetPositionInViewport(FVector2D(
+                FMath::Clamp(Mouse.X + 18, 0.0, FMath::Max(0.0, Width - 250.0)),
+                FMath::Clamp(Mouse.Y + 22, 0.0, FMath::Max(0.0, Height - 85.0))), true);
+            HoverLabel->SetVisibility(ESlateVisibility::HitTestInvisible);
+            HoverLabel->SetSpeakerName(Next->DisplayName);
+        }
+    }
+    else if (HoverLabel) HoverLabel->SetVisibility(ESlateVisibility::Collapsed);
+}
+
+void UTGExplorationCameraComponent::BeginRightMouseAction()
+{
+    if (!CanControlCamera(true)) return;
+    auto* PC = GetPlayerController();
+    if (!PC->GetMousePosition(RightMouseStart.X, RightMouseStart.Y)) return;
+    bRightMousePending = true;
+    AActor* Target = GetActorUnderCursor();
+    const auto* Recruiter = Cast<ATGRecruiter>(Target);
+    const auto* NPC = Cast<ATGInteractionNPC>(Target);
+    PressedTarget = Target && ((Recruiter && Recruiter->bTradingEnabled) || (NPC && NPC->Dialogue)
+        || Target->FindComponentByClass<UTGEnemyHoverComponent>()) ? Target : nullptr;
+}
+
+void UTGExplorationCameraComponent::EndRightMouseAction()
+{
+    auto* PC = GetPlayerController();
+    FVector2D Mouse = FVector2D::ZeroVector;
+    AActor* Target = PressedTarget.Get();
+    const bool bClick = bRightMousePending && PC && PC->GetMousePosition(Mouse.X, Mouse.Y)
+        && FVector2D::Distance(Mouse, RightMouseStart) < RightMouseDragThreshold
+        && Target && Target == GetActorUnderCursor();
+    EndOrbit();
+    if (bClick)
+    {
+        if(Cast<ATGInteractionNPC>(Target) && !Cast<ATGRecruiter>(Target))
+        {
+            auto* Class=DialogueContextMenuClass.LoadSynchronous();
+            if(Class)ActivateContextMenu(Target,CreateWidget<UTGWorldContextMenu>(PC,Class),Mouse);
+        }
+        else if (bUseBlueprintContextMenu && OnContextMenuRequested.IsBound()) OnContextMenuRequested.Broadcast(Target, Mouse);
+        else OpenContextMenu(Target, Mouse);
+    }
+}
+
+void UTGExplorationCameraComponent::OpenContextMenu(AActor* Target, FVector2D ScreenPosition)
+{
+    auto* Widget = CreateWidget<UTGWorldContextMenu>(GetPlayerController());
+    ActivateContextMenu(Target, Widget, ScreenPosition);
+}
+
+bool UTGExplorationCameraComponent::ActivateContextMenu(AActor* Target, UTGWorldContextMenu* Widget, FVector2D ScreenPosition)
+{
+    if (!IsValid(Target) || !IsValid(Widget) || !CanControlCamera(true)) return false;
+    const auto* Recruiter = Cast<ATGRecruiter>(Target);
+    const auto* NPC = Cast<ATGInteractionNPC>(Target);
+    const auto* Enemy = Target->FindComponentByClass<UTGEnemyHoverComponent>();
+    if (!(Recruiter && Recruiter->bTradingEnabled) && !(NPC && NPC->Dialogue) && !(Enemy && Enemy->CanBeAttacked())) return false;
+    CloseContextMenuForExternalUI();
+    auto* PC = GetPlayerController();
+    ContextMenu = Widget;
+    ContextTarget = Target;
+    ContextMenu->Configure(Enemy != nullptr, ScreenPosition);
+    ContextMenu->OnActionChosen.AddUObject(this, &ThisClass::HandleContextAction);
+    ContextMenu->OnCloseRequested.AddUObject(this, &ThisClass::CloseContextMenu);
+    ContextMenu->AddToPlayerScreen(12000);
+    // GameAndUI lets V reach the controller; world movement remains blocked by the lease.
+    ContextInput.CaptureAndLock(PC, ContextMenu, true);
+    return true;
+}
+
+void UTGExplorationCameraComponent::ExecuteContextAction() { HandleContextAction(); }
+
+void UTGExplorationCameraComponent::ExecuteDialogueAction()
+{
+    if (ContextMenu && Cast<ATGInteractionNPC>(ContextTarget.Get())) CloseContextMenuInternal(true, false, true);
+}
+
+void UTGExplorationCameraComponent::HandleContextAction()
+{
+    CloseContextMenuInternal(true, false);
+}
+
+void UTGExplorationCameraComponent::CloseContextMenu()
+{
+    CloseContextMenuInternal(false, false);
+}
+
+void UTGExplorationCameraComponent::CloseContextMenuForExternalUI(UUserWidget* IncomingWidget)
+{
+    if (ContextMenu && ContextMenu == IncomingWidget) return;
+    CloseContextMenuInternal(false, true);
+}
+
+void UTGExplorationCameraComponent::CloseContextMenuInternal(bool bExecuteAction, bool bImmediate, bool bDialogue)
+{
+    const TWeakObjectPtr<AActor> ChosenTarget = bExecuteAction ? ContextTarget : TWeakObjectPtr<AActor>();
+    if (ContextMenu)
+    {
+        ContextMenu->OnActionChosen.RemoveAll(this);
+        ContextMenu->OnCloseRequested.RemoveAll(this);
+        ContextMenu->RemoveFromParent();
+        ContextMenu = nullptr;
+    }
+    ContextTarget.Reset();
+    auto* World = GetWorld();
+    if (World) World->GetTimerManager().ClearTimer(ContextRestoreTimer);
+    if (bImmediate || !World)
+    {
+        ContextInput.Restore();
+        return;
+    }
+    // Finish the UI mouse-up before restoring world commands and dispatching the choice.
+    ContextRestoreTimer = World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,
+        [this, ChosenTarget, bDialogue]()
+        {
+            ContextInput.Restore();
+            auto* PC = GetPlayerController();
+            AActor* Target = ChosenTarget.Get();
+            if (!bTopDownCameraEnabled || !PC || !Target || Target->GetWorld() != GetWorld()) return;
+            if (auto* Navigation = PC->FindComponentByClass<UTGClickNavigationComponent>())
+            {
+                if (auto* Recruiter = Cast<ATGRecruiter>(Target))
+                {
+                    if (bDialogue) Navigation->TryTalkToRecruiter(Recruiter);
+                    else Navigation->TryInteractWithRecruiter(Recruiter);
+                }
+                else if(auto* NPC=Cast<ATGInteractionNPC>(Target))Navigation->TryTalkToNPC(NPC);
+                else Navigation->TryAttackEnemy(Target);
+            }
+        }));
+}
+
 void UTGExplorationCameraComponent::RotateCamera(FVector2D MouseDelta)
 {
     if (!bOrbiting || MouseDelta.ContainsNaN() || !CanControlCamera(false)) return;
@@ -195,6 +409,15 @@ void UTGExplorationCameraComponent::RotateCamera(FVector2D MouseDelta)
 void UTGExplorationCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    if (ContextMenu)
+    {
+        const auto* GI = GetWorld()->GetGameInstance<UJRPGPrototypeGameInstance>();
+        if (!bTopDownCameraEnabled || !ContextTarget.IsValid() || (GI && GI->IsInBattle())
+            || (FSlateApplication::IsInitialized() && !FSlateApplication::Get().IsActive()))
+            CloseContextMenuForExternalUI();
+    }
+    UpdateWorldHover();
+    if (DialogueCamera) { TickDialogueCamera(DeltaTime); return; }
     if (!bTopDownCameraEnabled) return;
     if (IsWorldUIBlocked())
     {
@@ -203,6 +426,22 @@ void UTGExplorationCameraComponent::TickComponent(float DeltaTime, ELevelTick Ti
         return;
     }
     APlayerController* PC = GetPlayerController();
+    if (bRightMousePending && PC)
+    {
+        const ULocalPlayer* LP = PC->GetLocalPlayer();
+        const FViewport* Viewport = LP && LP->ViewportClient ? LP->ViewportClient->Viewport : nullptr;
+        FVector2D Mouse;
+        if (!PC->IsInputKeyDown(EKeys::RightMouseButton) || (Viewport && !Viewport->HasFocus()))
+            StopOrbit(true); // Lost release / focus must never dispatch an interaction.
+        else if (PC->GetMousePosition(Mouse.X, Mouse.Y)
+            && FVector2D::Distance(Mouse, RightMouseStart) >= RightMouseDragThreshold)
+        {
+            const FVector2D Start = RightMouseStart;
+            bRightMousePending = false;
+            PressedTarget.Reset();
+            if (BeginOrbit()) CursorBeforeOrbit = Start;
+        }
+    }
     if (USpringArmComponent* Boom = FindCameraBoom())
         Boom->TargetArmLength = FMath::FInterpTo(Boom->TargetArmLength, DesiredArmLength, DeltaTime, ZoomInterpSpeed);
     if (bOrbiting && PC)
@@ -223,6 +462,16 @@ void UTGExplorationCameraComponent::TickComponent(float DeltaTime, ELevelTick Ti
 
 void UTGExplorationCameraComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    ReleaseDialogueCamera(true);
+    CloseContextMenuForExternalUI();
+    if (HoveredNPC.IsValid()) HoveredNPC->SetInteractionHighlighted(false);
+    HoveredNPC.Reset();
+    HoveredRecruiter.Reset();
+    if (HoveredEnemy.IsValid())
+        if (auto* Hover = HoveredEnemy->FindComponentByClass<UTGEnemyHoverComponent>()) Hover->SetHighlighted(false);
+    HoveredEnemy.Reset();
+    if (HoverLabel) { HoverLabel->RemoveFromParent(); HoverLabel = nullptr; }
+    if (EnemyOutline) { EnemyOutline->DestroyComponent(); EnemyOutline = nullptr; }
     StopOrbit(false);
     if (IsValid(CameraBoom)) CameraBoom->RemoveTickPrerequisiteComponent(this);
     Super::EndPlay(EndPlayReason);

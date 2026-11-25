@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "separate_editable_notification_designer": true,
+    "no_interactive_controls": true,
+    "text_uses_actual_width": true,
+    "five_second_readable_duration": true,
+    "no_blueprint_graph_errors": true,
+    "DA_Quest_ClearPatrols_ukrainian_notice_title": true,
+    "DA_Quest_ClearPatrols_existing_journal_title_unchanged": true,
+    "DA_Quest_ClearPatrols_actual_reward_unchanged": true,
+    "DA_Quest_VillagerTreasure_ukrainian_notice_title": true,
+    "DA_Quest_VillagerTreasure_existing_journal_title_unchanged": true,
+    "DA_Quest_VillagerTreasure_actual_reward_unchanged": true,
+    "notification_gameplay_checks_passed": true,
+    "native_build_succeeded": true,
+    "checkpoint_intact": true,
+    "no_unsaved_maps": true,
+    "no_unsaved_assets": true
+  },
+  "blueprint_errors": {
+    "EventGraph": []
+  }
+}
