@@ -9,25 +9,74 @@ import zlib
 from build_terrain import LANDMARKS, OUT, landscape_height, route_sample, smooth
 
 
+def write_png(name, size, color_type, rows):
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+
+    (OUT/(name+'.png')).write_bytes(
+        b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',size,size,8,color_type,0,0,0))
+        +chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row for row in rows)))+chunk(b'IEND',b''))
+
+
 def export_trail_mask():
     """Soften the packed snow at the edge of the authored paths."""
     size = 512
     rows = []
     for row in range(size):
         y = -128+256*(row+.5)/size
-        values = [0]
+        values = []
         for col in range(size):
             x = -128+256*(col+.5)/size
             distance,_ = route_sample(x,y)
             values.append(round(255*(1-smooth(-1.15,.9,distance))))
         rows.append(bytes(values))
 
-    def chunk(tag,data):
-        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+    write_png('T_MT_PackedSnowMask',size,0,rows)
 
-    (OUT/'T_MT_PackedSnowMask.png').write_bytes(
-        b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',size,size,8,0,0,0,0))
-        +chunk(b'IDAT',zlib.compress(b''.join(rows)))+chunk(b'IEND',b''))
+
+def export_snow_detail():
+    """Bake tileable snow relief. RG stores the normal and B stores reflectance."""
+    size = 512
+    rng = random.Random(268)
+
+    def noise(cells_x, cells_y):
+        points = [[rng.random() for _ in range(cells_x)] for _ in range(cells_y)]
+
+        def coordinates(pixel, count):
+            cell, fraction = divmod(pixel*count,size)
+            t = fraction/size
+            return cell,(cell+1)%count,t*t*(3-2*t)
+
+        columns = [coordinates(pixel,cells_x) for pixel in range(size)]
+        result = []
+        for y in range(size):
+            y0,y1,v = coordinates(y,cells_y)
+            for x0,x1,u in columns:
+                low = points[y0][x0]*(1-u)+points[y0][x1]*u
+                high = points[y1][x0]*(1-u)+points[y1][x1]*u
+                result.append(low*(1-v)+high*v)
+        return result
+
+    clumps = noise(17,21)
+    grains = noise(43,52)
+    crystals = noise(106,117)
+    height = [.005*clump+.004*grain+.0013*crystal
+              for clump,grain,crystal in zip(clumps,grains,crystals)]
+    rows = []
+    # The material repeats this tile every 1.8 m. Differentiate across the wrap.
+    derivative = size/(2*1.8)
+    for y in range(size):
+        row = bytearray()
+        for x in range(size):
+            i = y*size+x
+            dx = (height[y*size+(x+1)%size]-height[y*size+(x-1)%size])*derivative
+            dy = (height[((y+1)%size)*size+x]-height[((y-1)%size)*size+x])*derivative
+            inv_length = 1/math.sqrt(1+dx*dx+dy*dy)
+            reflectance = .22*clumps[i]+.51*grains[i]+.27*crystals[i]
+            row.extend((round(127.5*(1-dx*inv_length)),
+                        round(127.5*(1-dy*inv_length)),round(255*reflectance)))
+        rows.append(row)
+    write_png('T_MT_SnowSurfaceDetail',size,2,rows)
 
 
 def export_distant_spruce():
@@ -113,8 +162,8 @@ def main():
     groups = defaultdict(list)
     trees = ['SM_Spruce_01','SM_Spruce_02','SM_Spruce_04','SM_Spruce_06']
 
-    def place(mesh, x, y, scale, kind):
-        height = landscape_height(x,y)[0]
+    def place(mesh, x, y, scale, kind, embed=0.):
+        height = landscape_height(x,y)[0]-embed
         groups[kind+':'+mesh].append((round(x*100,2),round(y*100,2),round(height*100,2),
                                       round(rng.uniform(0,360),2),round(scale,3)))
 
@@ -223,9 +272,33 @@ def main():
             if trees_added==count and props_added==count-3:
                 break
 
+    # Continue the existing forest down the side valley seen from the reference camera.
+    outer_stands = [
+        (108,-194,31,47,38),(165,-231,42,49,49),(109,-289,40,49,39),
+        (236,-251,47,52,49),(178,-333,51,54,51),(96,-369,42,49,36),
+    ]
+    for cx,cy,rx,ry,count in outer_stands:
+        added = 0
+        for _ in range(count*9):
+            x,y = cx+rng.uniform(-rx,rx),cy+rng.uniform(-ry,ry)
+            if ((x-cx)/rx)**2+((y-cy)/ry)**2>1:
+                continue
+            if any(math.hypot(x-a,y-b)<5.8 for a,b in placed):
+                continue
+            z = landscape_height(x,y)[0]
+            slope = math.hypot(landscape_height(x+3,y)[0]-z,landscape_height(x,y+3)[0]-z)/3
+            if slope>.56 or z>68:
+                continue
+            place('SM_MT_DistantSpruce',x,y,rng.uniform(1.08,1.92),'FarTree',embed=.28)
+            placed.append((x,y))
+            added += 1
+            if added==count:
+                break
+
     OUT.mkdir(parents=True,exist_ok=True)
     export_distant_spruce()
     export_snow_flurry()
+    export_snow_detail()
     export_trail_mask()
     (OUT/'winter_layout.json').write_text(json.dumps(groups,indent=2),encoding='utf-8')
     print({kind:sum(len(v) for k,v in groups.items() if k.split(':')[0]==kind)

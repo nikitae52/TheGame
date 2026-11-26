@@ -64,6 +64,18 @@ def packed_snow_mask():
     return texture
 
 
+def snow_surface_detail():
+    name = 'T_MT_SnowSurfaceDetail'
+    path = ART+'/'+name
+    if assets.does_asset_exist(path):
+        return assets.load_asset(path)
+    texture = import_art(name,'.png')
+    texture.set_editor_property('srgb',False)
+    texture.set_editor_property('compression_settings',unreal.TextureCompressionSettings.TC_BC7)
+    assert assets.save_loaded_asset(texture,False)
+    return texture
+
+
 def import_obj(name):
     options = unreal.FbxImportUI()
     options.set_editor_property('automated_import_should_detect_type',False)
@@ -101,10 +113,10 @@ def terrain_material(name, detailed):
     wire(normal,interpolate,'VS')
     up = node(unreal.MaterialExpressionComponentMask,-865,345,r=False,g=False,b=True,a=False)
     wire(interpolate,up,'')
-    mask = node(unreal.MaterialExpressionSmoothStep,-655,345,const_min=.53,const_max=.89)
-    wire(up,mask,'Value')
+    coverage = up
     tone = node(unreal.MaterialExpressionVectorParameter,-860,-410,
         parameter_name='Snow Tint',default_value=unreal.LinearColor(.73,.79,.85,1))
+    roughness = node(unreal.MaterialExpressionConstant,-345,10,r=.94)
     if detailed:
         position = node(unreal.MaterialExpressionWorldPosition,-1730,-1160)
         xy = node(unreal.MaterialExpressionComponentMask,-1520,-1160,r=True,g=True,b=False,a=False)
@@ -122,15 +134,42 @@ def terrain_material(name, detailed):
         wire(tone,trail_tone,'A')
         wire(packed_tone,trail_tone,'B')
         wire(trail_mask,trail_tone,'Alpha','R')
-        grain_uv = node(unreal.MaterialExpressionTextureCoordinate,-1520,-1510,u_tiling=18.,v_tiling=15.)
-        grain = node(unreal.MaterialExpressionTextureSample,-1320,-1510,
-            texture=unreal.load_asset(PACK+'/Textures/Landscape/Peebles/T_Peebles_01_Albedo'))
-        wire(grain_uv,grain,'UVs')
-        grain_contrast = node(unreal.MaterialExpressionLinearInterpolate,-1085,-1500,const_a=.84,const_b=1.12)
-        wire(grain,grain_contrast,'Alpha','R')
+
+        # Fade the packed detail before its grains become subpixel at both camera heights.
+        camera_depth = node(unreal.MaterialExpressionPixelDepth,-1700,-1820)
+        fade_range = node(unreal.MaterialExpressionSmoothStep,-1490,-1820,const_min=900.,const_max=2400.)
+        wire(camera_depth,fade_range,'Value')
+        near_weight = node(unreal.MaterialExpressionOneMinus,-1270,-1820)
+        wire(fade_range,near_weight,'')
+        grain = node(unreal.MaterialExpressionTextureSample,-1480,-1550,
+            texture=snow_surface_detail(),sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        wire(snow_uv,grain,'UVs')
+        signed_grain = node(unreal.MaterialExpressionSubtract,-1250,-1510,const_b=.50)
+        wire(grain,signed_grain,'A','B')
+        visible_grain = node(unreal.MaterialExpressionMultiply,-1040,-1500)
+        wire(signed_grain,visible_grain,'A')
+        wire(near_weight,visible_grain,'B')
+        grain_tone = node(unreal.MaterialExpressionMultiply,-820,-1500,const_b=.72)
+        wire(visible_grain,grain_tone,'A')
+        grain_contrast = node(unreal.MaterialExpressionAdd,-620,-1500,const_b=1.015)
+        wire(grain_tone,grain_contrast,'A')
         tone = node(unreal.MaterialExpressionMultiply,-485,-1020)
         wire(trail_tone,tone,'A')
         wire(grain_contrast,tone,'B')
+
+        # Break up the snow edge where it meets rock on near slopes.
+        edge_grain = node(unreal.MaterialExpressionMultiply,-1010,450,const_b=.29)
+        wire(visible_grain,edge_grain,'A')
+        coverage = node(unreal.MaterialExpressionAdd,-800,400)
+        wire(up,coverage,'A')
+        wire(edge_grain,coverage,'B')
+
+        packed_roughness = node(unreal.MaterialExpressionLinearInterpolate,-645,40,const_b=.82)
+        wire(roughness,packed_roughness,'A')
+        wire(trail_mask,packed_roughness,'Alpha','R')
+        roughness = packed_roughness
+    mask = node(unreal.MaterialExpressionSmoothStep,-560,365,const_min=.53,const_max=.89)
+    wire(coverage,mask,'Value')
     rock_tone = node(unreal.MaterialExpressionConstant3Vector,-860,-100,
         constant=unreal.LinearColor(.22,.28,.34,1))
     tinted = []
@@ -147,7 +186,6 @@ def terrain_material(name, detailed):
     wire(tinted[0],blend,'B')
     wire(mask,blend,'Alpha')
     assert materials.connect_material_property(blend,'',unreal.MaterialProperty.MP_BASE_COLOR)
-    roughness = node(unreal.MaterialExpressionConstant,-345,10,r=.94)
     assert materials.connect_material_property(roughness,'',unreal.MaterialProperty.MP_ROUGHNESS)
     if detailed:
         normals = []
@@ -168,9 +206,30 @@ def terrain_material(name, detailed):
             wire(flat,bumped,'A')
             wire(decoded,bumped,'B')
             normals.append(bumped)
-        normal_blend = node(unreal.MaterialExpressionLinearInterpolate,-230,650)
+        grain_channels = node(unreal.MaterialExpressionComponentMask,-1040,1320,r=True,g=True,b=False,a=False)
+        wire(grain,grain_channels,'','RGB')
+        scaled = node(unreal.MaterialExpressionMultiply,-830,1320,const_b=2.)
+        wire(grain_channels,scaled,'A')
+        signed_normal = node(unreal.MaterialExpressionSubtract,-610,1320,const_b=1.)
+        wire(scaled,signed_normal,'A')
+        normal_strength = node(unreal.MaterialExpressionLinearInterpolate,-1050,1500,const_a=1.12,const_b=.85)
+        wire(trail_mask,normal_strength,'Alpha','R')
+        visible_strength = node(unreal.MaterialExpressionMultiply,-825,1500)
+        wire(normal_strength,visible_strength,'A')
+        wire(near_weight,visible_strength,'B')
+        micro_xy = node(unreal.MaterialExpressionMultiply,-415,1290)
+        wire(signed_normal,micro_xy,'A')
+        wire(visible_strength,micro_xy,'B')
+        zero = node(unreal.MaterialExpressionConstant,-615,1505,r=0.)
+        micro_normal = node(unreal.MaterialExpressionAppendVector,-200,1280)
+        wire(micro_xy,micro_normal,'A')
+        wire(zero,micro_normal,'B')
+        detailed_snow = node(unreal.MaterialExpressionAdd,-8,810)
+        wire(normals[0],detailed_snow,'A')
+        wire(micro_normal,detailed_snow,'B')
+        normal_blend = node(unreal.MaterialExpressionLinearInterpolate,205,650)
         wire(normals[1],normal_blend,'A')
-        wire(normals[0],normal_blend,'B')
+        wire(detailed_snow,normal_blend,'B')
         wire(mask,normal_blend,'Alpha')
         assert materials.connect_material_property(normal_blend,'',unreal.MaterialProperty.MP_NORMAL)
     materials.recompile_material(mat)
@@ -479,7 +538,7 @@ def atmosphere():
     sky.set_editor_property('real_time_capture',False)
     sky.set_editor_property('source_type',unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
     sky.set_cubemap(overcast_sky())
-    sky.set_intensity(.82)
+    sky.set_intensity(.89)
     sky.set_light_color(unreal.LinearColor(.98,.99,1.,1.))
     fog = existing['Valley_Depth'].get_component_by_class(unreal.ExponentialHeightFogComponent)
     existing['Valley_Depth'].set_actor_location(V(0,0,-1700),False,True)
@@ -490,13 +549,14 @@ def atmosphere():
     post = existing['Blockout_Exposure']
     settings = post.get_editor_property('settings')
     settings.set_editor_property('override_auto_exposure_bias',True)
-    settings.set_editor_property('auto_exposure_bias',-.15)
+    settings.set_editor_property('auto_exposure_bias',-.35)
     post.set_editor_property('settings',settings)
     snowfall()
 
 
 with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trails'):
-    distant = terrain_material('M_MT_DistantSnow',False)
+    distant_path = ART+'/M_MT_DistantSnow'
+    distant = assets.load_asset(distant_path) if assets.does_asset_exist(distant_path) else terrain_material('M_MT_DistantSnow',False)
     mat = terrain_material('M_MT_SnowAndRock',True)
     packed_snow = material_instance('MI_MT_PackedSnow',mat,{
         'Snow Tint':(.73,.79,.85,1.),'Packed Snow Tint':(.62,.685,.76,1.),
