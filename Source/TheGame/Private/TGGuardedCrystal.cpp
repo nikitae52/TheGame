@@ -1,5 +1,6 @@
 #include "TGGuardedCrystal.h"
 #include "JRPGPrototype.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
@@ -14,6 +15,21 @@ ATGGuardedCrystal::ATGGuardedCrystal()
     Rubble->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Rubble->SetCanEverAffectNavigation(false);
     Rubble->SetVisibility(false);
+    CrystalGrowths=CreateDefaultSubobject<UHierarchicalInstancedStaticMeshComponent>(TEXT("CrystalGrowths"));
+    CrystalGrowthRubble=CreateDefaultSubobject<UHierarchicalInstancedStaticMeshComponent>(TEXT("CrystalGrowthRubble"));
+    for(auto* Group : {CrystalGrowths.Get(), CrystalGrowthRubble.Get()})
+    {
+        Group->SetupAttachment(GetRootComponent());
+        Group->SetAbsolute(false,false,true);
+        Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Group->SetCanEverAffectNavigation(false);
+        Group->SetGenerateOverlapEvents(false);
+        Group->SetCastShadow(false);
+        Group->SetAffectDistanceFieldLighting(false);
+    }
+    CrystalGrowths->SetCullDistances(9500,11500);
+    CrystalGrowthRubble->SetCullDistances(5000,7000);
+    CrystalGrowthRubble->SetVisibility(false);
     Hint=CreateDefaultSubobject<UWidgetComponent>(TEXT("CrystalHint"));
     Hint->SetupAttachment(GetRootComponent());
     Hint->SetAbsolute(false,false,true);
@@ -44,9 +60,12 @@ void ATGGuardedCrystal::Shatter(bool bAnimate)
     GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Hint->SetVisibility(false);
     Rubble->SetVisibility(true);
+    CrystalGrowths->SetVisibility(false);
+    CrystalGrowthRubble->SetVisibility(true);
     if(GlowLight) GlowLight->GetLightComponent()->SetVisibility(false);
     if(bAnimate && FragmentMesh)
     {
+        LaunchGrowthChips();
         for(int32 I=0; I<14; ++I)
         {
             auto* Chip=NewObject<UStaticMeshComponent>(this);
@@ -60,6 +79,58 @@ void ATGGuardedCrystal::Shatter(bool bAnimate)
         }
     }
     SetActorTickEnabled(!Fragments.IsEmpty());
+}
+
+void ATGGuardedCrystal::LaunchGrowthChips()
+{
+    const APlayerController* PC=GetWorld()->GetFirstPlayerController();
+    const APawn* Pawn=PC ? PC->GetPawn() : nullptr;
+    const FVector ViewOrigin=Pawn ? Pawn->GetActorLocation() : GetActorLocation();
+    TArray<TPair<double, FTransform>> NearbyGrowths;
+    for(int32 Index=0; Index<CrystalGrowths->GetInstanceCount(); ++Index)
+    {
+        FTransform Growth;
+        if(!CrystalGrowths->GetInstanceTransform(Index,Growth,true)) continue;
+        const double Distance=FVector::DistSquared(ViewOrigin,Growth.GetLocation());
+        if(Distance<=FMath::Square(4300.0)) NearbyGrowths.Emplace(Distance,Growth);
+    }
+    if(NearbyGrowths.IsEmpty()) return;
+    NearbyGrowths.Sort([](const auto& A, const auto& B) { return A.Key<B.Key; });
+    constexpr int32 MaxAnimatedGrowths=24;
+    for(int32 Index=0; Index<FMath::Min(MaxAnimatedGrowths,NearbyGrowths.Num()); ++Index)
+    {
+        const FTransform& Growth=NearbyGrowths[Index].Value;
+        GrowthChipLaunches.Emplace(Growth.GetRotation(),Growth.TransformPosition(FVector(-20,0,95)),FVector(.29));
+        GrowthChipLaunches.Emplace(Growth.GetRotation(),Growth.TransformPosition(FVector(20,0,175)),FVector(.22));
+    }
+    GrowthChips=NewObject<UInstancedStaticMeshComponent>(this);
+    GrowthChips->SetupAttachment(GetRootComponent());
+    GrowthChips->SetAbsolute(false,false,true);
+    GrowthChips->SetMobility(EComponentMobility::Movable);
+    GrowthChips->SetStaticMesh(FragmentMesh);
+    GrowthChips->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GrowthChips->SetCanEverAffectNavigation(false);
+    GrowthChips->SetCastShadow(false);
+    GrowthChips->RegisterComponent();
+    GrowthChips->AddInstances(GrowthChipLaunches,false,true,false);
+}
+
+void ATGGuardedCrystal::UpdateGrowthChips(float Time)
+{
+    if(!GrowthChips) return;
+    TArray<FTransform> Transforms;
+    Transforms.Reserve(GrowthChipLaunches.Num());
+    const FQuat Spin=FRotator(155*Time,65*Time,110*Time).Quaternion();
+    const float Fade=FMath::Clamp((1.0f-Time)*2.5f,0.f,1.f);
+    for(int32 Index=0; Index<GrowthChipLaunches.Num(); ++Index)
+    {
+        const FTransform& Launch=GrowthChipLaunches[Index];
+        const float Angle=Index*2.39996f;
+        const float Radius=(65+12*(Index%4))*Time;
+        const FVector Offset(FMath::Cos(Angle)*Radius,FMath::Sin(Angle)*Radius,90*Time-240*Time*Time);
+        Transforms.Emplace(Spin*Launch.GetRotation(),Launch.GetLocation()+Offset,Launch.GetScale3D()*Fade);
+    }
+    GrowthChips->BatchUpdateInstancesTransforms(0,Transforms,true,true,true);
 }
 
 void ATGGuardedCrystal::UpdateHint()
@@ -105,6 +176,13 @@ void ATGGuardedCrystal::Tick(float DeltaSeconds)
     if(!bShattered) { UpdateHint(); return; }
     BreakTime+=DeltaSeconds;
     const float T=BreakTime;
+    if(GrowthChips && T>=1.f)
+    {
+        GrowthChips->DestroyComponent();
+        GrowthChips=nullptr;
+        GrowthChipLaunches.Reset();
+    }
+    UpdateGrowthChips(T);
     for(int32 I=0; I<Fragments.Num(); ++I)
     {
         const float Angle=I*2.39996f;

@@ -117,6 +117,7 @@ for suffix in 'ABC':
     decoration=existing.get('Patrol_'+suffix+'_Shards')
     if decoration and decoration.get_class()==prefab.generated_class():
         assert actors.destroy_actor(decoration)
+main_crystals=[]
 for label,suffix,width,height,yaw in [('Crystal_01_Cluster','A',2.15,3.6,25),('Crystal_02_Cluster','B',2.4,4.1,148),
                                       ('Crystal_03_Cluster','C',1.0,1.0,16)]:
     instance=spawn(prefab.generated_class(),label,'04 Encounter and Crystal Sites',site_positions[label],unreal.Rotator(yaw=yaw))
@@ -126,6 +127,12 @@ for label,suffix,width,height,yaw in [('Crystal_01_Cluster','A',2.15,3.6,25),('C
     properties(instance,guardian_id='MT_Patrol_'+suffix,glow_light=light if suffix=='C' else None)
     instance.static_mesh_component.set_static_mesh(seal if suffix=='C' else outcrop)
     instance.rubble.set_relative_scale3d(unreal.Vector(3.2,3.2,1.6) if suffix=='C' else unreal.Vector(1,1,1))
+    main_crystals.append(instance)
+
+growth_script=ROOT/'LevelReferences/place_crystal_growths.py'
+exec(compile(growth_script.read_text(encoding='utf-8'),str(growth_script),'exec'))
+playable_relief=next(a for a in actors.get_all_level_actors() if a.get_actor_label()=='Playable_Relief')
+print('Crystal growths per patrol:',place_crystal_growths(world,rock,playable_relief,main_crystals,outcrop))
 
 upper,lower=site_positions['Drop_Upper'],site_positions['Drop_Lower']
 link=spawn(unreal.NavLinkProxy,'Grotto_OneWayDrop','03 Route and Overlook',upper)
@@ -211,14 +218,20 @@ fill.light_component.set_editor_property('source_radius',110)
 fill.light_component.set_editor_property('attenuation_radius',650)
 treasure=bp_actor('Treasure/BP_BuriedTreasure','Cache_EndOfSpur','Dig_Shelf')
 properties(treasure,treasure_id='MT_DigCache',gold_amount=500)
+monster_script = ROOT/'LevelReferences/place_monster_encounters.py'
+exec(compile(monster_script.read_text(encoding='utf-8'),str(monster_script),'exec'))
+monster_rows = prepare_monster_rows()
+wire_patrol_battle_start()
+existing.update({a.get_actor_label():a for a in actors.get_all_level_actors()})
 for suffix,yaw in [('A',-113),('B',-65),('C',-159)]:
     enemy=bp_actor('Encounters/BP_WorldEncounter','MountainPatrol_'+suffix,'Encounter_'+suffix,yaw,90)
     enemy.set_actor_location(site_positions['Guardian_'+suffix]+unreal.Vector(0,0,90),False,True)
     properties(enemy,EncounterId='MT_Patrol_'+suffix)
+    configure_monster_patrol(enemy,suffix,monster_rows)
 
 training_script = ROOT/'LevelReferences/place_training_encounter.py'
 exec(compile(training_script.read_text(encoding='utf-8'),str(training_script),'exec'))
-place_training_encounter(landmarks['Encounter_A'])
+place_training_encounter(landmarks['Encounter_A'],monster_rows)
 
 def data_asset(name,cls):
     directory=FOLDER+'/Quests'

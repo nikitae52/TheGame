@@ -24,6 +24,9 @@ void UTGHeroStateSubsystem::ResetToInitialState()
     CollectedTreasures.Reset();
     State.Gold=FMath::Max(int64(0),InitialGold);
     State.Leadership=FMath::Max(0,InitialLeadership);
+    const FName StarterUnit(TEXT("Human_Peasant"));
+    if(ValidateAddUnits(StarterUnit,1)==ETGHeroStateResult::Success)
+        ApplyAddUnits(StarterUnit,1);
     OnCampaignReset.Broadcast();
     OnHeroStateChanged.Broadcast();
 }

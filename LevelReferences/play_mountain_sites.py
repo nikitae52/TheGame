@@ -17,7 +17,12 @@ test_report={'steps':[],'patrols':0,'phase':'spawn','since':time.monotonic()}
 test_slot='CrystalPIE_'+uuid.uuid4().hex
 test_sub=unreal.get_default_object(unreal.load_class(None,'/Script/Engine.SubsystemBlueprintLibrary'))
 guard_class=unreal.EditorAssetLibrary.load_blueprint_class('/Game/Prototype/Encounters/BP_WorldEncounter')
-assert guard_class
+defeat_class=unreal.load_class(None,'/Script/TheGame.TGDefeatMenuWidget')
+assert guard_class and defeat_class
+
+def defeat_menu(pc):
+    return next((widget for widget in unreal.ObjectIterator(defeat_class)
+                 if widget.get_owning_player()==pc and widget.is_in_viewport()),None)
 
 def test_write():
     (test_dir/'gameplay_play.json').write_text(json.dumps(test_report,indent=2))
@@ -33,7 +38,8 @@ def end_test(error=None):
     test_write()
     unreal.unregister_slate_post_tick_callback(test_handle)
     test_levels.editor_request_end_play()
-    (test_dir.parent/'SaveGames/Campaign'/('FG_'+test_slot+'.sav')).unlink(missing_ok=True)
+    for suffix in ('.sav','.sav.bak'):
+        (test_dir.parent/'SaveGames/Campaign'/('FG_'+test_slot+suffix)).unlink(missing_ok=True)
 
 def test_tick(dt):
     try:
@@ -46,6 +52,16 @@ def test_tick(dt):
         if not pc:return
         if unreal.GameplayStatics.get_current_level_name(w,True)=='L_BattleConstructorTest':
             battle=test_sub.call_method('GetWorldSubsystem',(w,unreal.TGBattleWorldSubsystem.static_class()))
+            if phase=='defeated_in_battle' and age>.6:
+                presenter=unreal.TGSaveMenuLibrary.get_presenter(pc)
+                panel=defeat_menu(pc)
+                if not panel:return
+                assert not unreal.TGHeroStateLibrary.get_hero_state(w).get_army()
+                panel.call_method('ChooseSave')
+                assert presenter.is_menu_open() and presenter.get_menu().get_editor_property('bLoadOnly')
+                saves=test_sub.call_method('GetGameInstanceSubsystem',(w,unreal.TGCampaignSaveSubsystem.static_class()))
+                assert not saves.can_save_campaign() and saves.load_campaign(test_slot)
+                advance('reloaded_after_defeat')
             if phase=='engage' and battle and battle.is_battle_ready():
                 victory=test_report.get('defeat_checked',False)
                 advance('battle_ready' if victory else 'defeated_in_battle')
@@ -70,6 +86,20 @@ def test_tick(dt):
         sites=sorted(unreal.GameplayStatics.get_all_actors_of_class(w,unreal.TGGuardedCrystal),key=lambda a:str(a.guardian_id))
         assert len(sites)==3
         S=unreal.TGQuestStatus
+
+        def check_growths(cleared):
+            for index,site in enumerate(sites):
+                intact,rubble=site.crystal_growths,site.crystal_growth_rubble
+                assert intact.get_instance_count()==rubble.get_instance_count()>0,site.guardian_id
+                assert intact.is_visible()==(index>=cleared) and rubble.is_visible()==(index<cleared),site.guardian_id
+                assert all(group.get_collision_enabled()==unreal.CollisionEnabled.NO_COLLISION for group in (intact,rubble))
+            cave_light=sites[2].get_editor_property('glow_light').light_component
+            assert cave_light.is_visible()==(cleared<3)
+
+        def shards(site):
+            mesh=site.get_editor_property('fragment_mesh')
+            return [c for c in site.get_components_by_class(unreal.StaticMeshComponent) if c.static_mesh==mesh]
+
         def warp(pos):
             hero.set_actor_location(pos+unreal.Vector(0,0,98),False,True)
         def one(cls):
@@ -91,7 +121,7 @@ def test_tick(dt):
             return hit and hit.to_tuple()[0] and hit.to_tuple()[9]==sites[2]
         def fight(index):
             army=unreal.TGHeroStateLibrary.get_hero_state(w)
-            if army.get_unit_count('Human_Peasant')==0: assert army.try_add_units('Human_Peasant',1)
+            assert army.get_unit_count('Human_Peasant')==1
             nav.cancel_click_movement()
             hero.character_movement.stop_movement_immediately()
             warp(test_points['Guardian_'+'ABC'[index]]+unreal.Vector(-110,0,0))
@@ -100,6 +130,8 @@ def test_tick(dt):
         npc=one(unreal.TGQuestVillager)
         officer=one(unreal.TGRecruiter)
         if phase=='spawn':
+            army=unreal.TGHeroStateLibrary.get_hero_state(w)
+            assert len(army.get_army())==1 and army.get_unit_count('Human_Peasant')==1 and army.get_gold()==2500
             assert quest.get_quest_status('MT_ClearPatrols')==S.ACTIVE
             assert quest.get_quest_status('MT_BuriedCache')==S.AVAILABLE
             for actor,part in [(npc,'Peasant'),(officer,'Archer')]:
@@ -132,15 +164,22 @@ def test_tick(dt):
             assert quest.get_quest_status('MT_BuriedCache')==S.COMPLETED
             nav.cancel_click_movement()
             hero.character_movement.stop_movement_immediately()
+            warp(test_points['Camp_Start'])
+            advance('save_recovery')
+        elif phase=='save_recovery' and saves.can_save_campaign():
+            assert saves.save_campaign(test_slot)
             warp(test_points['Crystal_01']+unreal.Vector(-520,50,20))
             advance('crystal_hint')
         elif phase=='crystal_hint' and age>1.1:
             assert sites[0].hint.is_visible() and all(not c.get_editor_property('bShattered') for c in sites)
+            check_growths(0)
             assert not sites[1].hint.is_visible()
             fight(0)
-        elif phase=='defeated_in_battle' and age>1.4:
+        elif phase=='reloaded_after_defeat' and not saves.is_busy():
             assert not any(c.get_editor_property('bShattered') for c in sites)
+            check_growths(0)
             assert list(quest.get_quest_progress('MT_ClearPatrols').objective_counts)==[0]
+            assert not defeat_menu(pc)
             test_report['defeat_checked']=True
             warp(test_points['Camp_Start'])
             advance('regroup')
@@ -155,9 +194,12 @@ def test_tick(dt):
             count=test_report['patrols']+1
             if list(quest.get_quest_progress('MT_ClearPatrols').objective_counts)!=[count] or not sites[count-1].get_editor_property('bShattered'):return
             assert [c.get_editor_property('bShattered') for c in sites]==[i<count for i in range(3)]
+            check_growths(count)
             assert sites[count-1].rubble.is_visible() and not sites[count-1].hint.is_visible()
-            if len(sites[count-1].get_components_by_class(unreal.StaticMeshComponent))>2:
-                test_report['break_effect_seen']=True
+            fragments=shards(sites[count-1])
+            assert any(c.get_class()==unreal.StaticMeshComponent.static_class() for c in fragments)
+            growth_chips=next(c for c in fragments if c.get_class()==unreal.InstancedStaticMeshComponent.static_class())
+            test_report.setdefault('growth_shard_counts',[]).append(growth_chips.get_instance_count())
             test_report['patrols']=count
             if count==1:
                 advance('save_first')
@@ -167,7 +209,7 @@ def test_tick(dt):
                 fight(count)
             else:
                 assert quest.get_quest_status('MT_ClearPatrols')==S.COMPLETED
-                assert test_report.get('break_effect_seen')
+                assert len(test_report['growth_shard_counts'])==3 and min(test_report['growth_shard_counts'])>0
                 advance('cave_open')
         elif phase=='save_first' and age>1.5 and saves.can_save_campaign():
             assert saves.save_campaign(test_slot)
@@ -175,7 +217,8 @@ def test_tick(dt):
             advance('reload_first')
         elif phase=='reload_first' and not saves.is_busy() and age>1.5:
             assert [c.get_editor_property('bShattered') for c in sites]==[True,False,False]
-            assert len(sites[0].get_components_by_class(unreal.StaticMeshComponent))==2
+            check_growths(1)
+            assert not shards(sites[0])
             assert list(quest.get_quest_progress('MT_ClearPatrols').objective_counts)==[1]
             fight(1)
         elif phase=='cave_open' and age>1.5:
@@ -189,6 +232,8 @@ def test_tick(dt):
                 advance('reload_cave')
         elif phase=='reload_cave' and not saves.is_busy() and age>1.5:
             assert all(c.get_editor_property('bShattered') for c in sites)
+            check_growths(3)
+            assert not any(shards(site) for site in sites)
             assert not seal_blocks_capsule()
             if not cave_passage_open(): return
             test_report['seal_open_after_reload']=True

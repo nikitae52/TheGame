@@ -5,6 +5,8 @@
 #include "TGGuardedCrystal.generated.h"
 
 class ALight;
+class UHierarchicalInstancedStaticMeshComponent;
+class UInstancedStaticMeshComponent;
 class UWidgetComponent;
 
 /** Exploration landmark that shares its guardian's saved victory state. */
@@ -17,6 +19,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Crystal") FName GuardianId;
     UPROPERTY(EditInstanceOnly, Category="Crystal") TObjectPtr<ALight> GlowLight;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crystal") TObjectPtr<UStaticMeshComponent> Rubble;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crystal") TObjectPtr<UHierarchicalInstancedStaticMeshComponent> CrystalGrowths;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crystal") TObjectPtr<UHierarchicalInstancedStaticMeshComponent> CrystalGrowthRubble;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crystal") TObjectPtr<UWidgetComponent> Hint;
     UPROPERTY(EditAnywhere, Category="Crystal") TObjectPtr<UStaticMesh> FragmentMesh;
     UPROPERTY(EditAnywhere, Category="Crystal", meta=(ClampMin="0")) float HintDistance=2000.f;
@@ -25,8 +29,12 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 private:
     void Shatter(bool bAnimate);
+    void LaunchGrowthChips();
+    void UpdateGrowthChips(float Time);
     void UpdateHint();
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Fragments;
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> GrowthChips;
+    TArray<FTransform> GrowthChipLaunches;
     float BreakTime=0.f;
     bool bAwaitingBreak=false;
 };

@@ -13,6 +13,7 @@ FOLDER = 'MountainTraverse/07 Winter Art'
 DAWN_PARAMETER = 'Dawn'
 DUSK_KEY, DAWN_KEY = .62, 1.65
 DUSK_FILL, DAWN_FILL = .65, 1.10
+DAWN_HERO_FILL = 3.0
 DUSK_TINT = (.82,.90,1.,1.)
 DAWN_TINT = (1.,.77,.53,1.)
 DAWN_AZIMUTH, DAWN_ALTITUDE = -19., 13.
@@ -612,7 +613,7 @@ def crystal_lights():
     # Guarded crystals already extinguish their linked light when shattered.
     for index,offset,intensity,radius in (
             (1,(170,-140,155),255.,570.),(2,(-150,-155,170),300.,620.),
-            (3,(-240,-70,250),114.,710.)):
+            (3,(-1380,0,710),3800.,1800.)):
         crystal = existing[f'Crystal_{index:02d}_Cluster']
         label = 'Grotto_CrystalBounce' if index==3 else f'Crystal_{index:02d}_Glow'
         location = crystal.get_actor_location()+V(*offset)
@@ -671,6 +672,7 @@ def clearing_light_blueprint(collection):
     if assets.does_asset_exist(path):
         blueprint = assets.load_asset(path)
         add_clearing_weather(blueprint,collection)
+        add_clearing_hero_fill(blueprint)
         add_clearing_debug_key(blueprint)
         return blueprint
 
@@ -754,6 +756,7 @@ def clearing_light_blueprint(collection):
     assert stop.find_input_pin('bEnabled').set_pin_value('false')
     connect(finished_branch,'then',stop,'execute')
     add_clearing_weather(blueprint,collection)
+    add_clearing_hero_fill(blueprint)
     add_clearing_debug_key(blueprint)
     return blueprint
 
@@ -828,6 +831,58 @@ def add_clearing_weather(blueprint,collection):
     existing.update({a.get_actor_label():a for a in actor_api.get_all_level_actors()})
 
 
+def add_clearing_hero_fill(blueprint):
+    library = unreal.BlueprintEditorLibrary
+    if 'DawnHeroFill' in [str(name) for name in library.list_member_variable_names(blueprint)]:
+        return
+    graph = unreal.BlueprintGraphEditor.get_graph_editor_by_name(blueprint,'EventGraph')
+    assert graph.add_member_variable('DawnHeroFill',library.get_object_reference_type(unreal.LightComponent.static_class()))
+    library.set_blueprint_variable_instance_editable(blueprint,'DawnHeroFill',True)
+
+    def place(node,x,y):
+        node.set_node_pos(unreal.IntPoint(x,y))
+        return node
+
+    def call(path,x,y):
+        return place(graph.add_call_function_node('/Script/Engine.'+path),x,y)
+
+    def wire(src,out,dst,pin):
+        assert src.find_output_pin(out).try_create_connection(dst.find_input_pin(pin)),(src,out,dst,pin)
+
+    sky = next(node for node in graph.list_all_nodes() if node.get_node_title()=='Get DawnFill')
+    sky_target, = sky.find_output_pin('DawnFill').list_connected_pins()
+    sky_intensity = sky_target.get_owning_node()
+    sky_lerp, = sky_intensity.find_input_pin('NewIntensity').list_connected_pins()
+    alpha, = sky_lerp.get_owning_node().find_input_pin('Alpha').list_connected_pins()
+    next_pin, = sky_intensity.find_output_pin('then').list_connected_pins()
+    finished = place(next_pin.get_owning_node(),3310,0)
+    stop_pin, = finished.find_output_pin('then').list_connected_pins()
+    place(stop_pin.get_owning_node(),3550,0)
+    assert sky_intensity.find_output_pin('then').break_single_pin_link(next_pin)
+
+    light = place(graph.add_get_member_variable_node('DawnHeroFill'),2490,740)
+    valid = call('KismetSystemLibrary.IsValid',2700,235)
+    branch = place(graph.add_branch_node(),2800,0)
+    lerp = call('KismetMathLibrary.Lerp',2790,445)
+    assert lerp.find_input_pin('A').set_pin_value('0')
+    assert lerp.find_input_pin('B').set_pin_value(str(DAWN_HERO_FILL))
+    assert alpha.try_create_connection(lerp.find_input_pin('Alpha'))
+    apply = call('LightComponent.SetIntensity',3020,0)
+    wire(light,'DawnHeroFill',valid,'Object')
+    wire(light,'DawnHeroFill',apply,'self')
+    wire(valid,'ReturnValue',branch,'Condition')
+    wire(lerp,'ReturnValue',apply,'NewIntensity')
+    wire(sky_intensity,'then',branch,'execute')
+    wire(branch,'then',apply,'execute')
+    wire(branch,'else',finished,'execute')
+    wire(apply,'then',finished,'execute')
+
+    library.compile_blueprint(blueprint)
+    assert not graph.list_nodes_with_errors()
+    assert assets.save_loaded_asset(blueprint,False)
+    existing.update({a.get_actor_label():a for a in actor_api.get_all_level_actors()})
+
+
 def add_clearing_debug_key(blueprint):
     library = unreal.BlueprintEditorLibrary
     graph = unreal.BlueprintGraphEditor.get_graph_editor_by_name(blueprint,'EventGraph')
@@ -862,6 +917,70 @@ def add_clearing_debug_key(blueprint):
     existing.update({a.get_actor_label():a for a in actor_api.get_all_level_actors()})
 
 
+def place_hero_dawn_fill(controller):
+    fill = actor(unreal.DirectionalLight,'MT_HeroDawnFill',V())
+    fill.modify()
+    fill.set_actor_rotation(unreal.Rotator(pitch=-43,yaw=195),False)
+    light = fill.light_component
+    light.modify()
+    light.set_mobility(unreal.ComponentMobility.MOVABLE)
+    light.set_intensity(0.)
+    light.set_light_color(unreal.LinearColor(1.,.91,.78,1.))
+    light.set_editor_property('atmosphere_sun_light',False)
+    light.set_editor_property('volumetric_scattering_intensity',0.)
+    light.set_editor_property('indirect_lighting_intensity',0.)
+    light.set_editor_property('cast_shadows',False)
+    light.set_editor_property('lighting_channels',unreal.LightingChannels(channel0=False,channel1=True,channel2=False))
+    controller.modify()
+    controller.set_editor_property('DawnHeroFill',light)
+
+
+def hero_daylight_material(collection):
+    hero = assets.load_asset('/Game/Tests/GilbertLumi/IdleStance01/System/BP_Gilbert_LocomotionPlayer')
+    armor_path = '/Game/Tests/GilbertLumi/Prince_Armor_PBR_v1'
+    path = ART+'/M_MT_HeroArmor'
+    material = assets.load_asset(path) if assets.does_asset_exist(path) else assets.duplicate_asset(armor_path,path)
+    assert material
+    base_slot = unreal.MaterialProperty.MP_BASE_COLOR
+    emissive_slot = unreal.MaterialProperty.MP_EMISSIVE_COLOR
+    if not materials.get_material_property_input_node(material,emissive_slot):
+        # Approximate daylight reflected by the snow on the dark metal.
+        amount = materials.create_material_expression(material,unreal.MaterialExpressionCollectionParameter,-760,510)
+        amount.set_editor_property('collection',collection)
+        amount.set_editor_property('parameter_name',DAWN_PARAMETER)
+        gain = materials.create_material_expression(material,unreal.MaterialExpressionMultiply,-505,510)
+        gain.set_editor_property('const_b',.27)
+        bounce = materials.create_material_expression(material,unreal.MaterialExpressionMultiply,-260,510)
+        base = materials.get_material_property_input_node(material,base_slot)
+        output = materials.get_material_property_input_node_output_name(material,base_slot)
+        shadow_tone = materials.create_material_expression(material,unreal.MaterialExpressionConstant3Vector,-755,210)
+        shadow_tone.set_editor_property('constant',unreal.LinearColor(.14,.15,.17,1.))
+        reflected_color = materials.create_material_expression(material,unreal.MaterialExpressionMax,-505,245)
+        assert materials.connect_material_expressions(base,output,reflected_color,'A')
+        assert materials.connect_material_expressions(shadow_tone,'',reflected_color,'B')
+        assert materials.connect_material_expressions(amount,'',gain,'A')
+        assert materials.connect_material_expressions(reflected_color,'',bounce,'A')
+        assert materials.connect_material_expressions(gain,'',bounce,'B')
+        assert materials.connect_material_property(bounce,'',emissive_slot)
+        materials.recompile_material(material)
+        assert assets.save_loaded_asset(material,False)
+
+    mesh = next(comp for handle in subobjects.k2_gather_subobject_data_for_blueprint(hero)
+                if isinstance((comp := data.get_object_for_blueprint(data.get_data(handle),hero)),unreal.SkeletalMeshComponent))
+    original = assets.load_asset(armor_path)
+    index = next(i for i,slot in enumerate(mesh.skeletal_mesh_asset.get_editor_property('materials'))
+                 if slot.get_editor_property('material_interface')==original)
+    if mesh.get_material(index)!=material:
+        hero.modify()
+        mesh.modify()
+        mesh.set_material(index,material)
+        library = unreal.BlueprintEditorLibrary
+        library.compile_blueprint(hero)
+        assert all(not unreal.BlueprintGraphEditor.get_graph_editor(graph).list_nodes_with_errors()
+                   for graph in library.list_graphs(hero))
+        assert assets.save_loaded_asset(hero,False)
+
+
 def clearing_light(blueprint):
     volume = actor(unreal.PostProcessVolume,'MT_LightAfterCaveCrystal',V())
     volume.modify()
@@ -878,6 +997,7 @@ def clearing_light(blueprint):
     controller.set_editor_property('ClearingVolume',volume)
     controller.set_editor_property('DawnKey',existing['Relief_Key_Light'].light_component)
     controller.set_editor_property('DawnFill',existing['Sky_Fill'].light_component)
+    place_hero_dawn_fill(controller)
     controller.set_editor_property('auto_receive_input',unreal.AutoReceiveInput.PLAYER0)
     controller.set_actor_tick_interval(.05)
     return volume
@@ -885,6 +1005,7 @@ def clearing_light(blueprint):
 
 with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trails'):
     weather = dawn_collection()
+    hero_daylight_material(weather)
     clearing = clearing_light_blueprint(weather)
     distant_path = ART+'/M_MT_DistantSnow'
     distant = assets.load_asset(distant_path) if assets.does_asset_exist(distant_path) else terrain_material('M_MT_DistantSnow',False)

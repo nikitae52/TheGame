@@ -72,6 +72,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTGCampaignSave> PreviousCampaign;
     FText LastMessage;
     double LoadStarted=0;
+    bool bLoadingFromDefeat=false;
     FDelegateHandle TravelFailureHandle;
     bool CheckWorldForSave(FText& Why) const;
     bool Capture(UTGCampaignSave* Data) const;

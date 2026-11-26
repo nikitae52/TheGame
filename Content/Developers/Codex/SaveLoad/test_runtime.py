@@ -84,7 +84,8 @@ def _sv_tick(dt):
             _sv_check('initial_can_save',save.can_save_campaign())
             _sv_check('four_menu_slots',len(save.get_menu_slots())==4)
             _sv_check('unsafe_slot_rejected',not save.save_campaign('../escape'))
-            _sv_check('army_fixture',s.try_add_units('Human_Guard',2)==unreal.TGHeroStateResult.SUCCESS)
+            _sv_check('army_fixture',s.try_remove_units('Human_Peasant',1)==unreal.TGHeroStateResult.SUCCESS and
+                      s.try_add_units('Human_Guard',2)==unreal.TGHeroStateResult.SUCCESS)
             s.try_set_leadership(200);_sv_gold(s,4123)
             _sv_check('shortcut_component_attached',any(c.get_name()=='CampaignSaveInput' for c in pc.get_components_by_class(unreal.InputComponent)))
             hero.set_actor_location(npc.get_actor_location()+unreal.Vector(-125,0,60),False,True);_sv_phase('accept')

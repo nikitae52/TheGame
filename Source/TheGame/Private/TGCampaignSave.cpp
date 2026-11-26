@@ -170,16 +170,22 @@ void UTGCampaignSaveSubsystem::ApplyData(const UTGCampaignSave* Data,bool bPrepa
 bool UTGCampaignSaveSubsystem::LoadCampaign(FName Id)
 {
     auto* GI=Cast<UJRPGPrototypeGameInstance>(GetGameInstance());auto* PC=GI?GI->GetFirstLocalPlayerController():nullptr;
+    auto* Hero=GetGameInstance()->GetSubsystem<UTGHeroStateSubsystem>();
     const auto* HUD=UTGExplorationHUDLibrary::GetPresenter(PC);const auto* Camera=PC?PC->FindComponentByClass<UTGExplorationCameraComponent>():nullptr;
-    if(IsBusy() || !GI || !PC || GI->IsInBattle() || GetGameInstance()->GetSubsystem<UTGHeroStateSubsystem>()->IsArmyBattleLocked()
+    if(IsBusy() || !GI || !PC || (GI->IsInBattle() && !GI->HasCampaignDefeat())
+        || Hero->IsArmyBattleLocked()
         || (HUD && HUD->GetActiveMenu()) || UTGQuestJournalLibrary::IsJournalOpen(PC)
         || (Camera && (Camera->GetContextMenu() || Camera->GetDialogueCamera())))return Finish(false,Unavailable());
     bool bBackup=false;auto* Data=ReadSlot(Id,bBackup);
     if(!Data)return Finish(false,GetSlotInfo(Id).bExists?InvalidSave():NSLOCTEXT("Save","NoFile","У цьому слоті немає збереження."));
     PreviousCampaign=NewObject<UTGCampaignSave>(this);if(!Capture(PreviousCampaign)){PreviousCampaign=nullptr;return Finish(false,Unavailable());}
+    bLoadingFromDefeat=GI->HasCampaignDefeat();
     PendingLoad=Data;LoadStarted=FPlatformTime::Seconds();
     if(auto* Menu=UTGSaveMenuLibrary::GetPresenter(PC))Menu->CloseMenu(true);
     ApplyData(Data,true);
+    // Older saves may have been made before the campaign gave the player a starter squad.
+    if(bLoadingFromDefeat && Data->Hero.Army.IsEmpty())
+        Hero->TryAddUnits(TEXT("Human_Peasant"),1);
     LastMessage=NSLOCTEXT("Save","Loading","Завантаження…");
     UGameplayStatics::OpenLevel(this,FName(*Data->MapPackage),true);
     return true;
@@ -198,12 +204,16 @@ void UTGCampaignSaveSubsystem::Tick(float DeltaTime)
     if(!World || UWorld::RemovePIEPrefix(World->GetOutermost()->GetName())!=PendingLoad->MapPackage || GI->HasPendingReturn())return;
     auto* PC=GI->GetFirstLocalPlayerController();auto* HUD=UTGExplorationHUDLibrary::GetPresenter(PC);
     if(!PC || !PC->GetPawn() || !HUD || !HUD->bHUDShown)return;
-    PendingLoad=nullptr;PreviousCampaign=nullptr;Finish(true,NSLOCTEXT("Save","Loaded","Гру завантажено."));
+    PendingLoad=nullptr;PreviousCampaign=nullptr;bLoadingFromDefeat=false;
+    Finish(true,NSLOCTEXT("Save","Loaded","Гру завантажено."));
 }
 void UTGCampaignSaveSubsystem::FailLoad()
 {
     if(PreviousCampaign)ApplyData(PreviousCampaign,false);
     PendingLoad=nullptr;PreviousCampaign=nullptr;
+    if(bLoadingFromDefeat)
+        CastChecked<UJRPGPrototypeGameInstance>(GetGameInstance())->ShowCampaignDefeat();
+    bLoadingFromDefeat=false;
     if(auto* Hero=GetGameInstance()->GetSubsystem<UTGHeroStateSubsystem>())Hero->OnHeroStateChanged.Broadcast();
     Finish(false,NSLOCTEXT("Save","LoadFailed","Не вдалося завантажити світ. Попередні дані кампанії відновлено."));
 }

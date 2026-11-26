@@ -1,6 +1,7 @@
 #include "JRPGPrototype.h"
 #include "TGQuest.h"
 #include "TGCampaignSave.h"
+#include "TGSaveMenu.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
 #include "TGExplorationCameraComponent.h"
 #include "TGClickNavigationComponent.h"
@@ -258,7 +259,18 @@ void UJRPGPrototypeGameInstance::FinishCampaignBattle(bool bVictory,const TArray
     }
     bCampaignBattle=false;FreezeBattle();
     UE_LOG(LogJRPGPrototype,Display,TEXT("CAMPAIGN_BATTLE_FINISHED id=%s victory=%d survivors=%d"),*ActiveEncounter.ToString(),bVictory,Hero->GetArmy().Num());
-    Travel(ReturnMap);
+    if(bVictory) Travel(ReturnMap);
+    else ShowCampaignDefeat();
+}
+
+void UJRPGPrototypeGameInstance::ShowCampaignDefeat()
+{
+    bInBattle=true;
+    bTransitioning=true;
+    LastBattleOutcome=ETGCampaignBattleOutcome::Defeat;
+    RemoveOverlay();
+    if(auto* Presenter=UTGSaveMenuLibrary::GetPresenter(GetFirstLocalPlayerController()))
+        Presenter->ShowDefeat();
 }
 
 void UJRPGPrototypeGameInstance::AbortCampaignBattle(const FString& Error)

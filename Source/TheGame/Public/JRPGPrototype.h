@@ -49,6 +49,8 @@ public:
     UFUNCTION(BlueprintPure, Category="Prototype")
     bool IsDefeated(FName Id) const { return DefeatedEncounters.Contains(Id); }
     bool IsInBattle() const { return bInBattle; }
+    bool HasCampaignDefeat() const { return bInBattle && LastBattleOutcome==ETGCampaignBattleOutcome::Defeat; }
+    void ShowCampaignDefeat();
     int32 GetVictoryCount() const { return VictoryCount; }
     TArray<FName> GetDefeatedEncounters() const { return DefeatedEncounters.Array(); }
     void PrepareSavedCampaign(const TArray<FName>& Defeated,FName Map,const FTransform& Transform,const FRotator& Rotation,const FTGExplorationViewState& View);

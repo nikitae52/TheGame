@@ -12,6 +12,26 @@ class UTextBlock;
 class UBorder;
 class UInputComponent;
 
+UCLASS()
+class THEGAME_API UTGDefeatMenuWidget : public UUserWidget
+{
+    GENERATED_BODY()
+public:
+    void Refresh();
+    void SetMessage(const FText& Message);
+    void FocusAction();
+protected:
+    virtual TSharedRef<SWidget> RebuildWidget() override;
+private:
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> MessageText;
+    UPROPERTY(Transient) TObjectPtr<UButton> LatestButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> ChooseButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> MainMenuButton;
+    UFUNCTION() void LoadLatest();
+    UFUNCTION() void ChooseSave();
+    UFUNCTION() void MainMenu();
+};
+
 UCLASS(Abstract, Blueprintable)
 class THEGAME_API UTGSaveMenuWidget : public UUserWidget
 {
@@ -85,6 +105,7 @@ public:
     UFUNCTION(BlueprintPure,Category="Save Menu") bool IsMenuOpen() const {return Menu!=nullptr;}
     bool IsLoadOnly() const;
     UFUNCTION(BlueprintPure,Category="Save Menu") UTGSaveMenuWidget* GetMenu() const {return Menu;}
+    void ShowDefeat();
     void ReturnToMainMenu();
     UFUNCTION(BlueprintCallable,Category="Save Menu") void QuickSave();
     UFUNCTION(BlueprintCallable,Category="Save Menu") void QuickLoad();
@@ -97,17 +118,20 @@ private:
     UPROPERTY() TSoftClassPtr<UTGSaveMenuWidget> MenuClass;
     UPROPERTY() TSoftClassPtr<UTGSaveStatusWidget> StatusClass;
     UPROPERTY(Transient) TObjectPtr<UTGSaveMenuWidget> Menu;
+    UPROPERTY(Transient) TObjectPtr<UTGDefeatMenuWidget> DefeatMenu;
     UPROPERTY(Transient) TObjectPtr<UTGSaveStatusWidget> Status;
     UPROPERTY(Transient) TObjectPtr<UInputComponent> ShortcutInput;
     TWeakObjectPtr<APlayerController> BoundController;
     TWeakObjectPtr<UWorld> MenuWorld;
     FTGModalInputState InputState;
+    FTGModalInputState DefeatInputState;
     FTimerHandle RestoreTimer;
     bool bPausedByUs=false;
     float StatusSeconds=0;
     void AttachShortcuts(APlayerController* Controller);
     void DetachShortcuts();
     void RestoreInput();
+    void CloseDefeat();
     void WorldTearDown(UWorld* World);
     void Escape();
     UFUNCTION() void OperationFinished(bool bSuccess,FText Message);

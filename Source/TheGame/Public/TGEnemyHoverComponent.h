@@ -22,6 +22,7 @@ public:
     USphereComponent* GetBattleTrigger() const;
     FName GetEncounterId() const;
     bool CanBeAttacked() const;
+    UFUNCTION(BlueprintCallable, Category="Encounter")
     bool TryStartBattle(APlayerController* PlayerController);
 
     UPROPERTY(EditAnywhere, Category="Encounter")
