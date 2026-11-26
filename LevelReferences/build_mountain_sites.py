@@ -174,6 +174,34 @@ def crystal():
     shard(0,0,.21,.68,.12,-.06)
     mesh.write('SM_MT_FlyingShard')
 
+    # The fused crystals form a closed cross-section through the cave walls.
+    mesh=Surface()
+    columns=[(-5.9,4.7),(-4.4,6.4),(-2.8,8.0),(-1.3,6.9),(.15,9.0),(1.7,7.8),(3.1,6.5),(4.5,7.0),(5.9,4.9)]
+    faces=[]
+    for side in (-1,1):
+        rows=[]
+        for y,top in columns:
+            rows.append([mesh.point(side*(.85+rng.uniform(-.32,.4)),y+.14*math.sin(z+y),z)
+                         for z in (-1.85,1.0,3.65,top)])
+        faces.append(rows)
+    front,back=faces
+    for i in range(len(columns)-1):
+        for j in range(3):
+            a,b,c,d=front[i][j],front[i+1][j],front[i+1][j+1],front[i][j+1]
+            mesh.face('Basalt' if j==0 else 'Amethyst',a,d,c)
+            mesh.face('Violet' if j else 'Basalt',a,c,b)
+            mesh.face('Amethyst',back[i][j],back[i+1][j],back[i+1][j+1],back[i][j+1])
+        mesh.face('Basalt',front[i][0],front[i+1][0],back[i+1][0],back[i][0])
+        mesh.face('Lilac',front[i][3],back[i][3],back[i+1][3],front[i+1][3])
+    for j in range(3):
+        mesh.face('Basalt',front[0][j],back[0][j],back[0][j+1],front[0][j+1])
+        mesh.face('Basalt',front[-1][j],front[-1][j+1],back[-1][j+1],back[-1][j])
+    for x,y,r,h,dx,dy in [(-.8,-3.4,.82,4.8,-.9,-.7),(-1.0,-1.8,.74,6.1,-1.0,.32),
+                        (-1.1,.05,1.06,8.2,-1.25,-.16),(-1.0,1.55,.83,5.35,-.8,.66),
+                        (-.8,3.13,.72,4.4,-.68,.52),(.78,1.05,.95,6.9,1.2,.44)]:
+        shard(x,y,r,h,dx,dy)
+    mesh.write('SM_MT_CrystalSeal')
+
 
 if __name__=='__main__':
     OUT.mkdir(parents=True,exist_ok=True)
@@ -182,8 +210,8 @@ if __name__=='__main__':
     cave()
     crystal()
     positions={'Crystal_01_Cluster':(-27,13.7),'Crystal_02_Cluster':(-45.5,70.5),
-               'Crystal_03_Cluster':(63.8,69.6),'Guardian_A':(-20.5,9.4),
-               'Guardian_B':(-49.5,64.6),'Guardian_C':(56.5,64.0),
+               'Crystal_03_Cluster':(41.5,59.2),'Guardian_A':(-20.5,9.4),
+               'Guardian_B':(-49.5,64.6),'Guardian_C':(34.0,57.5),
                'Drop_Upper':(73,50.7),'Drop_Lower':(73,46.3)}
     (OUT/'site_positions.json').write_text(json.dumps({key:[100*x,100*y,100*landscape_height(x,y)[0]]
         for key,(x,y) in positions.items()},indent=2))

@@ -16,6 +16,8 @@ for file in ['landmarks.json','site_positions.json']:
 test_report={'steps':[],'patrols':0,'phase':'spawn','since':time.monotonic()}
 test_slot='CrystalPIE_'+uuid.uuid4().hex
 test_sub=unreal.get_default_object(unreal.load_class(None,'/Script/Engine.SubsystemBlueprintLibrary'))
+guard_class=unreal.EditorAssetLibrary.load_blueprint_class('/Game/Prototype/Encounters/BP_WorldEncounter')
+assert guard_class
 
 def test_write():
     (test_dir/'gameplay_play.json').write_text(json.dumps(test_report,indent=2))
@@ -72,6 +74,21 @@ def test_tick(dt):
             hero.set_actor_location(pos+unreal.Vector(0,0,98),False,True)
         def one(cls):
             return unreal.GameplayStatics.get_all_actors_of_class(w,cls)[0]
+        def cave_passage_open():
+            navsys=unreal.NavigationSystemV1
+            passage=[]
+            for key in ('Guardian_C','Crystal_03'):
+                point=navsys.project_point_to_navigation(w,test_points[key],None,None,unreal.Vector(120,120,175))
+                if point is None: return False
+                passage.append(point)
+            path=navsys.find_path_to_location_synchronously(w,*passage,hero)
+            return path and path.is_valid() and not path.is_partial()
+        def seal_blocks_capsule():
+            start=unreal.Vector(3500,5790,4650)
+            end=unreal.Vector(4850,6140,4925)
+            hit=unreal.SystemLibrary.capsule_trace_single_by_profile(w,start,end,34,76,'Pawn',False,
+                [hero,npc,officer],unreal.DrawDebugTrace.NONE,False)
+            return hit and hit.to_tuple()[0] and hit.to_tuple()[9]==sites[2]
         def fight(index):
             army=unreal.TGHeroStateLibrary.get_hero_state(w)
             if army.get_unit_count('Human_Peasant')==0: assert army.try_add_units('Human_Peasant',1)
@@ -130,7 +147,6 @@ def test_tick(dt):
         elif phase=='regroup' and age>2.5:
             fight(0)
         elif phase=='engage' and age>2.5 and not test_report['attack_requested']:
-            guard_class=unreal.EditorAssetLibrary.load_blueprint_class('/Game/Prototype/Encounters/BP_WorldEncounter')
             guard=next(e for e in unreal.GameplayStatics.get_all_actors_of_class(w,guard_class)
                        if e.get_editor_property('EncounterId')==sites[test_report['patrols']].guardian_id)
             assert nav.try_attack_enemy(guard)
@@ -146,11 +162,13 @@ def test_tick(dt):
             if count==1:
                 advance('save_first')
             elif count<3:
+                assert not cave_passage_open() and seal_blocks_capsule()
+                test_report['seal_blocked_before_guardian']=True
                 fight(count)
             else:
                 assert quest.get_quest_status('MT_ClearPatrols')==S.COMPLETED
                 assert test_report.get('break_effect_seen')
-                advance('cleared')
+                advance('cave_open')
         elif phase=='save_first' and age>1.5 and saves.can_save_campaign():
             assert saves.save_campaign(test_slot)
             assert saves.load_campaign(test_slot)
@@ -160,6 +178,25 @@ def test_tick(dt):
             assert len(sites[0].get_components_by_class(unreal.StaticMeshComponent))==2
             assert list(quest.get_quest_progress('MT_ClearPatrols').objective_counts)==[1]
             fight(1)
+        elif phase=='cave_open' and age>1.5:
+            assert sites[2].static_mesh_component.get_collision_enabled()==unreal.CollisionEnabled.NO_COLLISION
+            assert not seal_blocks_capsule()
+            if not cave_passage_open(): return
+            test_report['seal_open_after_guardian']=True
+            if saves.can_save_campaign():
+                assert saves.save_campaign(test_slot)
+                assert saves.load_campaign(test_slot)
+                advance('reload_cave')
+        elif phase=='reload_cave' and not saves.is_busy() and age>1.5:
+            assert all(c.get_editor_property('bShattered') for c in sites)
+            assert not seal_blocks_capsule()
+            if not cave_passage_open(): return
+            test_report['seal_open_after_reload']=True
+            assert nav.try_move_to_location(test_points['Crystal_03'])==unreal.TGClickMoveResult.ACCEPTED
+            advance('cross_cave_entrance')
+        elif phase=='cross_cave_entrance' and (hero.get_actor_location()-test_points['Crystal_03']).length()<145:
+            assert hero.character_movement.is_moving_on_ground()
+            advance('cleared')
         elif phase=='cleared' and age>2:
             nav.cancel_click_movement()
             hero.character_movement.stop_movement_immediately()

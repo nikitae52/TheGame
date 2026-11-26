@@ -115,7 +115,7 @@ start=landmarks['Camp_Start']+unreal.Vector(0,0,90)
 spawn(unreal.PlayerStart,'PlayerStart_Camp','00 Setup',start,unreal.Rotator(yaw=101))
 for name,position in landmarks.items():
     folder=('02 Camp' if name.startswith('Camp') or name.startswith('Dig') else
-            '03 Route and Overlook' if name in ('Overlook','Route_Junction','Shortcut_Bend') else '04 Encounter and Crystal Sites')
+            '03 Route and Overlook' if name in ('Overlook','Overlook_Tip','Route_Junction','Shortcut_Bend') else '04 Encounter and Crystal Sites')
     spawn(unreal.TargetPoint,name,folder,position+unreal.Vector(0,0,35))
 
 sun=spawn(unreal.DirectionalLight,'Relief_Key_Light','00 Setup',unreal.Vector(0,0,24000),unreal.Rotator(pitch=-48,yaw=18))
@@ -148,8 +148,8 @@ def camera(name, pos, target, fov):
 
 overview=(-18800,-23500,29000)
 view=camera('CAM_01_Overview',overview,(-100,-350,2450),56.)
-overlook=landmarks['Overlook']
-camera('CAM_02_Overlook',(overlook.x+340,overlook.y-160,overlook.z+195),(32000,2300,850),76.)
+overlook=landmarks['Overlook_Tip']
+camera('CAM_02_Overlook',(overlook.x-520,overlook.y-190,overlook.z+205),(29000,1000,-650),76.)
 camera('CAM_03_Approach',(-3250,-6280,1300),(-1000,-5100,1540),75.)
 nav=spawn(unreal.NavMeshBoundsVolume,'NavMesh_Playable_Shelves','00 Setup',unreal.Vector(-350,-500,2500))
 nav.set_actor_scale3d(unreal.Vector(84,104,39))

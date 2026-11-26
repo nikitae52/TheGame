@@ -37,6 +37,7 @@ grotto=import_mesh('SM_MT_CrystalGrotto',True)
 outcrop_path=FOLDER+'/Meshes/SM_MT_ArcaneOutcrop'
 new_outcrop=not assets.does_asset_exist(outcrop_path)
 outcrop=import_mesh('SM_MT_ArcaneOutcrop',True) if new_outcrop else assets.load_asset(outcrop_path)
+seal=import_mesh('SM_MT_CrystalSeal',True)
 spent=import_mesh('SM_MT_SpentCrystal',False)
 chip=import_mesh('SM_MT_FlyingShard',False)
 rock=spawn(unreal.StaticMeshActor,'Crystal_Grotto','01 Terrain',unreal.Vector(6300,6000,4700))
@@ -52,7 +53,7 @@ for name,pos,strength,radius in [('Grotto_EntranceDaylight',(3970,5930,5250),145
     daylight.light_component.set_editor_property('attenuation_radius',radius)
     daylight.light_component.set_editor_property('cast_shadows',False)
 assert assets.save_loaded_asset(rock.static_mesh_component.get_material(0),True)
-light=spawn(unreal.PointLight,'Grotto_CrystalBounce','04 Encounter and Crystal Sites',unreal.Vector(6300,6750,4980))
+light=spawn(unreal.PointLight,'Grotto_CrystalBounce','04 Encounter and Crystal Sites',site_positions['Crystal_03_Cluster']+unreal.Vector(-240,-70,315))
 light.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 light.light_component.set_light_color(unreal.LinearColor(.56,.25,1.0,1))
 light.light_component.set_intensity(14)
@@ -65,7 +66,7 @@ exit_fill.light_component.set_light_color(unreal.LinearColor(.57,.71,1,1))
 exit_fill.light_component.set_intensity(24)
 exit_fill.light_component.set_editor_property('attenuation_radius',1500)
 exit_fill.light_component.set_editor_property('cast_shadows',False)
-for mesh in [spent,chip,grotto]+([outcrop] if new_outcrop else []):
+for mesh in [spent,chip,grotto,seal]+([outcrop] if new_outcrop else []):
     assert assets.save_loaded_asset(mesh,False)
 
 prefab_name='BP_ArcaneCrystalCluster'
@@ -115,13 +116,14 @@ for suffix in 'ABC':
     if decoration and decoration.get_class()==prefab.generated_class():
         assert actors.destroy_actor(decoration)
 for label,suffix,width,height,yaw in [('Crystal_01_Cluster','A',2.15,3.6,25),('Crystal_02_Cluster','B',2.4,4.1,148),
-                                      ('Crystal_03_Cluster','C',2.0,3.5,72)]:
+                                      ('Crystal_03_Cluster','C',1.0,1.0,16)]:
     instance=spawn(prefab.generated_class(),label,'04 Encounter and Crystal Sites',site_positions[label],unreal.Rotator(yaw=yaw))
     instance.set_actor_scale3d(unreal.Vector(width,width,height))
     instance.rubble.modify()
     instance.rubble.set_static_mesh(spent)
     properties(instance,guardian_id='MT_Patrol_'+suffix,glow_light=light if suffix=='C' else None)
-    assert instance.static_mesh_component.static_mesh==outcrop
+    instance.static_mesh_component.set_static_mesh(seal if suffix=='C' else outcrop)
+    instance.rubble.set_relative_scale3d(unreal.Vector(3.2,3.2,1.6) if suffix=='C' else unreal.Vector(1,1,1))
 
 upper,lower=site_positions['Drop_Upper'],site_positions['Drop_Lower']
 link=spawn(unreal.NavLinkProxy,'Grotto_OneWayDrop','03 Route and Overlook',upper)
@@ -207,7 +209,7 @@ fill.light_component.set_editor_property('source_radius',110)
 fill.light_component.set_editor_property('attenuation_radius',650)
 treasure=bp_actor('Treasure/BP_BuriedTreasure','Cache_EndOfSpur','Dig_Shelf')
 properties(treasure,treasure_id='MT_DigCache',gold_amount=500)
-for suffix,yaw in [('A',-113),('B',-65),('C',157)]:
+for suffix,yaw in [('A',-113),('B',-65),('C',-159)]:
     enemy=bp_actor('Encounters/BP_WorldEncounter','MountainPatrol_'+suffix,'Encounter_'+suffix,yaw,90)
     enemy.set_actor_location(site_positions['Guardian_'+suffix]+unreal.Vector(0,0,90),False,True)
     properties(enemy,EncounterId='MT_Patrol_'+suffix)

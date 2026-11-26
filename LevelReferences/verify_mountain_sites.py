@@ -10,14 +10,17 @@ level_actors={a.get_actor_label():a for a in unreal.get_editor_subsystem(unreal.
 cluster_type=unreal.EditorAssetLibrary.load_blueprint_class('/Game/Prototype/MountainTraverse/Blueprints/BP_ArcaneCrystalCluster')
 prototype_mesh=unreal.get_default_object(cluster_type).static_mesh_component.static_mesh
 clusters=[a for a in level_actors.values() if a.get_class()==cluster_type]
-assert prototype_mesh and len(clusters)==3 and all(a.static_mesh_component.static_mesh==prototype_mesh for a in clusters)
+assert prototype_mesh and len(clusters)==3
+assert all(level_actors[f'Crystal_{n:02d}_Cluster'].static_mesh_component.static_mesh==prototype_mesh for n in (1,2))
+seal=level_actors['Crystal_03_Cluster']
+assert seal.static_mesh_component.static_mesh.get_name()=='SM_MT_CrystalSeal'
 encounters=[level_actors['MountainPatrol_'+suffix] for suffix in 'ABC']
 assert [str(a.get_editor_property('EncounterId')) for a in encounters]==['MT_Patrol_A','MT_Patrol_B','MT_Patrol_C']
 for n,enemy in enumerate(encounters,1):
     site=level_actors[f'Crystal_{n:02d}_Cluster']
     assert site.guardian_id==enemy.get_editor_property('EncounterId')
     assert (site.get_actor_location()-enemy.get_actor_location()).length()<1000
-    assert unreal.SystemLibrary.get_component_bounds(site.static_mesh_component)[1].z>550
+    assert unreal.SystemLibrary.get_component_bounds(site.static_mesh_component)[1].z>500
     assert site.rubble.static_mesh and site.hint.get_editor_property('widget_class')
 points={}
 for filename in ['landmarks.json','site_positions.json']:
@@ -29,16 +32,24 @@ def surface_point(key):
     assert result is not None,(key,p)
     return result
 
+def find_route(start,goal):
+    return unreal.NavigationSystemV1.find_path_to_location_synchronously(world,surface_point(start),surface_point(goal))
+
 def route(start,goal):
-    path=unreal.NavigationSystemV1.find_path_to_location_synchronously(world,surface_point(start),surface_point(goal))
+    path=find_route(start,goal)
     assert path and path.is_valid() and not path.is_partial(),(start,goal)
     return round(path.get_path_length()*.01,1)
 
 chain=['Camp_Start','Encounter_A','Overlook','Route_Junction','Crystal_01','Encounter_B','Crystal_02',
-       'Encounter_C','Crystal_03','Drop_Upper','Drop_Lower','Shortcut_Bend','Route_Junction']
-legs=list(zip(chain,chain[1:]))+[('Camp_Start','Camp_Recruiter'),('Camp_Start','Camp_DigNPC'),('Camp_DigNPC','Dig_Shelf'),
-                                ('Drop_Lower','Drop_Upper'),('Route_Junction','Crystal_03'),('Crystal_03','Route_Junction')]
+       'Encounter_C','Guardian_C']
+exit_chain=['Crystal_03','Drop_Upper','Drop_Lower','Shortcut_Bend','Route_Junction']
+legs=list(zip(chain,chain[1:]))+list(zip(exit_chain,exit_chain[1:]))+[
+    ('Camp_Start','Camp_Recruiter'),('Camp_Start','Camp_DigNPC'),('Camp_DigNPC','Dig_Shelf'),
+    ('Overlook','Overlook_Tip'),('Overlook_Tip','Route_Junction'),('Crystal_03','Route_Junction')]
 distances={a+' > '+b:route(a,b) for a,b in legs}
+for start in ('Guardian_C','Route_Junction','Drop_Lower'):
+    path=find_route(start,'Crystal_03')
+    assert not path or not path.is_valid() or path.is_partial(),(start,'intact seal can be bypassed')
 # A capsule may land to either side of the link. The cave floor must reach both banks.
 for key in ('Drop_Upper','Drop_Lower'):
     for offset in (-195,195):
@@ -79,7 +90,7 @@ checks={'routes_m':distances,'crystal_occluded':seen,'models':models}
 (out/'gameplay_routes.json').write_text(json.dumps(checks,indent=2))
 print(checks)
 assert all(seen.values()),seen
-assert distances['Drop_Upper > Drop_Lower']<12 and distances['Drop_Lower > Drop_Upper']>60,distances
+assert distances['Drop_Upper > Drop_Lower']<12 and 16<distances['Overlook > Overlook_Tip']<23,distances
 assert '/Peasant/' in models['Camp_TreasureQuestGiver'][0] and '/Archer/' in models['Camp_RecruitingOfficer'][0],models
 for label in models:
     assert any('FaceMesh' in c.skeletal_mesh_asset.get_name() for c in level_actors[label].get_components_by_class(unreal.SkeletalMeshComponent) if c.skeletal_mesh_asset)

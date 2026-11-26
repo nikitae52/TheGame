@@ -9,6 +9,7 @@ LANDMARKS = {
     'Camp_Start': (-40, -91, 5), 'Camp_Recruiter': (-47, -96, 5.2),
     'Camp_DigNPC': (-25, -94, 5.2), 'Dig_Shelf': (9, -106, 7.1),
     'Encounter_A': (-24, -56, 11), 'Overlook': (47, -26, 19.2),
+    'Overlook_Tip': (65, -25.5, 18.1),
     'Route_Junction': (35, -4, 22), 'Crystal_01': (-27, 10, 27),
     'Encounter_B': (-62, 39, 33), 'Crystal_02': (-44, 67, 39),
     'Encounter_C': (15, 65, 43), 'Crystal_03': (63, 67, 47),
@@ -94,7 +95,9 @@ def cliff_edge(y):
     # Sliding rock shelves taper toward the overlook. Their outline has no repeating corners.
     # Carry the floor under the eastern cave wall, including the landing below the ledge.
     cave_bank=12*smooth(29,43,y)*(1-smooth(61,75,y))
-    return 60 + 22*smooth(-22,64,y)+4.1*math.sin(y*0.089)+2.3*math.cos(y*0.192)+cave_bank
+    overlook_bank=5.5*(1-smooth(3,14,abs(y+25.5)))
+    overlook_tip=6.5*(1-smooth(1,6,abs(y+25.5)))
+    return 60 + 22*smooth(-22,64,y)+4.1*math.sin(y*0.089)+2.3*math.cos(y*0.192)+cave_bank+overlook_bank+overlook_tip
 
 
 def valley_height(x,y):
@@ -117,8 +120,10 @@ def near_height(x,y):
     shoulder = smooth(-.25,9.8+5*(1-smooth(-52,-26,y)),distance+0.9*local_noise)
     deck = path_z+0.22*local_noise
     shelf = deck+(ground-deck)*shoulder
-    lookout = hill(x,y,52,-26,10,6.5)
-    shelf += (19.1 - (x-48)*.19 + .34*local_noise - shelf)*lookout*.92
+    platform = math.hypot((x-51)/20, (y+25.5)/11)
+    lookout = 1-smooth(.78,1.22,platform)
+    lookout_floor = 19.25 - (x-47)*.065 + (y+26)*.035 + .18*local_noise
+    shelf += (lookout_floor-shelf)*lookout
     # The upper cave floor ends in a rock lip. The drop continues into both banks.
     lip = 48.6 + .29*math.sin(x*.53)
     shelf += 5.4*smooth(lip-.20,lip+.20,y)*smooth(35,48,x)*(1-smooth(51,67,y))
