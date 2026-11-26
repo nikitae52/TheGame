@@ -1,5 +1,6 @@
 """Apply the winter materials and dressing to Mountain Traverse in Unreal Editor."""
 import json
+import math
 from pathlib import Path
 import unreal
 
@@ -9,6 +10,12 @@ WORLD_PATH = '/Game/Prototype/MountainTraverse/Maps/L_MountainTraverse_Blockout'
 PACK = '/Game/Stylized_Spruce_Forest'
 ART = '/Game/Prototype/MountainTraverse/Winter'
 FOLDER = 'MountainTraverse/07 Winter Art'
+DAWN_PARAMETER = 'Dawn'
+DUSK_KEY, DAWN_KEY = .62, 1.65
+DUSK_FILL, DAWN_FILL = .65, 1.10
+DUSK_TINT = (.82,.90,1.,1.)
+DAWN_TINT = (1.,.77,.53,1.)
+DAWN_AZIMUTH, DAWN_ALTITUDE = -19., 13.
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 editor = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 actor_api = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -411,41 +418,81 @@ def details(layout,snow_material,far_spruce):
     return owner
 
 
-def overcast_sky():
-    name = 'T_MT_OvercastSky'
-    if assets.does_asset_exist(ART+'/'+name):
-        cubemap = assets.load_asset(ART+'/'+name)
-    else:
-        task = unreal.AssetImportTask()
-        task.set_editor_property('filename',str(SOURCE/(name+'.hdr')))
-        task.set_editor_property('destination_path',ART)
-        task.set_editor_property('automated',True)
-        task.set_editor_property('save',True)
-        tools.import_asset_tasks([task])
-        cubemap, = task.get_objects()
-    assert isinstance(cubemap,unreal.TextureCube),cubemap
-    material_path = ART+'/M_MT_OvercastSky'
-    if assets.does_asset_exist(material_path):
-        dome_material = assets.load_asset(material_path)
-    else:
-        dome_material = asset('M_MT_OvercastSky',unreal.Material,unreal.MaterialFactoryNew())
-        dome_material.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
-        dome_material.set_editor_property('two_sided',True)
-        dome_material.set_editor_property('is_sky',True)
-        sample = materials.create_material_expression(dome_material,unreal.MaterialExpressionTextureSample,-480,0)
-        sample.set_editor_property('texture',cubemap)
-        sample.set_editor_property('sampler_type',unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
-        view = materials.create_material_expression(dome_material,unreal.MaterialExpressionCameraVectorWS,-900,0)
-        invert = materials.create_material_expression(dome_material,unreal.MaterialExpressionMultiply,-690,0)
-        invert.set_editor_property('const_b',-1.)
-        multiplier = materials.create_material_expression(dome_material,unreal.MaterialExpressionMultiply,-240,0)
-        multiplier.set_editor_property('const_b',.60)
-        assert materials.connect_material_expressions(view,'',invert,'A')
-        assert materials.connect_material_expressions(invert,'',sample,'UVs')
-        assert materials.connect_material_expressions(sample,'RGB',multiplier,'A')
-        assert materials.connect_material_property(multiplier,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-        materials.recompile_material(dome_material)
-        assert assets.save_loaded_asset(dome_material,False)
+def dawn_collection():
+    collection = asset('MPC_MT_Weather',unreal.MaterialParameterCollection,
+                       unreal.MaterialParameterCollectionFactoryNew())
+    if DAWN_PARAMETER not in [str(name) for name in collection.get_scalar_parameter_names()]:
+        parameter = unreal.CollectionScalarParameter()
+        parameter.set_editor_property('parameter_name',DAWN_PARAMETER)
+        parameter.set_editor_property('default_value',0.)
+        collection.set_editor_property('scalar_parameters',[parameter])
+        assert assets.save_loaded_asset(collection,False)
+    return collection
+
+
+def weather_sky(collection):
+    overcast = import_art('T_MT_OvercastSky','.hdr')
+    morning = import_art('T_MT_MorningSky','.hdr')
+    for cubemap in (overcast,morning):
+        assert isinstance(cubemap,unreal.TextureCube),cubemap
+        assert assets.save_loaded_asset(cubemap,True)
+
+    dome_material = asset('M_MT_OvercastSky',unreal.Material,unreal.MaterialFactoryNew())
+    materials.delete_all_material_expressions(dome_material)
+    dome_material.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+    dome_material.set_editor_property('two_sided',True)
+    dome_material.set_editor_property('is_sky',True)
+
+    def node(cls,x,y,**properties):
+        expression = materials.create_material_expression(dome_material,cls,x,y)
+        for name,value in properties.items():
+            expression.set_editor_property(name,value)
+        return expression
+
+    def wire(src,dst,pin,output=''):
+        assert materials.connect_material_expressions(src,output,dst,pin)
+
+    view = node(unreal.MaterialExpressionCameraVectorWS,-1250,0)
+    ray = node(unreal.MaterialExpressionMultiply,-1030,0,const_b=-1.)
+    wire(view,ray,'A')
+
+    # Match the photographed sun to the direction of the level's movable key light.
+    source_yaw,source_altitude = -49.4,4.75
+    yaw = math.radians(-DAWN_AZIMUTH)
+    lift = math.radians(DAWN_ALTITUDE-source_altitude)
+    source = math.radians(source_yaw)
+    input_ray = unreal.CustomInput()
+    input_ray.set_editor_property('input_name','Direction')
+    morning_ray = node(unreal.MaterialExpressionCustom,-805,200,
+        description='Align HDR sun with directional light',
+        output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3,inputs=[input_ray],
+        code=f'''
+float3 Facing = float3({math.cos(yaw):.8f} * Direction.x - ({math.sin(yaw):.8f}) * Direction.y,
+    {math.sin(yaw):.8f} * Direction.x + {math.cos(yaw):.8f} * Direction.y, Direction.z);
+float3 Tilted = float3({math.cos(lift):.8f} * Facing.x + {math.sin(lift):.8f} * Facing.z,
+    Facing.y, {math.cos(lift):.8f} * Facing.z - {math.sin(lift):.8f} * Facing.x);
+return float3({math.cos(source):.8f} * Tilted.x - ({math.sin(source):.8f}) * Tilted.y,
+    {math.sin(source):.8f} * Tilted.x + {math.cos(source):.8f} * Tilted.y, Tilted.z);''')
+    wire(ray,morning_ray,'Direction')
+    skies = []
+    for index,(texture,direction,gain) in enumerate(((overcast,ray,.48),(morning,morning_ray,.70))):
+        y = -170+index*365
+        sample = node(unreal.MaterialExpressionTextureSample,-510,y,
+            texture=texture,sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        wire(direction,sample,'UVs')
+        color = node(unreal.MaterialExpressionMultiply,-270,y,const_b=gain)
+        wire(sample,color,'A','RGB')
+        skies.append(color)
+    amount = node(unreal.MaterialExpressionCollectionParameter,-300,510,
+                  collection=collection,parameter_name=DAWN_PARAMETER)
+    blend = node(unreal.MaterialExpressionLinearInterpolate,-30,140)
+    wire(skies[0],blend,'A')
+    wire(skies[1],blend,'B')
+    wire(amount,blend,'Alpha')
+    assert materials.connect_material_property(blend,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    materials.recompile_material(dome_material)
+    assert assets.save_loaded_asset(dome_material,False)
+
     dome = actor(unreal.StaticMeshActor,'MT_OvercastDome',V())
     dome.set_actor_location(V(),False,True)
     sphere = unreal.load_asset('/Engine/MapTemplates/Sky/SM_SkySphere')
@@ -457,7 +504,7 @@ def overcast_sky():
     comp.set_editor_property('can_ever_affect_navigation',False)
     comp.set_cast_shadow(False)
     comp.set_material(0,dome_material)
-    return cubemap
+    return overcast
 
 
 def snowfall():
@@ -527,18 +574,21 @@ def snowfall():
     comp.set_receives_decals(False)
 
 
-def atmosphere():
-    light = existing['Relief_Key_Light'].light_component
-    light.set_intensity(.93)
-    light.set_light_color(unreal.LinearColor(.96,.982,1.,1.))
-    light.set_editor_property('light_source_angle',7.5)
+def atmosphere(collection):
+    sun = existing['Relief_Key_Light']
+    sun.modify()
+    sun.set_actor_rotation(unreal.Rotator(pitch=-DAWN_ALTITUDE,yaw=DAWN_AZIMUTH+180.),False)
+    light = sun.light_component
+    light.set_intensity(DUSK_KEY)
+    light.set_light_color(unreal.LinearColor(*DUSK_TINT))
+    light.set_editor_property('light_source_angle',3.5)
     light.set_editor_property('dynamic_shadow_distance_movable_light',6200.)
     light.set_editor_property('dynamic_shadow_cascades',2)
     sky = existing['Sky_Fill'].light_component
     sky.set_editor_property('real_time_capture',False)
     sky.set_editor_property('source_type',unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
-    sky.set_cubemap(overcast_sky())
-    sky.set_intensity(.76)
+    sky.set_cubemap(weather_sky(collection))
+    sky.set_intensity(DUSK_FILL)
     sky.set_light_color(unreal.LinearColor(.98,.99,1.,1.))
     fog = existing['Valley_Depth'].get_component_by_class(unreal.ExponentialHeightFogComponent)
     existing['Valley_Depth'].set_actor_location(V(0,0,-1700),False,True)
@@ -549,7 +599,7 @@ def atmosphere():
     post = existing['Blockout_Exposure']
     settings = post.get_editor_property('settings')
     settings.set_editor_property('override_auto_exposure_bias',True)
-    settings.set_editor_property('auto_exposure_bias',-.90)
+    settings.set_editor_property('auto_exposure_bias',-1.04)
     settings.set_editor_property('override_bloom_intensity',True)
     settings.set_editor_property('bloom_intensity',.76)
     settings.set_editor_property('override_bloom_threshold',True)
@@ -615,11 +665,14 @@ def crystal_emissive():
         assert assets.save_loaded_asset(mat,False)
 
 
-def clearing_light_blueprint():
+def clearing_light_blueprint(collection):
     name = 'BP_MT_CaveClearing'
     path = ART+'/'+name
     if assets.does_asset_exist(path):
-        return assets.load_asset(path)
+        blueprint = assets.load_asset(path)
+        add_clearing_weather(blueprint,collection)
+        add_clearing_debug_key(blueprint)
+        return blueprint
 
     factory = unreal.BlueprintFactory()
     factory.set_editor_property('parent_class',unreal.Actor.static_class())
@@ -700,10 +753,113 @@ def clearing_light_blueprint():
     stop = call('Actor.SetActorTickEnabled',1980,0)
     assert stop.find_input_pin('bEnabled').set_pin_value('false')
     connect(finished_branch,'then',stop,'execute')
+    add_clearing_weather(blueprint,collection)
+    add_clearing_debug_key(blueprint)
+    return blueprint
+
+
+def add_clearing_weather(blueprint,collection):
+    library = unreal.BlueprintEditorLibrary
+    graph = unreal.BlueprintGraphEditor.get_graph_editor_by_name(blueprint,'EventGraph')
+    nodes = graph.list_all_nodes()
+    if any(node.get_node_title()=='SetScalarParameterValue' for node in nodes):
+        return
+    for member,component_type in (('DawnKey',unreal.LightComponent),('DawnFill',unreal.SkyLightComponent)):
+        assert graph.add_member_variable(member,library.get_object_reference_type(component_type.static_class()))
+        library.set_blueprint_variable_instance_editable(blueprint,member,True)
+
+    def call(path,x,y,**values):
+        node = graph.add_call_function_node('/Script/Engine.'+path)
+        node.set_node_pos(unreal.IntPoint(x,y))
+        for pin,value in values.items():
+            assert node.find_input_pin(pin).set_pin_value(str(value)),(path,pin,value)
+        return node
+
+    def wire(src,out,dst,pin):
+        assert src.find_output_pin(out).try_create_connection(dst.find_input_pin(pin)),(src,out,dst,pin)
+
+    apply = next(node for node in nodes if node.get_node_title()=='Set BlendWeight')
+    _,alpha = [node for node in nodes if node.get_node_title()=='Get BlendWeight']
+    next_pin, = apply.find_output_pin('then').list_connected_pins()
+    finished = next_pin.get_owning_node()
+    assert apply.find_output_pin('then').break_pin_links()
+    finished.set_node_pos(unreal.IntPoint(2900,0))
+    stop, = finished.find_output_pin('then').list_connected_pins()
+    stop.get_owning_node().set_node_pos(unreal.IntPoint(3150,0))
+
+    sky = call('KismetMaterialLibrary.SetScalarParameterValue',1640,0,
+               Collection=collection.get_path_name(),ParameterName=DAWN_PARAMETER)
+    wire(apply,'then',sky,'execute')
+    wire(alpha,'BlendWeight',sky,'ParameterValue')
+
+    def color_string(color):
+        return '(R={},G={},B={},A={})'.format(*color)
+
+    tint = call('KismetMathLibrary.LinearColorLerp',1690,650,
+                A=color_string(DUSK_TINT),B=color_string(DAWN_TINT))
+    wire(alpha,'BlendWeight',tint,'Alpha')
+    key = graph.add_get_member_variable_node('DawnKey')
+    key.set_node_pos(unreal.IntPoint(1710,480))
+    color = call('LightComponent.SetLightColor',1930,0)
+    wire(key,'DawnKey',color,'self')
+    wire(tint,'ReturnValue',color,'NewLightColor')
+    wire(sky,'then',color,'execute')
+
+    key_strength = call('KismetMathLibrary.Lerp',1970,360,A=DUSK_KEY,B=DAWN_KEY)
+    wire(alpha,'BlendWeight',key_strength,'Alpha')
+    lighting = call('LightComponent.SetIntensity',2200,0)
+    wire(key,'DawnKey',lighting,'self')
+    wire(key_strength,'ReturnValue',lighting,'NewIntensity')
+    wire(color,'then',lighting,'execute')
+
+    ambient = graph.add_get_member_variable_node('DawnFill')
+    ambient.set_node_pos(unreal.IntPoint(2170,570))
+    ambient_strength = call('KismetMathLibrary.Lerp',2225,395,A=DUSK_FILL,B=DAWN_FILL)
+    wire(alpha,'BlendWeight',ambient_strength,'Alpha')
+    fill = call('SkyLightComponent.SetIntensity',2500,0)
+    wire(ambient,'DawnFill',fill,'self')
+    wire(ambient_strength,'ReturnValue',fill,'NewIntensity')
+    wire(lighting,'then',fill,'execute')
+    wire(fill,'then',finished,'execute')
+
     library.compile_blueprint(blueprint)
     assert not graph.list_nodes_with_errors()
     assert assets.save_loaded_asset(blueprint,False)
-    return blueprint
+    existing.update({a.get_actor_label():a for a in actor_api.get_all_level_actors()})
+
+
+def add_clearing_debug_key(blueprint):
+    library = unreal.BlueprintEditorLibrary
+    graph = unreal.BlueprintGraphEditor.get_graph_editor_by_name(blueprint,'EventGraph')
+    nodes = graph.list_all_nodes()
+    if 'DebugDawnRequested' in [str(name) for name in library.list_member_variable_names(blueprint)]:
+        return
+
+    assert graph.add_member_variable('DebugDawnRequested',value='false')
+    key = graph.create_node_from_name('Input|DebugEvents|KeyboardEvents|DebugKeyF7',unreal.Vector2D(0,1030),[])
+    assert key
+    request = graph.add_set_member_variable_node('DebugDawnRequested')
+    request.set_node_pos(unreal.IntPoint(280,1030))
+    assert request.find_input_pin('DebugDawnRequested').set_pin_value('true')
+    assert key.find_output_pin('Pressed').try_create_connection(request.find_input_pin('execute'))
+
+    debug = graph.add_get_member_variable_node('DebugDawnRequested')
+    debug.set_node_pos(unreal.IntPoint(420,370))
+    for title,output,x,y in (('Get bShattered','bShattered',670,300),
+                             ('Get SawIntactCrystal','SawIntactCrystal',1120,760)):
+        original = next(node for node in nodes if node.get_node_title()==title).find_output_pin(output)
+        destination, = original.list_connected_pins()
+        combine = graph.add_call_function_node('/Script/Engine.KismetMathLibrary.BooleanOR')
+        combine.set_node_pos(unreal.IntPoint(x,y))
+        assert original.break_single_pin_link(destination)
+        assert original.try_create_connection(combine.find_input_pin('A'))
+        assert debug.find_output_pin('DebugDawnRequested').try_create_connection(combine.find_input_pin('B'))
+        assert combine.find_output_pin('ReturnValue').try_create_connection(destination)
+
+    library.compile_blueprint(blueprint)
+    assert not graph.list_nodes_with_errors()
+    assert assets.save_loaded_asset(blueprint,False)
+    existing.update({a.get_actor_label():a for a in actor_api.get_all_level_actors()})
 
 
 def clearing_light(blueprint):
@@ -714,18 +870,22 @@ def clearing_light(blueprint):
     volume.set_editor_property('blend_weight',0.)
     settings = volume.get_editor_property('settings')
     settings.set_editor_property('override_auto_exposure_bias',True)
-    settings.set_editor_property('auto_exposure_bias',.30)
+    settings.set_editor_property('auto_exposure_bias',.16)
     volume.set_editor_property('settings',settings)
     controller = actor(blueprint.generated_class(),'MT_CaveClearing',V())
     controller.modify()
     controller.set_editor_property('GateCrystal',existing['Crystal_03_Cluster'])
     controller.set_editor_property('ClearingVolume',volume)
+    controller.set_editor_property('DawnKey',existing['Relief_Key_Light'].light_component)
+    controller.set_editor_property('DawnFill',existing['Sky_Fill'].light_component)
+    controller.set_editor_property('auto_receive_input',unreal.AutoReceiveInput.PLAYER0)
     controller.set_actor_tick_interval(.05)
     return volume
 
 
 with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trails'):
-    clearing = clearing_light_blueprint()
+    weather = dawn_collection()
+    clearing = clearing_light_blueprint(weather)
     distant_path = ART+'/M_MT_DistantSnow'
     distant = assets.load_asset(distant_path) if assets.does_asset_exist(distant_path) else terrain_material('M_MT_DistantSnow',False)
     mat = terrain_material('M_MT_SnowAndRock',True)
@@ -743,7 +903,7 @@ with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trai
             comp.set_material(index,packed_snow if label=='Playable_Relief' else distant)
     winter_settings(unreal.load_asset(PACK+'/MPC/MPC_Global'))
     scenery = details(json.loads((SOURCE/'winter_layout.json').read_text()),mat,distant_spruce())
-    atmosphere()
+    atmosphere(weather)
     crystal_lights()
     crystal_emissive()
     clearing_light(clearing)
