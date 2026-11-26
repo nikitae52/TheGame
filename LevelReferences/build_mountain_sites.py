@@ -18,13 +18,19 @@ class Surface:
         for i in range(1, len(indices)-1):
             self.faces.append((material, (indices[0], indices[i], indices[i+1])))
 
-    def write(self, name):
+    def write(self, name, terrain_origin=None):
         with (OUT/(name+'.obj')).open('w',encoding='ascii') as f:
             f.write(f'mtllib sites.mtl\no {name}\n')
             for x,y,z in self.vertices:
                 f.write(f'v {100*x:.4f} {-100*y:.4f} {100*z:.4f}\n')
             for x,y,z in self.vertices:
-                f.write(f'vt {x+.21*z:.4f} {y+.42*z:.4f}\n')
+                if terrain_origin:
+                    u,v = (x+terrain_origin[0])/10,(y+terrain_origin[1])/10
+                else:
+                    u,v = x+.21*z,y+.42*z
+                f.write(f'vt {u:.4f} {v:.4f}\n')
+            if terrain_origin:
+                f.write('s 1\n')
             for role in sorted({m for m,_ in self.faces}):
                 f.write(f'usemtl {role}\n')
                 for m,tri in self.faces:
@@ -39,21 +45,24 @@ def cave():
                   (69,63,6.4),(72,57,4.4),(73,50,4.5),(72,44,4.5),(68,38,4.8),(62,25,4.1)])
     path=[(x,y,w,landscape_height(x,y)[0]) for x,y,w in route]
     step=1.25
-    xs=[27+step*i for i in range(79)]
-    ys=[21+step*i for i in range(69)]
-    zs=[-15+step*i for i in range(85)]
+    xs=[12+step*i for i in range(97)]
+    ys=[12+step*i for i in range(82)]
+    zs=[-58+step*i for i in range(123)]
     points=[]
     values=[]
+    shell_values=[]
     columns=[]
     for y in ys:
         for x in xs:
             ground=landscape_height(x,y)[0]
-            # A crest runs diagonally across the gallery, with a second spur to the north.
-            u=(x-65+.22*(y-60))/32
-            v=(y-62)/34
-            wave=1.2*math.sin(x*.29+y*.17)+.85*math.cos(.39*y-.12*x)
-            crest=wave+5.2*math.exp(-((x-64)/10)**2-((y-73)/12)**2)
-            east_flank=smooth(76,86,x)*smooth(26,42,y)*(1-smooth(76,94,y))
+            # Taper the shoulder into the terrain behind the cave and down to the valley.
+            across=x-62+.30*(y-60)
+            u=across/(45 if across>0 else 33)
+            v=(y-61)/(43 if y<61 else 39)
+            wave=1.2*math.sin(x*.29+y*.17)+.85*math.cos(.39*y-.12*x)+.42*math.sin(.76*y-.39*x)
+            crest=wave+3.5*math.exp(-((x-62)/11)**2-((y-74)/12)**2)
+            rim=1-math.hypot(u,v)+.036*wave
+            top=min(ground+40*smooth(0,.72,rim),44+31*max(0,rim)**.67+crest)
             distance=float('inf')
             for a,b in zip(path,path[1:]):
                 dx,dy=b[0]-a[0],b[1]-a[1]
@@ -66,30 +75,29 @@ def cave():
             chamber=math.exp(-((x-63)/11)**2-((y-67)/9)**2)
             height=6.8+12*chamber+2.1*math.exp(-((y-48)/4)**2)
             rib=1-math.hypot((x-68.45)/1.85,(y-57.8)/2.45)
-            columns.append((ground,u,v,wave,crest,east_flank,distance,width,floor,height,rib))
+            columns.append((ground,rim,top,distance,width,floor,height,rib))
     for z in zs:
         for y_index,y in enumerate(ys):
             for x_index,x in enumerate(xs):
-                ground,u,v,wave,crest,east_flank,distance,width,floor,height,rib=columns[y_index*len(xs)+x_index]
-                # Broaden the exterior rock foot toward the valley below the tall cave wall.
-                flare=east_flank*max(0,min(23,(74-z)*.62))
-                rim=1-math.hypot(u-flare/32,v)+.035*wave
-                mass=max(0,min(1,rim*4))
-                top=min(ground+38*mass,45+33*max(0,rim)**.64+crest)
+                ground,rim,top,distance,width,floor,height,rib=columns[y_index*len(xs)+x_index]
                 rough=.23*math.sin(.68*x+.33*y+.54*z)+.17*math.sin(.79*y-.48*z)
                 side=distance/(width+rough)
                 vault=max(0,(z-floor-1.8)/(height-1.8))
                 outside_gallery=(side**2+vault**2-1)*3
-                rock=min(rim*30,top-z,z-ground+3,max(outside_gallery,rib*2))
+                shell=min(rim*30,top-z,z-ground+3.)
+                rock=min(shell,max(outside_gallery,rib*2))
                 points.append((x-63,y-60,z-47))
                 values.append(rock)
+                shell_values.append(shell)
     # Marching tetrahedra stitches the roof, both portals, the inner walls and the outer slopes.
     cache={}
+    shell_depth={}
     def crossing(a,b):
         key=(min(a,b),max(a,b))
         if key not in cache:
             t=values[a]/(values[a]-values[b])
             cache[key]=surface.point(*(u+(v-u)*t for u,v in zip(points[a],points[b])))
+            shell_depth[cache[key]]=shell_values[a]+(shell_values[b]-shell_values[a])*t
         return cache[key]
     def oriented(i,j,k,away):
         a,b,c=[surface.vertices[id-1] for id in (i,j,k)]
@@ -97,7 +105,12 @@ def cave():
         ac=[v-u for u,v in zip(a,c)]
         normal=[ab[(n+1)%3]*ac[(n+2)%3]-ab[(n+2)%3]*ac[(n+1)%3] for n in range(3)]
         if sum(n*d for n,d in zip(normal,away))<0: j,k=k,j
-        surface.face('Stone',i,j,k)
+        depth=(shell_depth[i]+shell_depth[j]+shell_depth[k])/3
+        x=(a[0]+b[0]+c[0])/3+63
+        y=(a[1]+b[1]+c[1])/3+60
+        # Carry the exterior finish around each lip into the first bend.
+        role='Weathered' if depth<.67 or x<48 or y<43 else 'Stone'
+        surface.face(role,i,j,k)
     w=len(xs)
     plane=w*len(ys)
     for iz in range(len(zs)-1):
@@ -120,7 +133,7 @@ def cave():
                     else:
                         one,many=(inside,outside) if len(inside)==1 else (outside,inside)
                         oriented(*(crossing(one[0],v) for v in many),away)
-    surface.write('SM_MT_CrystalGrotto')
+    surface.write('SM_MT_CrystalGrotto',terrain_origin=(63,60))
 
 
 def crystal():
@@ -205,10 +218,14 @@ def crystal():
     mesh.write('SM_MT_CrystalSeal')
 
 
-if __name__=='__main__':
+def export_site_materials():
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/'sites.mtl').write_text(''.join(f'newmtl {s}\nKd .5 .5 .5\n' for s in
-        ['Stone','Basalt','Amethyst','Violet','Lilac','Vein']),encoding='ascii')
+        ['Stone','Weathered','Basalt','Amethyst','Violet','Lilac','Vein']),encoding='ascii')
+
+
+if __name__=='__main__':
+    export_site_materials()
     cave()
     crystal()
     positions={'Crystal_01_Cluster':(-27,13.7),'Crystal_02_Cluster':(-45.5,70.5),

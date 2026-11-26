@@ -892,6 +892,11 @@ with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trai
     packed_snow = material_instance('MI_MT_PackedSnow',mat,{
         'Snow Tint':(.73,.79,.85,1.),'Packed Snow Tint':(.62,.685,.76,1.),
     })
+    grotto = existing['Crystal_Grotto'].static_mesh_component.static_mesh
+    weathered_slot = grotto.get_material_index('Weathered')
+    if weathered_slot >= 0 and grotto.get_material(weathered_slot) != mat:
+        grotto.set_material(weathered_slot,mat)
+        assert assets.save_loaded_asset(grotto,False)
     for label in ('Playable_Relief','Valley_and_Distant_Ranges'):
         terrain = existing[label]
         terrain.modify()

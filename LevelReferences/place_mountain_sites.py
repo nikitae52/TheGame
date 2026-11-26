@@ -33,6 +33,8 @@ for role,color,glow in [
     ('Vein',(.70,.38,.94),(5.1,1.8,9.3)),
 ]:
     palette[role]=site_material(role,color,glow)
+weathered_path=FOLDER+'/Winter/M_MT_SnowAndRock'
+palette['Weathered']=assets.load_asset(weathered_path) if assets.does_asset_exist(weathered_path) else palette['Stone']
 grotto=import_mesh('SM_MT_CrystalGrotto',True)
 outcrop_path=FOLDER+'/Meshes/SM_MT_ArcaneOutcrop'
 new_outcrop=not assets.does_asset_exist(outcrop_path)
