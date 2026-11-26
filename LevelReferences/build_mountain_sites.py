@@ -2,7 +2,7 @@
 import math
 import json
 import random
-from build_terrain import OUT, landscape_height, spline
+from build_terrain import OUT, landscape_height, smooth, spline
 
 
 class Surface:
@@ -39,9 +39,9 @@ def cave():
                   (69,63,6.4),(72,57,4.4),(73,50,4.5),(72,44,4.5),(68,38,4.8),(62,25,4.1)])
     path=[(x,y,w,landscape_height(x,y)[0]) for x,y,w in route]
     step=1.25
-    xs=[27+step*i for i in range(63)]
+    xs=[27+step*i for i in range(79)]
     ys=[21+step*i for i in range(69)]
-    zs=[25+step*i for i in range(53)]
+    zs=[-15+step*i for i in range(85)]
     points=[]
     values=[]
     columns=[]
@@ -51,12 +51,9 @@ def cave():
             # A crest runs diagonally across the gallery, with a second spur to the north.
             u=(x-65+.22*(y-60))/32
             v=(y-62)/34
-            radius=math.hypot(u,v)
             wave=1.2*math.sin(x*.29+y*.17)+.85*math.cos(.39*y-.12*x)
-            rim=1-radius+.035*wave
-            mass=max(0,min(1,rim*4))
-            top=min(ground+38*mass,45+33*max(0,rim)**.64+wave+
-                    5.2*math.exp(-((x-64)/10)**2-((y-73)/12)**2))
+            crest=wave+5.2*math.exp(-((x-64)/10)**2-((y-73)/12)**2)
+            east_flank=smooth(76,86,x)*smooth(26,42,y)*(1-smooth(76,94,y))
             distance=float('inf')
             for a,b in zip(path,path[1:]):
                 dx,dy=b[0]-a[0],b[1]-a[1]
@@ -69,11 +66,16 @@ def cave():
             chamber=math.exp(-((x-63)/11)**2-((y-67)/9)**2)
             height=6.8+12*chamber+2.1*math.exp(-((y-48)/4)**2)
             rib=1-math.hypot((x-68.45)/1.85,(y-57.8)/2.45)
-            columns.append((ground,top,rim,distance,width,floor,height,rib))
+            columns.append((ground,u,v,wave,crest,east_flank,distance,width,floor,height,rib))
     for z in zs:
         for y_index,y in enumerate(ys):
             for x_index,x in enumerate(xs):
-                ground,top,rim,distance,width,floor,height,rib=columns[y_index*len(xs)+x_index]
+                ground,u,v,wave,crest,east_flank,distance,width,floor,height,rib=columns[y_index*len(xs)+x_index]
+                # Broaden the exterior rock foot toward the valley below the tall cave wall.
+                flare=east_flank*max(0,min(23,(74-z)*.62))
+                rim=1-math.hypot(u-flare/32,v)+.035*wave
+                mass=max(0,min(1,rim*4))
+                top=min(ground+38*mass,45+33*max(0,rim)**.64+crest)
                 rough=.23*math.sin(.68*x+.33*y+.54*z)+.17*math.sin(.79*y-.48*z)
                 side=distance/(width+rough)
                 vault=max(0,(z-floor-1.8)/(height-1.8))

@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'Saved/MountainTraverse'
+PLAYABLE_EAST = 167
 LANDMARKS = {
     'Camp_Start': (-40, -91, 5), 'Camp_Recruiter': (-47, -96, 5.2),
     'Camp_DigNPC': (-25, -94, 5.2), 'Dig_Shelf': (9, -106, 7.1),
@@ -100,6 +101,11 @@ def cliff_edge(y):
     return 60 + 22*smooth(-22,64,y)+4.1*math.sin(y*0.089)+2.3*math.cos(y*0.192)+cave_bank+overlook_bank+overlook_tip
 
 
+def overlook_flank_weight(y):
+    # The two side views from the overlook follow the entire valley-facing ridge.
+    return smooth(-157,-86,y)*(1-smooth(85,146,y))
+
+
 def valley_height(x,y):
     channel=172+37*math.sin(y*0.0065)-16*math.cos(y*0.021)
     gradient = -50 + min(14, abs(x-channel)*0.065)
@@ -130,7 +136,22 @@ def near_height(x,y):
     edge = x-cliff_edge(y)+local_noise*.85
     # Two breaks in slope form a shelf above the valley and exposed rock below it.
     drop = 0.73*smooth(-0.3,3.6,edge)+0.27*smooth(3.6,17.0,edge)
-    height=shelf + (valley_height(x,y)-shelf)*drop
+    valley = valley_height(x,y)
+    height=shelf + (valley-shelf)*drop
+    flank = overlook_flank_weight(y)*smooth(-13,-3,edge)
+    if flank>0:
+        # Follow the local ridge height down to the valley on either side of the lookout.
+        slope_edge = edge+1.65*math.sin(y*.23)+2.8*math.sin(y*.058+.4)+.38*local_noise
+        slope_drop = smooth(-5,70,slope_edge)
+        ribs = (4.3*hill(x,y,85,-40,21,5.5)+3.7*hill(x,y,92,-20,25,6.8)
+                +3.1*hill(x,y,79,-8,20,6)-2.2*hill(x,y,93,-30,23,4.5)
+                +2.9*math.sin(y*.12+x*.045)+1.4*math.cos(y*.27-x*.074))
+        deck_weight = 1-smooth(8,21,abs(y+25.5))
+        slope_top = shelf+(lookout_floor-shelf)*deck_weight
+        slope = slope_top+(valley-slope_top)*slope_drop
+        slope += math.sin(math.pi*slope_drop)*(ribs+1.15*local_noise)
+        height += (slope-height)*flank
+        drop += (slope_drop-drop)*flank
     return height, distance, drop
 
 
@@ -161,7 +182,9 @@ def distant_height(x,y):
 
 
 def landscape_height(x,y):
-    outside=max((-x-92)/40,(x-101)/17,(-y-119)/39,(y-102)/50)
+    # Continue the shoulder past the mesh join before blending into distant terrain.
+    east_blend_start = 101+62*overlook_flank_weight(y)
+    outside=max((-x-92)/40,(x-east_blend_start)/17,(-y-119)/39,(y-102)/50)
     blend=smooth(-0.09,1,outside)
     if blend>=1:
         return distant_height(x,y), math.inf, 1
@@ -188,7 +211,7 @@ def export_grid(name, xs, ys, collision, near_rect=None):
     for j in range(len(ys)-1):
         for i in range(len(xs)-1):
             idx=j*len(xs)+i
-            if not collision and -92<=xs[i]<101 and -119<=ys[j]<102:
+            if not collision and -92<=xs[i]<PLAYABLE_EAST and -119<=ys[j]<102:
                 continue
             a,b,c,d=idx,idx+1,idx+len(xs)+1,idx+len(xs)
             for tri in ((a,b,c),(a,c,d)) if (i+j)%2==0 else ((a,b,d),(b,c,d)):
@@ -197,8 +220,10 @@ def export_grid(name, xs, ys, collision, near_rect=None):
                 u,v,w=pts
                 scale=max(math.hypot(v[0]-u[0],v[1]-u[1]),math.hypot(w[0]-u[0],w[1]-u[1]))
                 rise=max(p[2] for p in pts)-min(p[2] for p in pts)
-                if not collision:
-                    mat='Distance' if x>260 else 'Valley'
+                rounded_flank = overlook_flank_weight(y)>.25 and x>cliff_edge(y)-13
+                if not collision or rounded_flank:
+                    # A shared finish keeps triangle and mesh borders out of the panorama.
+                    mat='Valley'
                 elif 0.13<sum(p[4] for p in pts)/3<0.94 or rise/scale>0.78:
                     mat='Stone'
                 elif x>cliff_edge(y)+8:
@@ -231,9 +256,10 @@ def axis(lo,hi,step):
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/'blockout.mtl').write_text(''.join(f'newmtl {m}\nKd 0.5 0.5 0.5\n' for m in MATERIALS),encoding='ascii')
-    xs=axis(-92,101,1.18);ys=axis(-119,102,1.18)
+    xs=axis(-92,101,1.18)+axis(101,PLAYABLE_EAST,2.7)[1:]
+    ys=axis(-119,102,1.18)
     # Reuse the exact edge samples, avoiding cracks where the two heightfields join.
-    outer_x=axis(-420,-92,7)[:-1]+xs+axis(101,1120,8)[1:]
+    outer_x=axis(-420,-92,7)[:-1]+xs+axis(PLAYABLE_EAST,1120,8)[1:]
     outer_y=axis(-646,-119,8)[:-1]+ys+axis(102,688,8)[1:]
     export_grid('SM_MT_PlayableRelief',xs,ys,True,True)
     export_grid('SM_MT_ValleyAndRanges',outer_x,outer_y,False)
