@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'Saved/MountainTraverse'
 LANDMARKS = {
     'Camp_Start': (-40, -91, 5), 'Camp_Recruiter': (-47, -96, 5.2),
-    'Camp_DigNPC': (-25, -94, 5.2), 'Dig_Shelf': (-15, -100, 5.6),
+    'Camp_DigNPC': (-25, -94, 5.2), 'Dig_Shelf': (9, -106, 7.1),
     'Encounter_A': (-24, -56, 11), 'Overlook': (47, -26, 19.2),
     'Route_Junction': (35, -4, 22), 'Crystal_01': (-27, 10, 27),
     'Encounter_B': (-62, 39, 33), 'Crystal_02': (-44, 67, 39),
@@ -35,7 +35,8 @@ ROUTES = [
      route_point('Shortcut_Bend', 2.8), (65, 30, 38.5, 2.5), (54, 23, 35.8, 2.5),
      (48, 13, 32.0, 2.2), (46, 4, 28.1, 2.7), route_point('Route_Junction', 5)],
     [route_point('Camp_Recruiter', 4), route_point('Camp_Start', 8),
-     route_point('Camp_DigNPC', 3.8), route_point('Dig_Shelf', 3.8)],
+     route_point('Camp_DigNPC', 3.8), (-16,-99,5.6,2.2), (-7,-98,6.3,1.8),
+     (2,-101,6.8,1.7), route_point('Dig_Shelf', 3.2)],
 ]
 
 
@@ -91,7 +92,9 @@ def hill(x,y,cx,cy,rx,ry):
 
 def cliff_edge(y):
     # Sliding rock shelves taper toward the overlook. Their outline has no repeating corners.
-    return 60 + 22*smooth(-22,64,y)+4.1*math.sin(y*0.089)+2.3*math.cos(y*0.192)
+    # Carry the floor under the eastern cave wall, including the landing below the ledge.
+    cave_bank=12*smooth(29,43,y)*(1-smooth(61,75,y))
+    return 60 + 22*smooth(-22,64,y)+4.1*math.sin(y*0.089)+2.3*math.cos(y*0.192)+cave_bank
 
 
 def valley_height(x,y):
@@ -116,6 +119,9 @@ def near_height(x,y):
     shelf = deck+(ground-deck)*shoulder
     lookout = hill(x,y,52,-26,10,6.5)
     shelf += (19.1 - (x-48)*.19 + .34*local_noise - shelf)*lookout*.92
+    # The upper cave floor ends in a rock lip. The drop continues into both banks.
+    lip = 48.6 + .29*math.sin(x*.53)
+    shelf += 5.4*smooth(lip-.20,lip+.20,y)*smooth(35,48,x)*(1-smooth(51,67,y))
     edge = x-cliff_edge(y)+local_noise*.85
     # Two breaks in slope form a shelf above the valley and exposed rock below it.
     drop = 0.73*smooth(-0.3,3.6,edge)+0.27*smooth(3.6,17.0,edge)
@@ -203,11 +209,12 @@ def export_grid(name, xs, ys, collision, near_rect=None):
         for x,y,z,_,_ in vertices:
             # OBJ import mirrors Y. Reverse the winding for the reflected source basis.
             out.write(f'v {x*100:.3f} {-y*100:.3f} {z*100:.3f}\n')
-        out.write('s 1\n')
+        for x,y,_,_,_ in vertices:
+            out.write(f'vt {x/10:.4f} {y/10:.4f}\n')
         for material,triangles in faces.items():
             if triangles:
                 out.write(f'usemtl {material}\n')
-                out.writelines(f'f {a} {b} {c}\n' for a,b,c in triangles)
+                out.writelines(f'f {a}/{a} {b}/{b} {c}/{c}\n' for a,b,c in triangles)
     return file
 
 

@@ -144,11 +144,18 @@ void UJRPGPrototypeGameInstance::Travel(FName Map,bool bBattleTravel)
 
 void UJRPGPrototypeGameInstance::ClearCampaignSession(const TArray<FName>& Defeated)
 {
+    PendingCrystalBreak=NAME_None;
     DefeatedEncounters=TSet<FName>(Defeated);VictoryCount=DefeatedEncounters.Num();
     bCampaignBattle=bInBattle=bTransitioning=bHasReturn=false;ActiveEncounter=NAME_None;EncounterBlockedUntil=0;
     LastBattleOutcome=ETGCampaignBattleOutcome::None;LastEncounterError.Reset();
     if(auto* Hero=GetSubsystem<UTGHeroStateSubsystem>())Hero->CancelBattleSnapshot();
     if(auto* Session=GetSubsystem<UTGBattleSessionSubsystem>())Session->CancelQueuedBattle();
+}
+bool UJRPGPrototypeGameInstance::ConsumeCrystalBreak(FName Guardian)
+{
+    if(Guardian.IsNone() || Guardian!=PendingCrystalBreak) return false;
+    PendingCrystalBreak=NAME_None;
+    return true;
 }
 void UJRPGPrototypeGameInstance::PrepareSavedCampaign(const TArray<FName>& Defeated,FName Map,const FTransform& Transform,const FRotator& Rotation,const FTGExplorationViewState& View)
 {
@@ -245,6 +252,7 @@ void UJRPGPrototypeGameInstance::FinishCampaignBattle(bool bVictory,const TArray
     LastBattleOutcome=bVictory?ETGCampaignBattleOutcome::Victory:ETGCampaignBattleOutcome::Defeat;
     if(bVictory&&!DefeatedEncounters.Contains(ActiveEncounter))
     {
+        PendingCrystalBreak=ActiveEncounter;
         DefeatedEncounters.Add(ActiveEncounter);++VictoryCount;
         if(auto* Quests=GetSubsystem<UTGQuestSubsystem>())Quests->RecordEncounterVictory(ReturnMap,ActiveEncounter);
     }

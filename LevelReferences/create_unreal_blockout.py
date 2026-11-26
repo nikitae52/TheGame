@@ -18,9 +18,6 @@ UPDATE = globals().pop('MT_UPDATE',False)
 assert UPDATE == assets.does_asset_exist(MAP), 'Use MT_UPDATE=True only to revise the existing blockout'
 if UPDATE:
     assert editor.get_editor_world().get_path_name().split('.')[0]==MAP, 'Open the blockout map first'
-probe_path = '/Game/Developers/Codex/LevelProbe/AxisProbe'
-if assets.does_asset_exist(probe_path):
-    assert assets.delete_asset(probe_path), 'Could not discard scratch import probe'
 assert not loading.get_dirty_map_packages() and all(p.get_name().startswith(FOLDER+'/') for p in loading.get_dirty_content_packages()), 'Existing unsaved edits'
 
 playground_mode = assets.load_blueprint_class('/Game/Prototype/NavigationTest/Blueprints/BP_NavigationPlaygroundGameMode')
@@ -98,7 +95,7 @@ def spawn(cls, name, folder, pos=None, rot=None):
     position, rotation = pos or unreal.Vector(),rot or unreal.Rotator()
     actor=existing.get(name)
     if actor:
-        assert isinstance(actor,cls),name
+        assert (isinstance(actor,cls) if isinstance(cls,type) else actor.get_class()==cls),name
         actor.set_actor_location_and_rotation(position,rotation,False,True)
     else:
         actor=actors.spawn_actor_from_class(cls,position,rotation)
@@ -114,7 +111,7 @@ for name,model,collision in [('Playable_Relief',playable,True),('Valley_and_Dist
     a.static_mesh_component.set_collision_profile_name('BlockAll' if collision else 'NoCollision')
     a.static_mesh_component.set_editor_property('can_ever_affect_navigation',collision)
 
-start=landmarks['Camp_Start']+unreal.Vector(0,0,66)
+start=landmarks['Camp_Start']+unreal.Vector(0,0,90)
 spawn(unreal.PlayerStart,'PlayerStart_Camp','00 Setup',start,unreal.Rotator(yaw=101))
 for name,position in landmarks.items():
     folder=('02 Camp' if name.startswith('Camp') or name.startswith('Dig') else
@@ -158,6 +155,8 @@ nav=spawn(unreal.NavMeshBoundsVolume,'NavMesh_Playable_Shelves','00 Setup',unrea
 nav.set_actor_scale3d(unreal.Vector(84,104,39))
 navsys=unreal.NavigationSystemV1.get_navigation_system(world)
 assert navsys
+site_script = ROOT/'LevelReferences/place_mountain_sites.py'
+exec(compile(site_script.read_text(encoding='utf-8'),str(site_script),'exec'))
 navsys.on_navigation_bounds_updated(nav)
 unreal.SystemLibrary.execute_console_command(world,'RebuildNavigation')
 editor.set_level_viewport_camera_info(unreal.Vector(*overview),view)

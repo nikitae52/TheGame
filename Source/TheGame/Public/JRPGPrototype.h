@@ -54,6 +54,7 @@ public:
     void PrepareSavedCampaign(const TArray<FName>& Defeated,FName Map,const FTransform& Transform,const FRotator& Rotation,const FTGExplorationViewState& View);
     void ClearCampaignSession(const TArray<FName>& Defeated = {});
     bool HasPendingReturn() const { return bHasReturn; }
+    bool ConsumeCrystalBreak(FName Guardian);
 
 private:
     void ShowOverlay(bool Battle);
@@ -70,6 +71,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UJRPGPrototypeWidget> Overlay;
     UPROPERTY(Transient) TSet<FName> DefeatedEncounters;
     UPROPERTY(Transient) FName ActiveEncounter;
+    FName PendingCrystalBreak;
     UPROPERTY(Transient) FName ReturnMap;
     FTransform ReturnTransform;
     FRotator ReturnCamera;

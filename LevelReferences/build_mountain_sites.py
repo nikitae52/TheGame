@@ -1,0 +1,189 @@
+"""Build local-space OBJ sources for the mountain cave and arcane outcrop."""
+import math
+import json
+import random
+from build_terrain import OUT, landscape_height, spline
+
+
+class Surface:
+    def __init__(self):
+        self.vertices = []
+        self.faces = []
+
+    def point(self, x, y, z):
+        self.vertices.append((x, y, z))
+        return len(self.vertices)
+
+    def face(self, material, *indices):
+        for i in range(1, len(indices)-1):
+            self.faces.append((material, (indices[0], indices[i], indices[i+1])))
+
+    def write(self, name):
+        with (OUT/(name+'.obj')).open('w',encoding='ascii') as f:
+            f.write(f'mtllib sites.mtl\no {name}\n')
+            for x,y,z in self.vertices:
+                f.write(f'v {100*x:.4f} {-100*y:.4f} {100*z:.4f}\n')
+            for x,y,z in self.vertices:
+                f.write(f'vt {x+.21*z:.4f} {y+.42*z:.4f}\n')
+            for role in sorted({m for m,_ in self.faces}):
+                f.write(f'usemtl {role}\n')
+                for m,tri in self.faces:
+                    if m==role:
+                        f.write('f '+' '.join(f'{i}/{i}' for i in reversed(tri))+'\n')
+
+
+def cave():
+    """Carve a hooked passage out of a single irregular mountain shoulder."""
+    surface=Surface()
+    route=spline([(29,56,4.1),(41,59,4.5),(48,61,5.2),(55,64,6.3),(63,67,8.9),
+                  (69,63,6.4),(72,57,4.4),(73,50,4.5),(72,44,4.5),(68,38,4.8),(62,25,4.1)])
+    path=[(x,y,w,landscape_height(x,y)[0]) for x,y,w in route]
+    step=1.25
+    xs=[27+step*i for i in range(63)]
+    ys=[21+step*i for i in range(69)]
+    zs=[25+step*i for i in range(53)]
+    points=[]
+    values=[]
+    columns=[]
+    for y in ys:
+        for x in xs:
+            ground=landscape_height(x,y)[0]
+            # A crest runs diagonally across the gallery, with a second spur to the north.
+            u=(x-65+.22*(y-60))/32
+            v=(y-62)/34
+            radius=math.hypot(u,v)
+            wave=1.2*math.sin(x*.29+y*.17)+.85*math.cos(.39*y-.12*x)
+            rim=1-radius+.035*wave
+            mass=max(0,min(1,rim*4))
+            top=min(ground+38*mass,45+33*max(0,rim)**.64+wave+
+                    5.2*math.exp(-((x-64)/10)**2-((y-73)/12)**2))
+            distance=float('inf')
+            for a,b in zip(path,path[1:]):
+                dx,dy=b[0]-a[0],b[1]-a[1]
+                t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
+                dist=math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)
+                if dist<distance:
+                    distance=dist
+                    width=a[2]+t*(b[2]-a[2])
+                    floor=a[3]+t*(b[3]-a[3])
+            chamber=math.exp(-((x-63)/11)**2-((y-67)/9)**2)
+            height=6.8+12*chamber+2.1*math.exp(-((y-48)/4)**2)
+            rib=1-math.hypot((x-68.45)/1.85,(y-57.8)/2.45)
+            columns.append((ground,top,rim,distance,width,floor,height,rib))
+    for z in zs:
+        for y_index,y in enumerate(ys):
+            for x_index,x in enumerate(xs):
+                ground,top,rim,distance,width,floor,height,rib=columns[y_index*len(xs)+x_index]
+                rough=.23*math.sin(.68*x+.33*y+.54*z)+.17*math.sin(.79*y-.48*z)
+                side=distance/(width+rough)
+                vault=max(0,(z-floor-1.8)/(height-1.8))
+                outside_gallery=(side**2+vault**2-1)*3
+                rock=min(rim*30,top-z,z-ground+3,max(outside_gallery,rib*2))
+                points.append((x-63,y-60,z-47))
+                values.append(rock)
+    # Marching tetrahedra stitches the roof, both portals, the inner walls and the outer slopes.
+    cache={}
+    def crossing(a,b):
+        key=(min(a,b),max(a,b))
+        if key not in cache:
+            t=values[a]/(values[a]-values[b])
+            cache[key]=surface.point(*(u+(v-u)*t for u,v in zip(points[a],points[b])))
+        return cache[key]
+    def oriented(i,j,k,away):
+        a,b,c=[surface.vertices[id-1] for id in (i,j,k)]
+        ab=[v-u for u,v in zip(a,b)]
+        ac=[v-u for u,v in zip(a,c)]
+        normal=[ab[(n+1)%3]*ac[(n+2)%3]-ab[(n+2)%3]*ac[(n+1)%3] for n in range(3)]
+        if sum(n*d for n,d in zip(normal,away))<0: j,k=k,j
+        surface.face('Stone',i,j,k)
+    w=len(xs)
+    plane=w*len(ys)
+    for iz in range(len(zs)-1):
+        for iy in range(len(ys)-1):
+            for ix in range(w-1):
+                a=iz*plane+iy*w+ix
+                cube=[a,a+1,a+1+w,a+w,a+plane,a+plane+1,a+plane+1+w,a+plane+w]
+                if all(values[i]>0 for i in cube) or all(values[i]<=0 for i in cube): continue
+                for ids in ((0,1,2,6),(0,2,3,6),(0,3,7,6),(0,7,4,6),(0,4,5,6),(0,5,1,6)):
+                    inside=[cube[i] for i in ids if values[cube[i]]>0]
+                    outside=[cube[i] for i in ids if values[cube[i]]<=0]
+                    if not inside or not outside: continue
+                    away=[v-u for u,v in zip(points[inside[0]],points[outside[0]])]
+                    if len(inside)==2:
+                        a,b=inside
+                        c,d=outside
+                        p,q,r,s=crossing(a,c),crossing(a,d),crossing(b,d),crossing(b,c)
+                        oriented(p,q,r,away)
+                        oriented(p,r,s,away)
+                    else:
+                        one,many=(inside,outside) if len(inside)==1 else (outside,inside)
+                        oriented(*(crossing(one[0],v) for v in many),away)
+    surface.write('SM_MT_CrystalGrotto')
+
+
+def crystal():
+    mesh=Surface()
+    rng=random.Random(813)
+    def shard(x,y,r,h,dx,dy,rock=False):
+        n=rng.choice([5,6,7])
+        phase=rng.random()*6
+        angles=[phase+2*math.pi*(i+rng.uniform(-.15,.15))/n for i in range(n)]
+        widths=[r*rng.uniform(.83,1.13) for _ in angles]
+        def ring(t,scale):
+            return [mesh.point(x+dx*t+w*scale*math.cos(a),y+dy*t+w*scale*math.sin(a),
+                               -.13+h*t+rng.uniform(-.045,.045)*h) for a,w in zip(angles,widths)]
+        base,mid,neck=ring(0,.68),ring(.32,1),ring(.74,.77)
+        tip=mesh.point(x+dx+r*.16,y+dy,h-.1)
+        for j in range(n):
+            k=(j+1)%n
+            role='Basalt' if rock else rng.choice(['Amethyst','Amethyst','Violet'])
+            mesh.face(role,base[j],base[k],mid[k],mid[j])
+            mesh.face(role,mid[j],mid[k],neck[k],neck[j])
+            mesh.face('Basalt' if rock else rng.choice(['Violet','Amethyst','Lilac']),neck[j],neck[k],tip)
+            # Narrow bright seams trace selected facet edges.
+            if not rock and j%3==0:
+                for p,q,s,t in [(mid[j],neck[j],mid[k],neck[k]),(neck[j],tip,neck[k],tip)]:
+                    def inset(a,b):
+                        v,u=mesh.vertices[a-1],mesh.vertices[b-1]
+                        return mesh.point(v[0]*.966+u[0]*.034+.007*math.cos(angles[j]),
+                                          v[1]*.966+u[1]*.034+.007*math.sin(angles[j]),v[2]*.966+u[2]*.034)
+                    if q==t:
+                        mesh.face('Vein',p,inset(p,s),q)
+                    else:
+                        mesh.face('Vein',p,inset(p,s),inset(q,t),q)
+    shard(-.2,.06,.63,3.45,-.49,.19)
+    shard(.44,-.15,.43,2.13,.59,-.21)
+    shard(-.69,-.12,.32,1.58,-.58,-.43)
+    for i in range(13):
+        a=i*2.4
+        x,y=rng.uniform(.5,1.05)*math.cos(a),rng.uniform(.4,.9)*math.sin(a)
+        shard(x,y,rng.uniform(.17,.34),rng.uniform(.44,1.21),x*.47,y*.47)
+    for i in range(11):
+        a=i*2.4
+        shard(.81*math.cos(a),.70*math.sin(a),rng.uniform(.36,.64),rng.uniform(.3,.7),.05,-.08,True)
+    mesh.write('SM_MT_ArcaneOutcrop')
+    # The cleared site has the same footprint, with snapped, dark, low splinters.
+    mesh=Surface()
+    for i in range(24):
+        a=i*2.4
+        r=rng.uniform(.12,1.31)
+        shard(r*math.cos(a),r*math.sin(a),rng.uniform(.16,.41),
+              rng.uniform(.17,.51),.22*math.cos(a),.22*math.sin(a),True)
+    mesh.write('SM_MT_SpentCrystal')
+    mesh=Surface()
+    shard(0,0,.21,.68,.12,-.06)
+    mesh.write('SM_MT_FlyingShard')
+
+
+if __name__=='__main__':
+    OUT.mkdir(parents=True,exist_ok=True)
+    (OUT/'sites.mtl').write_text(''.join(f'newmtl {s}\nKd .5 .5 .5\n' for s in
+        ['Stone','Basalt','Amethyst','Violet','Lilac','Vein']),encoding='ascii')
+    cave()
+    crystal()
+    positions={'Crystal_01_Cluster':(-27,13.7),'Crystal_02_Cluster':(-45.5,70.5),
+               'Crystal_03_Cluster':(63.8,69.6),'Guardian_A':(-20.5,9.4),
+               'Guardian_B':(-49.5,64.6),'Guardian_C':(56.5,64.0),
+               'Drop_Upper':(73,50.7),'Drop_Lower':(73,46.3)}
+    (OUT/'site_positions.json').write_text(json.dumps({key:[100*x,100*y,100*landscape_height(x,y)[0]]
+        for key,(x,y) in positions.items()},indent=2))

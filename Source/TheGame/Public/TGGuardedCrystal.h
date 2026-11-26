@@ -1,0 +1,32 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/StaticMeshActor.h"
+#include "TGGuardedCrystal.generated.h"
+
+class ALight;
+class UWidgetComponent;
+
+/** Exploration landmark that shares its guardian's saved victory state. */
+UCLASS(Blueprintable)
+class THEGAME_API ATGGuardedCrystal : public AStaticMeshActor
+{
+    GENERATED_BODY()
+public:
+    ATGGuardedCrystal();
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Crystal") FName GuardianId;
+    UPROPERTY(EditInstanceOnly, Category="Crystal") TObjectPtr<ALight> GlowLight;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crystal") TObjectPtr<UStaticMeshComponent> Rubble;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crystal") TObjectPtr<UWidgetComponent> Hint;
+    UPROPERTY(EditAnywhere, Category="Crystal") TObjectPtr<UStaticMesh> FragmentMesh;
+    UPROPERTY(EditAnywhere, Category="Crystal", meta=(ClampMin="0")) float HintDistance=2000.f;
+    UPROPERTY(BlueprintReadOnly, Transient, Category="Crystal") bool bShattered=false;
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+private:
+    void Shatter(bool bAnimate);
+    void UpdateHint();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Fragments;
+    float BreakTime=0.f;
+    bool bAwaitingBreak=false;
+};

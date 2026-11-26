@@ -39,7 +39,10 @@ bool UTGEnemyHoverComponent::TryStartBattle(APlayerController* PC)
 {
     if (!CanBeAttacked() || !PC || PC->GetWorld() != GetWorld() || !PC->GetPawn()
         || !GetBattleTrigger()->IsOverlappingActor(PC->GetPawn())) return false;
-    return GetWorld()->GetGameInstance<UJRPGPrototypeGameInstance>()->BeginEncounter(GetEncounterId(), PC->GetPawn());
+    auto* Campaign = GetWorld()->GetGameInstance<UJRPGPrototypeGameInstance>();
+    return BattleScenario
+        ? Campaign->BeginEncounterWithScenario(GetEncounterId(), PC->GetPawn(), BattleScenario)
+        : Campaign->BeginEncounter(GetEncounterId(), PC->GetPawn());
 }
 
 void UTGEnemyHoverComponent::BeginPlay()
