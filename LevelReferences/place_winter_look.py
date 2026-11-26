@@ -529,7 +529,7 @@ def snowfall():
 
 def atmosphere():
     light = existing['Relief_Key_Light'].light_component
-    light.set_intensity(1.15)
+    light.set_intensity(.93)
     light.set_light_color(unreal.LinearColor(.96,.982,1.,1.))
     light.set_editor_property('light_source_angle',7.5)
     light.set_editor_property('dynamic_shadow_distance_movable_light',6200.)
@@ -538,7 +538,7 @@ def atmosphere():
     sky.set_editor_property('real_time_capture',False)
     sky.set_editor_property('source_type',unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
     sky.set_cubemap(overcast_sky())
-    sky.set_intensity(.89)
+    sky.set_intensity(.76)
     sky.set_light_color(unreal.LinearColor(.98,.99,1.,1.))
     fog = existing['Valley_Depth'].get_component_by_class(unreal.ExponentialHeightFogComponent)
     existing['Valley_Depth'].set_actor_location(V(0,0,-1700),False,True)
@@ -549,12 +549,183 @@ def atmosphere():
     post = existing['Blockout_Exposure']
     settings = post.get_editor_property('settings')
     settings.set_editor_property('override_auto_exposure_bias',True)
-    settings.set_editor_property('auto_exposure_bias',-.35)
+    settings.set_editor_property('auto_exposure_bias',-.90)
+    settings.set_editor_property('override_bloom_intensity',True)
+    settings.set_editor_property('bloom_intensity',.76)
+    settings.set_editor_property('override_bloom_threshold',True)
+    settings.set_editor_property('bloom_threshold',.42)
     post.set_editor_property('settings',settings)
     snowfall()
 
 
+def crystal_lights():
+    # Guarded crystals already extinguish their linked light when shattered.
+    for index,offset,intensity,radius in (
+            (1,(170,-140,155),255.,570.),(2,(-150,-155,170),300.,620.),
+            (3,(-240,-70,250),114.,710.)):
+        crystal = existing[f'Crystal_{index:02d}_Cluster']
+        label = 'Grotto_CrystalBounce' if index==3 else f'Crystal_{index:02d}_Glow'
+        location = crystal.get_actor_location()+V(*offset)
+        glow = actor(unreal.PointLight,label,location)
+        glow.modify()
+        glow.set_actor_location(location,False,True)
+        light = glow.light_component
+        light.modify()
+        light.set_mobility(unreal.ComponentMobility.MOVABLE)
+        light.set_editor_property('intensity_units',unreal.LightUnits.LUMENS)
+        light.set_light_color(unreal.LinearColor(.60,.24,1.0,1.))
+        light.set_intensity(intensity)
+        light.set_editor_property('attenuation_radius',radius)
+        light.set_editor_property('source_radius',42.)
+        light.set_editor_property('cast_shadows',False)
+        crystal.modify()
+        crystal.set_editor_property('glow_light',glow)
+
+
+def crystal_emissive():
+    folder = ART.rsplit('/',1)[0]+'/Materials'
+    for role,strength in (('Amethyst',1.58),('Violet',1.52),('Lilac',1.43),('Vein',1.30)):
+        mat = assets.load_asset(folder+'/M_MT_'+role)
+        output = unreal.MaterialProperty.MP_EMISSIVE_COLOR
+        original = materials.get_material_property_input_node(mat,output)
+        assert original,role
+        if original.get_editor_property('desc')=='Mountain crystal glow':
+            continue
+
+        def node(cls,x,y,**properties):
+            expression = materials.create_material_expression(mat,cls,x,y)
+            for name,value in properties.items():
+                expression.set_editor_property(name,value)
+            return expression
+
+        core = node(unreal.MaterialExpressionMultiply,-480,-160,const_b=strength)
+        output_name = materials.get_material_property_input_node_output_name(mat,output)
+        assert materials.connect_material_expressions(original,output_name,core,'A')
+        edge = node(unreal.MaterialExpressionFresnel,-930,100,exponent=3.8,base_reflect_fraction=0.)
+        violet = node(unreal.MaterialExpressionConstant3Vector,-930,280,
+                      constant=unreal.LinearColor(.44,.065,1.22,1.))
+        rim = node(unreal.MaterialExpressionMultiply,-480,100)
+        assert materials.connect_material_expressions(edge,'',rim,'A')
+        assert materials.connect_material_expressions(violet,'',rim,'B')
+        combined = node(unreal.MaterialExpressionAdd,-225,-110,desc='Mountain crystal glow')
+        assert materials.connect_material_expressions(core,'',combined,'A')
+        assert materials.connect_material_expressions(rim,'',combined,'B')
+        assert materials.connect_material_property(combined,'',output)
+        materials.recompile_material(mat)
+        assert assets.save_loaded_asset(mat,False)
+
+
+def clearing_light_blueprint():
+    name = 'BP_MT_CaveClearing'
+    path = ART+'/'+name
+    if assets.does_asset_exist(path):
+        return assets.load_asset(path)
+
+    factory = unreal.BlueprintFactory()
+    factory.set_editor_property('parent_class',unreal.Actor.static_class())
+    blueprint = asset(name,unreal.Blueprint,factory)
+    library = unreal.BlueprintEditorLibrary
+    graph = unreal.BlueprintGraphEditor.get_graph_editor_by_name(blueprint,'EventGraph')
+    crystal_type = unreal.TGGuardedCrystal.static_class()
+    volume_type = unreal.PostProcessVolume.static_class()
+    for member,member_type in (('GateCrystal',crystal_type),('ClearingVolume',volume_type)):
+        assert graph.add_member_variable(member,library.get_object_reference_type(member_type))
+        library.set_blueprint_variable_instance_editable(blueprint,member,True)
+    assert graph.add_member_variable('SawIntactCrystal',value='false')
+
+    def position(node,x,y):
+        assert node
+        node.set_node_pos(unreal.IntPoint(x,y))
+        return node
+
+    def call(path,x,y):
+        return position(graph.add_call_function_node('/Script/Engine.'+path),x,y)
+
+    def math(name,x,y):
+        return call('KismetMathLibrary.'+name,x,y)
+
+    def connect(src,output,dst,input_name):
+        a = src.find_output_pin(output)
+        b = dst.find_input_pin(input_name)
+        assert a and b and a.try_create_connection(b),(src,output,dst,input_name)
+
+    default_events = graph.list_all_nodes()
+    tick = next(n for n in default_events if n.get_node_title()=='Event Tick')
+    for index,unused in enumerate(n for n in default_events if n!=tick):
+        position(unused,-440,index*210)
+    position(tick,0,0)
+    gate = position(graph.add_get_member_variable_node('GateCrystal'),0,190)
+    valid = call('KismetSystemLibrary.IsValid',240,155)
+    connect(gate,'GateCrystal',valid,'Object')
+    valid_branch = position(graph.add_branch_node(),460,0)
+    connect(tick,'then',valid_branch,'execute')
+    connect(valid,'ReturnValue',valid_branch,'Condition')
+    shattered = position(graph.add_get_member_variable_node('bShattered',crystal_type.get_path_name()),455,200)
+    connect(gate,'GateCrystal',shattered,'self')
+    gate_branch = position(graph.add_branch_node(),700,0)
+    connect(valid_branch,'then',gate_branch,'execute')
+    connect(shattered,'bShattered',gate_branch,'Condition')
+
+    saw_intact = position(graph.add_set_member_variable_node('SawIntactCrystal'),955,275)
+    assert saw_intact.find_input_pin('SawIntactCrystal').set_pin_value('true')
+    connect(gate_branch,'else',saw_intact,'execute')
+
+    volume_class = volume_type.get_path_name()
+    volume = position(graph.add_get_member_variable_node('ClearingVolume'),445,530)
+    weight = position(graph.add_get_member_variable_node('BlendWeight',volume_class),690,530)
+    connect(volume,'ClearingVolume',weight,'self')
+    interp = math('FInterpTo_Constant',915,530)
+    connect(weight,'BlendWeight',interp,'Current')
+    connect(tick,'DeltaSeconds',interp,'DeltaTime')
+    assert interp.find_input_pin('Target').set_pin_value('1')
+    assert interp.find_input_pin('InterpSpeed').set_pin_value('0.2222222222')
+    was_intact = position(graph.add_get_member_variable_node('SawIntactCrystal'),905,755)
+    progress = math('SelectFloat',1150,480)
+    connect(interp,'ReturnValue',progress,'A')
+    connect(was_intact,'SawIntactCrystal',progress,'bPickA')
+    assert progress.find_input_pin('B').set_pin_value('1')
+    apply_weight = position(graph.add_set_member_variable_node('BlendWeight',volume_class),1380,0)
+    connect(gate_branch,'then',apply_weight,'execute')
+    connect(volume,'ClearingVolume',apply_weight,'self')
+    connect(progress,'ReturnValue',apply_weight,'BlendWeight')
+
+    finished_weight = position(graph.add_get_member_variable_node('BlendWeight',volume_class),1320,285)
+    connect(volume,'ClearingVolume',finished_weight,'self')
+    finished = math('GreaterEqual_DoubleDouble',1530,250)
+    connect(finished_weight,'BlendWeight',finished,'A')
+    assert finished.find_input_pin('B').set_pin_value('1')
+    finished_branch = position(graph.add_branch_node(),1740,0)
+    connect(apply_weight,'then',finished_branch,'execute')
+    connect(finished,'ReturnValue',finished_branch,'Condition')
+    stop = call('Actor.SetActorTickEnabled',1980,0)
+    assert stop.find_input_pin('bEnabled').set_pin_value('false')
+    connect(finished_branch,'then',stop,'execute')
+    library.compile_blueprint(blueprint)
+    assert not graph.list_nodes_with_errors()
+    assert assets.save_loaded_asset(blueprint,False)
+    return blueprint
+
+
+def clearing_light(blueprint):
+    volume = actor(unreal.PostProcessVolume,'MT_LightAfterCaveCrystal',V())
+    volume.modify()
+    volume.set_editor_property('unbound',True)
+    volume.set_editor_property('priority',8.)
+    volume.set_editor_property('blend_weight',0.)
+    settings = volume.get_editor_property('settings')
+    settings.set_editor_property('override_auto_exposure_bias',True)
+    settings.set_editor_property('auto_exposure_bias',.30)
+    volume.set_editor_property('settings',settings)
+    controller = actor(blueprint.generated_class(),'MT_CaveClearing',V())
+    controller.modify()
+    controller.set_editor_property('GateCrystal',existing['Crystal_03_Cluster'])
+    controller.set_editor_property('ClearingVolume',volume)
+    controller.set_actor_tick_interval(.05)
+    return volume
+
+
 with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trails'):
+    clearing = clearing_light_blueprint()
     distant_path = ART+'/M_MT_DistantSnow'
     distant = assets.load_asset(distant_path) if assets.does_asset_exist(distant_path) else terrain_material('M_MT_DistantSnow',False)
     mat = terrain_material('M_MT_SnowAndRock',True)
@@ -573,6 +744,9 @@ with unreal.ScopedEditorTransaction('Refine the snow and dress the mountain trai
     winter_settings(unreal.load_asset(PACK+'/MPC/MPC_Global'))
     scenery = details(json.loads((SOURCE/'winter_layout.json').read_text()),mat,distant_spruce())
     atmosphere()
+    crystal_lights()
+    crystal_emissive()
+    clearing_light(clearing)
     assert levels.save_current_level()
     print('Winter dressing saved with',sum(c.get_instance_count() for c in
         scenery.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent)),'instances')

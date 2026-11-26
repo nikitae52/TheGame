@@ -272,28 +272,75 @@ def main():
             if trees_added==count and props_added==count-3:
                 break
 
-    # Continue the existing forest down the side valley seen from the reference camera.
-    outer_stands = [
+    def fill_foothills(stands):
+        for cx,cy,rx,ry,count in stands:
+            added = 0
+            for _ in range(count*9):
+                x,y = cx+rng.uniform(-rx,rx),cy+rng.uniform(-ry,ry)
+                if ((x-cx)/rx)**2+((y-cy)/ry)**2>1:
+                    continue
+                if any(math.hypot(x-a,y-b)<5.8 for a,b in placed):
+                    continue
+                z = landscape_height(x,y)[0]
+                slope = math.hypot(landscape_height(x+3,y)[0]-z,landscape_height(x,y+3)[0]-z)/3
+                if slope>.56 or z>68:
+                    continue
+                place('SM_MT_DistantSpruce',x,y,rng.uniform(1.08,1.92),'FarTree',embed=.28)
+                placed.append((x,y))
+                added += 1
+                if added==count:
+                    break
+
+    # Extend the valley stands along the southern basin and the far northern foothills.
+    fill_foothills([
         (108,-194,31,47,38),(165,-231,42,49,49),(109,-289,40,49,39),
         (236,-251,47,52,49),(178,-333,51,54,51),(96,-369,42,49,36),
+        (247,122,33,31,34),(292,150,36,31,40),(334,187,43,36,44),
+        (382,157,39,30,35),(410,219,49,33,43),(326,254,36,35,29),
+    ])
+
+    # Accents on the shoulders of the route. Keep the path, overlooks and encounter pads clear.
+    occupied = near_placed + [
+        (x/100,y/100) for name,poses in groups.items()
+        if name.split(':')[0] in props
+        for x,y,*_ in poses
     ]
-    for cx,cy,rx,ry,count in outer_stands:
-        added = 0
-        for _ in range(count*9):
-            x,y = cx+rng.uniform(-rx,rx),cy+rng.uniform(-ry,ry)
-            if ((x-cx)/rx)**2+((y-cy)/ry)**2>1:
-                continue
-            if any(math.hypot(x-a,y-b)<5.8 for a,b in placed):
-                continue
-            z = landscape_height(x,y)[0]
-            slope = math.hypot(landscape_height(x+3,y)[0]-z,landscape_height(x,y+3)[0]-z)/3
-            if slope>.56 or z>68:
-                continue
-            place('SM_MT_DistantSpruce',x,y,rng.uniform(1.08,1.92),'FarTree',embed=.28)
-            placed.append((x,y))
-            added += 1
-            if added==count:
+    shoulders = [
+        (-47,-84,8,('Debris','Stone','Bush')),(-11,-100,8,('Rock','Stone','Bush')),
+        (-40,-65,9,('Rock','Debris','Stone')),(-12,-52,9,('Bush','Stone','Rock')),
+        (13,-47,9,('Rock','Stone','Debris')),(34,-33,8,('Bush','Debris','Stone')),
+        (32,-9,9,('Rock','Stone','Bush')),(8,-2,9,('Debris','Stone','Bush')),
+        (-11,5,9,('Rock','Stone','Bush')),(-45,21,9,('Debris','Rock','Stone')),
+        (-60,52,10,('Rock','Stone','Bush')),(-35,73,9,('Debris','Stone','Rock')),
+        (-12,73,9,('Bush','Rock','Stone')),(26,61,9,('Debris','Bush','Stone')),
+        (54,23,8,('Rock','Bush','Stone')),
+    ]
+    for cx,cy,radius,kinds in shoulders:
+        for kind in kinds:
+            for _ in range(42):
+                x,y = cx+rng.uniform(-radius,radius),cy+rng.uniform(-radius,radius)
+                if math.hypot(x-cx,y-cy)>radius or not 1.3<route_sample(x,y)[0]<6.2:
+                    continue
+                if (43<x and -32<y<-20) or (27<x<74 and 49<y<78):
+                    continue
+                if any(math.dist((x,y),LANDMARKS[key][:2])<7.5 for key in set_pieces):
+                    continue
+                if any(math.hypot(x-a,y-b)<1.65 for a,b in occupied):
+                    continue
+                z = landscape_height(x,y)[0]
+                slope = math.hypot(landscape_height(x+1,y)[0]-z,landscape_height(x,y+1)[0]-z)
+                if slope>.65:
+                    continue
+                meshes,scales = props[kind]
+                place(rng.choice(meshes),x,y,rng.uniform(*scales),kind)
+                occupied.append((x,y))
                 break
+
+    # These stands are visible straight ahead from the overlook, below the high ridges.
+    fill_foothills([
+        (281,-18,38,32,31),(341,-52,42,31,36),(355,23,43,33,40),
+        (399,-89,42,31,34),(419,-20,40,44,40),(435,58,42,32,33),
+    ])
 
     OUT.mkdir(parents=True,exist_ok=True)
     export_distant_spruce()
