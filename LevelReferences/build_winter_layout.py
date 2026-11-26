@@ -1,0 +1,236 @@
+"""Generate tree and prop placements for the Mountain Traverse winter art pass."""
+from collections import defaultdict
+import json
+import math
+import random
+import struct
+import zlib
+
+from build_terrain import LANDMARKS, OUT, landscape_height, route_sample, smooth
+
+
+def export_trail_mask():
+    """Soften the packed snow at the edge of the authored paths."""
+    size = 512
+    rows = []
+    for row in range(size):
+        y = -128+256*(row+.5)/size
+        values = [0]
+        for col in range(size):
+            x = -128+256*(col+.5)/size
+            distance,_ = route_sample(x,y)
+            values.append(round(255*(1-smooth(-1.15,.9,distance))))
+        rows.append(bytes(values))
+
+    def chunk(tag,data):
+        return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
+
+    (OUT/'T_MT_PackedSnowMask.png').write_bytes(
+        b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',size,size,8,0,0,0,0))
+        +chunk(b'IDAT',zlib.compress(b''.join(rows)))+chunk(b'IEND',b''))
+
+
+def export_distant_spruce():
+    """Build an opaque silhouette with irregular branch tiers and snow caps."""
+    name = 'SM_MT_DistantSpruce'
+    vertices = []
+    faces = defaultdict(list)
+    rng = random.Random(19)
+
+    def ring(radius, height, phase, x=0., y=0., jagged=False):
+        indices = []
+        for i in range(8):
+            angle = i*math.tau/8+phase
+            reach_scale = (.82,.98) if i%2==0 else (.58,.78)
+            reach = radius*rng.uniform(*(reach_scale if jagged else (.92,1.08)))
+            vertices.append((x+reach*math.cos(angle), y+reach*math.sin(angle), height+rng.uniform(-.035,.035)))
+            indices.append(len(vertices))
+        return indices
+
+    def join(lower, upper, material):
+        for i in range(len(lower)):
+            j = (i+1)%len(lower)
+            faces[material].extend(((lower[i],lower[j],upper[j]),(lower[i],upper[j],upper[i])))
+
+    join(ring(.14,-.3,0),ring(.075,3.8,0),'Needles')
+    for radius,height in [(1.48,.86),(1.24,1.60),(.96,2.35),(.72,3.07),(.52,3.68)]:
+        phase = rng.uniform(0,math.tau)
+        x,y = rng.uniform(-.14,.14),rng.uniform(-.14,.14)
+        lower = ring(radius*.40,height+.10,phase,x,y)
+        edge = ring(radius,height,phase,x,y,True)
+        shoulder = ring(radius*.54,height+.35,phase,x,y)
+        tip = ring(radius*.075,height+(1.23 if height>3.5 else 1.06),phase,x,y)
+        join(lower,edge,'Needles')
+        join(edge,shoulder,'Needles')
+        join(shoulder,tip,'SnowCap')
+        faces['SnowCap'].extend((tip[0],tip[i],tip[i+1]) for i in range(1,len(tip)-1))
+
+    (OUT/'winter_spruce.mtl').write_text(
+        'newmtl Needles\nKd 0.08 0.16 0.16\nnewmtl SnowCap\nKd 0.40 0.49 0.53\n',encoding='ascii')
+    with (OUT/(name+'.obj')).open('w',encoding='ascii') as out:
+        out.write(f'mtllib winter_spruce.mtl\no {name}\ns 1\n')
+        out.writelines(f'v {x*100:.3f} {-y*100:.3f} {z*100:.3f}\n' for x,y,z in vertices)
+        for material,triangles in faces.items():
+            out.write(f'usemtl {material}\n')
+            out.writelines(f'f {c} {b} {a}\n' for a,b,c in triangles)
+
+
+def export_snow_flurry():
+    """Generate tiny flakes with a random phase per flake for vertex animation."""
+    name = 'SM_MT_SnowFlurry'
+    rng = random.Random(64)
+    vertices = []
+    phases = []
+    faces = []
+    for _ in range(600):
+        x,y = rng.uniform(21,64),rng.uniform(-48,-16)
+        if (x-43)**2/22**2+(y+32)**2/16**2>1:
+            continue
+        z = landscape_height(x,y)[0]*100+12
+        radius = rng.uniform(.55,1.32)
+        angle = rng.uniform(0,math.tau)
+        start = len(vertices)+1
+        x,y = 100*x,100*y
+        for i in range(4):
+            theta = angle+i*math.tau/4
+            vertices.append((x+radius*math.cos(theta),y+radius*math.sin(theta),z))
+        vertices.extend(((x,y,z+radius*.72),(x,y,z-radius*.72)))
+        phases.append(rng.random())
+        for i in range(4):
+            j = (i+1)%4
+            faces.extend(((start+i,start+j,start+4),(start+j,start+i,start+5)))
+    with (OUT/(name+'.obj')).open('w',encoding='ascii') as out:
+        out.write(f'o {name}\n')
+        out.writelines(f'v {x:.3f} {-y:.3f} {z:.3f}\n' for x,y,z in vertices)
+        out.writelines(f'vt {phase:.5f} 0\n' for phase in phases)
+        for index,(a,b,c) in enumerate(faces):
+            uv = index//8+1
+            out.write(f'f {c}/{uv} {b}/{uv} {a}/{uv}\n')
+
+
+def main():
+    rng = random.Random(40)
+    groups = defaultdict(list)
+    trees = ['SM_Spruce_01','SM_Spruce_02','SM_Spruce_04','SM_Spruce_06']
+
+    def place(mesh, x, y, scale, kind):
+        height = landscape_height(x,y)[0]
+        groups[kind+':'+mesh].append((round(x*100,2),round(y*100,2),round(height*100,2),
+                                      round(rng.uniform(0,360),2),round(scale,3)))
+
+    # Leave the trail and the open valley-facing part of the overlook clear.
+    placed = []
+    for cx,cy,rx,ry,count in [(27,-49,15,9,14),(37,-23,14,10,17),(39,-43,13,10,18),
+                              (51,-37,9,6,9),(53,-15,8,5,8),(31,-12,10,7,7)]:
+        for _ in range(count*5):
+            x,y = cx+rng.uniform(-rx,rx),cy+rng.uniform(-ry,ry)
+            if ((x-cx)/rx)**2+((y-cy)/ry)**2>1 or route_sample(x,y)[0]<1.4:
+                continue
+            if 43<x and -32<y<-20:
+                continue
+            if any(math.hypot(x-a,y-b)<2.9 for a,b in placed):
+                continue
+            z = landscape_height(x,y)[0]
+            slope = abs(landscape_height(x+1,y)[0]-z)+abs(landscape_height(x,y+1)[0]-z)
+            if slope>1.5:
+                continue
+            mesh = rng.choice(trees)
+            size = rng.uniform(.48,.89)
+            if rng.random()<.12:
+                mesh,size = 'SM_Small_Spruce_01',rng.uniform(1.12,2.1)
+            place(mesh,x,y,size,'NearTree')
+            placed.append((x,y))
+
+    # Bands of trees under the snow line frame the basin, with open snowfields between them.
+    near_placed = placed
+    placed = []
+    for cx,cy,rx,ry,count in [(130,-93,34,75,90),(149,48,38,65,105),(222,-120,49,66,78),
+                              (228,64,59,69,95),(304,-70,55,49,70),(338,60,45,71,65),
+                              (210,-7,36,36,31)]:
+        added = 0
+        for _ in range(count*5):
+            x,y = cx+rng.uniform(-rx,rx),cy+rng.uniform(-ry,ry)
+            if ((x-cx)/rx)**2+((y-cy)/ry)**2>1:
+                continue
+            if any(math.hypot(x-a,y-b)<4.9 for a,b in placed):
+                continue
+            z = landscape_height(x,y)[0]
+            slope = abs(landscape_height(x+2,y)[0]-z)+abs(landscape_height(x,y+2)[0]-z)
+            if slope>2.4 or z>84:
+                continue
+            rng.choice(trees)  # Keep the existing sizes and locations of the valley stands.
+            place('SM_MT_DistantSpruce',x,y,rng.uniform(.90,1.65),'FarTree')
+            placed.append((x,y))
+            added += 1
+            if added==count:
+                break
+
+    for x,y,scale in [(34,-37,1.25),(43,-32,1.30),(48,-34,.90),(53,-31,1.6),
+                      (59,-30,1.42),(57,-20,1.0),(61,-21,1.15),(46,-20,.80),
+                      (29,-38,.92),(28,-31,.75),(39,-25,.85),(61,-28,1.28)]:
+        place(rng.choice(['SM_RockPack_Rock_02','SM_RockPack_Rock_04','SM_RockPack_Rock_07']),x,y,scale,'Rock')
+    for x,y in [(39,-31),(42,-31),(47,-21),(58,-30),(59,-21),(52,-29),(48,-34),
+                (35,-36),(46,-20),(28,-37),(32,-34),(56,-21),(61,-28)]:
+        place(rng.choice(['SM_Dry_Bush_01','SM_Dry_Bush_02']),x,y,rng.uniform(1.3,2.3),'Bush')
+
+    # Stands above the camp, on the ascent and along both sides of the high trail.
+    stands = [
+        (-56,-78,13,13,12),(-28,-75,11,10,10),(-42,-49,13,11,13),
+        (-12,-62,12,9,9),(8,-39,17,10,12),(19,-21,14,13,9),
+        (6,12,19,10,12),(-24,-4,17,8,10),(-40,26,13,10,11),
+        (-72,28,11,17,14),(-69,57,10,14,11),(-49,81,14,11,12),
+        (-18,83,17,10,11),(-12,58,13,9,10),(13,77,13,9,12),
+        (30,42,13,9,10),(49,30,8,8,8),(66,26,8,8,8),
+    ]
+    props = {
+        'Rock': (['SM_RockPack_Rock_02','SM_RockPack_Rock_04','SM_RockPack_Rock_07'],(.52,1.6)),
+        'Bush': (['SM_Dry_Bush_01','SM_Dry_Bush_02','SM_Spruce_Bush_01'],(.68,1.55)),
+        'Debris': (['SM_Log_01','SM_Branch_01'],(.65,1.25)),
+        'Stone': (['SM_Small_Rock_01','SM_Small_Rock_02','SM_Small_Rock_03'],(.75,1.65)),
+    }
+    set_pieces = ['Camp_Recruiter','Camp_DigNPC','Dig_Shelf','Encounter_A','Encounter_B',
+                  'Encounter_C','Crystal_01','Crystal_02','Crystal_03','Shortcut_Bend']
+    prop_placed = []
+    for cx,cy,rx,ry,count in stands:
+        trees_added = props_added = 0
+        for _ in range(count*9):
+            x,y = cx+rng.uniform(-rx,rx),cy+rng.uniform(-ry,ry)
+            if ((x-cx)/rx)**2+((y-cy)/ry)**2>1 or (27<x<74 and 49<y<78):
+                continue
+            if any(math.dist((x,y),LANDMARKS[key][:2])<7.5 for key in set_pieces):
+                continue
+            clearance = route_sample(x,y)[0]
+            if clearance<.72 or clearance>22:
+                continue
+            z = landscape_height(x,y)[0]
+            slope = math.hypot(landscape_height(x+1,y)[0]-z,landscape_height(x,y+1)[0]-z)
+            if slope>1.05:
+                continue
+            if trees_added<count and clearance>2.6 and all(math.hypot(x-a,y-b)>3.4 for a,b in near_placed):
+                size = rng.uniform(.48,.93)
+                mesh = rng.choice(trees)
+                if rng.random()<.20:
+                    mesh,size = 'SM_Small_Spruce_01',rng.uniform(1.05,1.8)
+                place(mesh,x,y,size,'TrailTree')
+                near_placed.append((x,y))
+                trees_added += 1
+            elif props_added<count-3 and clearance<10 and all(math.hypot(x-a,y-b)>1.2 for a,b in prop_placed):
+                kind = rng.choices(list(props),weights=(3,4,1,5))[0]
+                meshes,scales = props[kind]
+                place(rng.choice(meshes),x,y,rng.uniform(*scales),kind)
+                prop_placed.append((x,y))
+                props_added += 1
+            if trees_added==count and props_added==count-3:
+                break
+
+    OUT.mkdir(parents=True,exist_ok=True)
+    export_distant_spruce()
+    export_snow_flurry()
+    export_trail_mask()
+    (OUT/'winter_layout.json').write_text(json.dumps(groups,indent=2),encoding='utf-8')
+    print({kind:sum(len(v) for k,v in groups.items() if k.split(':')[0]==kind)
+           for kind in ('NearTree','TrailTree','FarTree','Rock','Bush','Debris','Stone')})
+
+
+if __name__ == '__main__':
+    main()
