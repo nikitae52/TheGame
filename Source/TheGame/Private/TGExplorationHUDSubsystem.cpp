@@ -9,8 +9,10 @@
 #include "TGExplorationMapWidget.h"
 #include "TGExplorationMenuHost.h"
 #include "TGHeroStateSubsystem.h"
+#include "TGPlayerController.h"
 #include "TGRecruiter.h"
 #include "TGRecruitmentShopPresenter.h"
+#include "TGSpell.h"
 #include "TGUnit.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
 #include "Blueprint/UserWidget.h"
@@ -190,15 +192,19 @@ bool UTGExplorationHUDSubsystem::OpenMenu(TSubclassOf<UUserWidget> Class,FName C
     MenuHost->OnCloseRequested.AddUObject(this,&ThisClass::CloseMenu);
     MenuHost->AddToPlayerScreen(9000);
     // These windows occupy the HUD corner; keep their text and actions unobscured.
-    if ((Class == RecruitmentClass || Class->IsChildOf(UTGDialogueWidget::StaticClass())
+    if ((Class == RecruitmentClass || Class == SpellbookClass || Class->IsChildOf(UTGDialogueWidget::StaticClass())
         || Class->IsChildOf(UTGTreasureFoundWidget::StaticClass())) && OpenWorldHUD)
         OpenWorldHUD->SetVisibility(ESlateVisibility::Collapsed);
-    // There is no learned-spell source on the exploration controller yet. Clear designer cards.
     if(Class==SpellbookClass)
     {
-        if(auto* Spells=FindFProperty<FArrayProperty>(ActiveMenu->GetClass(),TEXT("PlayerSpells")))
-            FScriptArrayHelper(Spells,Spells->ContainerPtrToValuePtr<void>(ActiveMenu)).EmptyValues();
-        if(auto* Refresh=ActiveMenu->FindFunction(TEXT("UpdateBookPages")))ActiveMenu->ProcessEvent(Refresh,nullptr);
+        ActiveMenu->WidgetTree->ForEachWidgetAndDescendants([](UWidget* Widget)
+        {
+            if (auto* Button = Cast<UButton>(Widget); Button && Button->GetFName() == TEXT("Btn_SelectSpell"))
+            {
+                Button->SetIsEnabled(false);
+                Button->SetVisibility(ESlateVisibility::HitTestInvisible);
+            }
+        });
     }
     MenuInput.CaptureAndLock(PC,MenuHost);
     RefreshHeroStatePresentation();
@@ -504,6 +510,16 @@ void UTGExplorationHUDLibrary::ToggleArmyPanel(APlayerController* PC)
 void UTGExplorationHUDLibrary::ResetPointerMode(APlayerController* PC)
 {
     if (auto* Owner = GetPresenter(PC)) Owner->ResetPointerMode(PC);
+}
+
+TMap<FName, TSubclassOf<UTGSpell>> UTGExplorationHUDLibrary::GetSpellbookCatalog(APlayerController* PlayerController)
+{
+    if (const auto* BattleController = Cast<ATGPlayerController>(PlayerController))
+        return BattleController->SpellDatabase;
+
+    const UClass* BattleControllerClass = AJRPGPrototypeBattleGameMode::ResolveBattleControllerClass();
+    const auto* Defaults = BattleControllerClass ? BattleControllerClass->GetDefaultObject<ATGPlayerController>() : nullptr;
+    return Defaults ? Defaults->SpellDatabase : TMap<FName, TSubclassOf<UTGSpell>>();
 }
 
 bool UTGExplorationHUDLibrary::OpenRecruitment(APlayerController* PC,AActor* Recruiter)

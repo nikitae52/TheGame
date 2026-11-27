@@ -131,6 +131,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Exploration|HUD")
     static UTGExplorationHUDSubsystem* GetPresenter(APlayerController* PlayerController);
 
+    UFUNCTION(BlueprintPure, Category="Spellbook")
+    static TMap<FName, TSubclassOf<class UTGSpell>> GetSpellbookCatalog(APlayerController* PlayerController);
+
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     static void ToggleArmyPanel(APlayerController* PlayerController);
 

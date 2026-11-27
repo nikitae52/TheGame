@@ -376,10 +376,15 @@ void AJRPGExplorationGameMode::BeginPlay()
     }), 0.25f, false);
 }
 
+TSubclassOf<APlayerController> AJRPGPrototypeBattleGameMode::ResolveBattleControllerClass()
+{
+    return LoadClass<APlayerController>(nullptr, TEXT("/Game/Blueprints/BP_TGPlayerController.BP_TGPlayerController_C"));
+}
+
 void AJRPGPrototypeBattleGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
     DefaultPawnClass = LoadClass<APawn>(nullptr, TEXT("/Game/Blueprints/BP_RTSCamera.BP_RTSCamera_C"));
-    PlayerControllerClass = LoadClass<APlayerController>(nullptr, TEXT("/Game/Blueprints/BP_TGPlayerController.BP_TGPlayerController_C"));
+    PlayerControllerClass = ResolveBattleControllerClass();
     Super::InitGame(MapName, Options, ErrorMessage);
 }
 

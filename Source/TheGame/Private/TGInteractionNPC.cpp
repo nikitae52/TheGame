@@ -88,7 +88,8 @@ ATGQuestVillager::ATGQuestVillager()
     Body=CreateDefaultSubobject<UCapsuleComponent>(TEXT("Body"));Body->SetupAttachment(GetRootComponent());
     Body->SetCapsuleSize(32,88);Body->SetRelativeLocation(FVector(0,0,88));
     Body->SetCollisionEnabled(ECollisionEnabled::QueryOnly);Body->SetCollisionResponseToAllChannels(ECR_Ignore);
-    Body->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);Body->SetCanEverAffectNavigation(false);
+    Body->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+    Body->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);Body->SetCanEverAffectNavigation(false);
     InterractionZone=CreateDefaultSubobject<USphereComponent>(TEXT("InterractionZone"));InterractionZone->SetupAttachment(GetRootComponent());
     InterractionZone->SetSphereRadius(120);InterractionZone->SetRelativeLocation(FVector(0,0,90));
     InterractionZone->SetCollisionEnabled(ECollisionEnabled::QueryOnly);InterractionZone->SetCollisionResponseToAllChannels(ECR_Ignore);
@@ -98,4 +99,10 @@ ATGQuestVillager::ATGQuestVillager()
     InterractionPromt=CreateDefaultSubobject<UWidgetComponent>(TEXT("InterractionPromt"));InterractionPromt->SetupAttachment(GetRootComponent());
     InterractionPromt->SetRelativeLocation(FVector(0,0,205));InterractionPromt->SetWidgetSpace(EWidgetSpace::Screen);InterractionPromt->SetDrawSize(FVector2D(240,50));
     InterractionPromt->SetCollisionEnabled(ECollisionEnabled::NoCollision);InterractionPromt->SetVisibility(false);
+}
+
+void ATGQuestVillager::BeginPlay()
+{
+    Super::BeginPlay();
+    Body->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 }

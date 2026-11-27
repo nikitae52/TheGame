@@ -31,7 +31,6 @@ private:
     void Shatter(bool bAnimate);
     void LaunchGrowthChips();
     void UpdateGrowthChips(float Time);
-    void UpdateHint();
     UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Fragments;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> GrowthChips;
     TArray<FTransform> GrowthChipLaunches;

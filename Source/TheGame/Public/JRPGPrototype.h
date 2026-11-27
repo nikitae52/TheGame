@@ -112,6 +112,7 @@ class THEGAME_API AJRPGPrototypeBattleGameMode : public ATGGameMode
 {
     GENERATED_BODY()
 public:
+    static TSubclassOf<APlayerController> ResolveBattleControllerClass();
     virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
     virtual void BeginPlay() override;
 };

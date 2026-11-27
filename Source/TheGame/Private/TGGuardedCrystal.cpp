@@ -42,13 +42,14 @@ ATGGuardedCrystal::ATGGuardedCrystal()
 void ATGGuardedCrystal::BeginPlay()
 {
     Super::BeginPlay();
+    Hint->SetVisibility(false);
     auto* Campaign=GetGameInstance<UJRPGPrototypeGameInstance>();
     if(Campaign && Campaign->IsDefeated(GuardianId))
     {
         bAwaitingBreak=Campaign->ConsumeCrystalBreak(GuardianId);
         if(!bAwaitingBreak) Shatter(false);
     }
-    if(!bShattered && !bAwaitingBreak) SetActorTickInterval(.12f);
+    SetActorTickEnabled(bAwaitingBreak);
 }
 
 void ATGGuardedCrystal::Shatter(bool bAnimate)
@@ -133,37 +134,6 @@ void ATGGuardedCrystal::UpdateGrowthChips(float Time)
     GrowthChips->BatchUpdateInstancesTransforms(0,Transforms,true,true,true);
 }
 
-void ATGGuardedCrystal::UpdateHint()
-{
-    APlayerController* PC=GetWorld()->GetFirstPlayerController();
-    APawn* Pawn=PC ? PC->GetPawn() : nullptr;
-    const FVector Base=GetActorLocation();
-    bool bShow=Pawn && FVector::DistSquared(Pawn->GetActorLocation(),Base)<=FMath::Square(HintDistance);
-    if(bShow)
-    {
-        FVector Eye;
-        FRotator Rotation;
-        PC->GetPlayerViewPoint(Eye,Rotation);
-        FCollisionQueryParams Query(SCENE_QUERY_STAT(CrystalHint),false,this);
-        Query.AddIgnoredActor(Pawn);
-        const FVector Aim=Base+FVector(0,0,180);
-        bShow=!GetWorld()->LineTraceTestByChannel(Eye,Aim,ECC_Visibility,Query);
-        if(bShow)
-        {
-            FVector Anchor=Base;
-            Anchor.Z=GetStaticMeshComponent()->Bounds.GetBox().Max.Z+35;
-            // Keep the caption on the visible part of a tall crystal at close range.
-            int32 Width,Height;
-            PC->GetViewportSize(Width,Height);
-            FVector2D Pixel;
-            while(Anchor.Z>Aim.Z && (!PC->ProjectWorldLocationToScreen(Anchor,Pixel,true) || Pixel.Y<52))
-                Anchor.Z=FMath::Max(Aim.Z,Anchor.Z-80.);
-            Hint->SetWorldLocation(Anchor);
-        }
-    }
-    Hint->SetVisibility(bShow);
-}
-
 void ATGGuardedCrystal::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -173,7 +143,7 @@ void ATGGuardedCrystal::Tick(float DeltaSeconds)
         if(BreakTime>=.95f) Shatter(true);
         return;
     }
-    if(!bShattered) { UpdateHint(); return; }
+    if(!bShattered) return;
     BreakTime+=DeltaSeconds;
     const float T=BreakTime;
     if(GrowthChips && T>=1.f)

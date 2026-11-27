@@ -148,6 +148,7 @@ public:
 	TMap<int32, class AActor*> ActiveSurfaceActors;
 	// === ФУНКЦИИ ПРОЕКЦИИ ===
 	void SpawnHexDecal(int32 HexIndex, TArray<class UDecalComponent*>& DecalArray, class UMaterialInterface* DecalMat);
+	UDecalComponent* CreateHexDecal(const FVector& WorldLocation, UMaterialInterface* Material);
 	void ClearDecals(TArray<class UDecalComponent*>& DecalArray);
 	
 	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly, Category="Hex Grid")
