@@ -6,6 +6,7 @@
 #include "JRPGPrototype.h"
 #include "TGClickNavigationComponent.h"
 #include "TGExplorationCameraComponent.h"
+#include "TGExplorationMapWidget.h"
 #include "TGExplorationMenuHost.h"
 #include "TGHeroStateSubsystem.h"
 #include "TGRecruiter.h"
@@ -15,6 +16,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
+#include "Components/InputComponent.h"
 #include "Components/TextBlock.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -90,6 +92,16 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     UTGQuestJournalLibrary::BindOpenWorldJournalButton(OpenWorldHUD);
     if(auto* Button=Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Spellbook"))))
         Button->OnClicked.AddUniqueDynamic(this,&ThisClass::ToggleSpellbook);
+    MapButton = Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Map")));
+    if (MapButton)
+    {
+        MapButton->OnClicked.AddUniqueDynamic(this, &ThisClass::ToggleMap);
+        MapButton->SetToolTipText(NSLOCTEXT("ExplorationMap", "Open", "Карта (M)"));
+    }
+    MapInput = NewObject<UInputComponent>(PC);
+    MapInput->RegisterComponent();
+    MapInput->BindKey(EKeys::M, IE_Pressed, this, &ThisClass::ToggleMap);
+    PC->PushInputComponent(MapInput);
     bHUDShown = true;
     DigButton = Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Dig")));
     if (DigButton)
@@ -136,6 +148,14 @@ void UTGExplorationHUDSubsystem::HideHUD()
     NextTreasureRefresh = 0;
     if (DigButton) DigButton->OnClicked.RemoveDynamic(this,&ThisClass::HandleDigClicked);
     DigButton = nullptr;
+    if (MapButton) MapButton->OnClicked.RemoveDynamic(this, &ThisClass::ToggleMap);
+    MapButton = nullptr;
+    if (MapInput)
+    {
+        if (auto* PC = OwnerController.Get()) PC->PopInputComponent(MapInput);
+        MapInput->DestroyComponent();
+        MapInput = nullptr;
+    }
     if (auto* PC = OwnerController.Get())
         for (TActorIterator<ATGBuriedTreasure> It(PC->GetWorld()); It; ++It) It->UpdatePresentation(false);
     bTreasureNearby = bCanDigTreasure = false;
@@ -163,7 +183,9 @@ bool UTGExplorationHUDSubsystem::OpenMenu(TSubclassOf<UUserWidget> Class,FName C
     ActiveMenu=CreateWidget<UUserWidget>(PC,Class);
     MenuHost=CreateWidget<UTGExplorationMenuHost>(PC);
     if(!ActiveMenu||!MenuHost){CloseMenuForTravel();return false;}
-    MenuHost->SetMenuContent(ActiveMenu,CloseButton);
+    auto* Map = Cast<UTGExplorationMapWidget>(ActiveMenu);
+    if (Map && !Map->InitializeMap()) { CloseMenuForTravel(); return false; }
+    MenuHost->SetMenuContent(ActiveMenu, CloseButton, Map ? EKeys::M : FKey());
     MenuHost->OnCloseRequested.AddUObject(this,&ThisClass::CloseMenu);
     MenuHost->AddToPlayerScreen(9000);
     // These windows occupy the HUD corner; keep their text and actions unobscured.
@@ -217,6 +239,17 @@ void UTGExplorationHUDSubsystem::ToggleSpellbook()
 {
     if(ActiveMenu&&ActiveMenu->IsA(SpellbookClass)){CloseMenu();return;}
     OpenMenu(SpellbookClass,TEXT("Btn_CloseBook"));
+}
+
+void UTGExplorationHUDSubsystem::ToggleMap()
+{
+    if (Cast<UTGExplorationMapWidget>(ActiveMenu))
+    {
+        CloseMenu();
+        return;
+    }
+    if (!ActiveMenu && CanUseHUDKeys())
+        OpenMenu(UTGExplorationMapWidget::StaticClass(), TEXT("Btn_CloseMap"));
 }
 
 bool UTGExplorationHUDSubsystem::OpenRecruitment(AActor* Recruiter)

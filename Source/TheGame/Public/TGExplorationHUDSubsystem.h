@@ -8,6 +8,8 @@
 #include "TGExplorationHUDSubsystem.generated.h"
 
 class APlayerController;
+class UButton;
+class UInputComponent;
 class UUserWidget;
 
 /** Owns presentation instances for the current exploration world, never army/economy data. */
@@ -42,6 +44,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     void ToggleSpellbook();
+
+    UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
+    void ToggleMap();
 
     UFUNCTION(BlueprintCallable, Category="Exploration|HUD")
     bool OpenRecruitment(AActor* Recruiter);
@@ -90,7 +95,9 @@ private:
     UPROPERTY() TSubclassOf<UUserWidget> SpellbookClass;
     UPROPERTY() TSubclassOf<UUserWidget> RecruitmentClass;
     UPROPERTY() TSoftClassPtr<class UTGTreasureFoundWidget> TreasureFoundClass;
-    UPROPERTY(Transient) TObjectPtr<class UButton> DigButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> DigButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> MapButton;
+    UPROPERTY(Transient) TObjectPtr<UInputComponent> MapInput;
     UPROPERTY() TObjectPtr<class UTexture2D> EmptyArmyPortrait;
     UPROPERTY(Transient) TObjectPtr<UUserWidget> OpenWorldHUD;
     UPROPERTY(Transient) TObjectPtr<UUserWidget> ArmyPanel;

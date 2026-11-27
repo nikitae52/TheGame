@@ -3,13 +3,13 @@
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
-#include "InputCoreTypes.h"
 
 UTGExplorationMenuHost::UTGExplorationMenuHost(const FObjectInitializer& Initializer):Super(Initializer)
 {SetIsFocusable(true);}
 
-void UTGExplorationMenuHost::SetMenuContent(UUserWidget* Content,const FName CloseButtonName)
+void UTGExplorationMenuHost::SetMenuContent(UUserWidget* Content, FName CloseButtonName, FKey InCloseShortcut)
 {
+    CloseShortcut = InCloseShortcut;
     auto* Root=WidgetTree->ConstructWidget<UCanvasPanel>();WidgetTree->RootWidget=Root;
     auto* Blocker=WidgetTree->ConstructWidget<UButton>();
     FButtonStyle Style;Style.Normal.DrawAs=ESlateBrushDrawType::NoDrawType;Style.Hovered.DrawAs=ESlateBrushDrawType::NoDrawType;Style.Pressed.DrawAs=ESlateBrushDrawType::NoDrawType;
@@ -27,6 +27,10 @@ void UTGExplorationMenuHost::SetMenuContent(UUserWidget* Content,const FName Clo
 void UTGExplorationMenuHost::RequestClose(){OnCloseRequested.Broadcast();}
 FReply UTGExplorationMenuHost::NativeOnPreviewKeyDown(const FGeometry& Geometry,const FKeyEvent& Event)
 {
-    if(Event.GetKey()==EKeys::Escape){RequestClose();return FReply::Handled();}
+    if (Event.GetKey() == EKeys::Escape || Event.GetKey() == CloseShortcut)
+    {
+        if (!Event.IsRepeat()) RequestClose();
+        return FReply::Handled();
+    }
     return Super::NativeOnPreviewKeyDown(Geometry,Event);
 }
