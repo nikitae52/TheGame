@@ -4,25 +4,106 @@
 #include "TGClickNavigationComponent.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
 #include "JRPGPrototype.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
+#include "Components/OverlaySlot.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/PlayerController.h"
 
-UTGQuestNotificationWidget::UTGQuestNotificationWidget(const FObjectInitializer& Initializer):Super(Initializer)
-{ SetIsFocusable(false); }
+UTGQuestNotificationWidget::UTGQuestNotificationWidget(const FObjectInitializer& Initializer)
+    : Super(Initializer)
+    , ReadyStatus(NSLOCTEXT("QuestNotice", "Ready", "Цілі виконано"))
+    , CompletedStatus(NSLOCTEXT("QuestNotice", "Completed", "Завдання виконано"))
+    , TurnInHint(NSLOCTEXT("QuestNotice", "Return", "Поверніться до замовника по нагороду."))
+    , GoldRewardFormat(NSLOCTEXT("QuestNotice", "Gold", "+{0} золота"))
+{
+    SetIsFocusable(false);
+}
+
 void UTGQuestNotificationWidget::SetNotification(const FTGQuestNotification& Notification)
-{ Data=Notification;RefreshNotification(); }
+{
+    Data = Notification;
+    RefreshNotification();
+}
+
 void UTGQuestNotificationWidget::RefreshNotification_Implementation()
 {
-    const bool bCompleted=Data.Kind==ETGQuestNotificationKind::Completed;
-    if(Text_Status)Text_Status->SetText(bCompleted?NSLOCTEXT("QuestNotice","Completed","Завдання виконано")
-        :NSLOCTEXT("QuestNotice","Ready","Цілі виконано"));
-    if(Text_Title)Text_Title->SetText(Data.Title);
-    if(Text_Detail)Text_Detail->SetText(!bCompleted?NSLOCTEXT("QuestNotice","Return","Поверніться до замовника по нагороду.")
-        :Data.GoldReward>0?FText::Format(NSLOCTEXT("QuestNotice","Gold","+{0} золота"),FText::AsNumber(Data.GoldReward))
-        :NSLOCTEXT("QuestNotice","NoReward","Усі цілі виконано."));
+    const bool bCompleted = Data.Kind == ETGQuestNotificationKind::Completed;
+    const bool bHasGold = bCompleted && Data.GoldReward > 0;
+    const FText Detail = bHasGold ? FText::Format(GoldRewardFormat, FText::AsNumber(Data.GoldReward))
+        : bCompleted ? FText::GetEmpty() : TurnInHint;
+    if (Text_Status) Text_Status->SetText(bCompleted ? CompletedStatus : ReadyStatus);
+    if (Text_Title) Text_Title->SetText(Data.Title);
+    if (Text_Detail) Text_Detail->SetText(Detail);
+    const auto SetVisible = [](UWidget* Widget, bool bVisible)
+    {
+        if (Widget) Widget->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    };
+    SetVisible(Image_Ready, !bCompleted);
+    SetVisible(Image_Completed, bCompleted);
+    SetVisible(Image_Coins, bHasGold && !Detail.IsEmpty());
+    SetVisible(DetailRow ? static_cast<UWidget*>(DetailRow.Get()) : Text_Detail.Get(), !Detail.IsEmpty());
+    UpdateTextWrap();
 }
+
+void UTGQuestNotificationWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
+{
+    Super::NativeTick(Geometry, DeltaTime);
+    if (!NoticeWidth || !NoticeBody || !Image_Frame || Geometry.GetLocalSize().X <= 0.f) return;
+
+    const float Width = FMath::Clamp(Geometry.GetLocalSize().X - 36.0, 1.0, 730.0);
+    if (!FMath::IsNearlyEqual(CurrentWidth, Width))
+    {
+        CurrentWidth = Width;
+        NoticeWidth->SetWidthOverride(Width);
+        UpdateTextWrap();
+    }
+
+    const FVector2D Size = Image_Frame->GetCachedGeometry().GetLocalSize();
+    if (Size.X > 0 && Size.Y > 0 && !Size.Equals(FrameSize))
+        if (auto* Material = Image_Frame->GetDynamicMaterial())
+        {
+            Material->SetScalarParameterValue(TEXT("PanelWidth"), Size.X);
+            Material->SetScalarParameterValue(TEXT("PanelHeight"), Size.Y);
+            FrameSize = Size;
+        }
+}
+
+void UTGQuestNotificationWidget::UpdateTextWrap() const
+{
+    if (!NoticeBody || !DetailRow || CurrentWidth <= 0.f) return;
+
+    const auto* BodySlot = Cast<UOverlaySlot>(NoticeBody->Slot);
+    float UsedWidth = BodySlot ? BodySlot->GetPadding().GetTotalSpaceAlong<Orient_Horizontal>() : 0.f;
+    // The final child fills the space left by the fixed icon and divider slots.
+    for (int32 Index = 0; Index < NoticeBody->GetChildrenCount() - 1; ++Index)
+        if (auto* Child = NoticeBody->GetChildAt(Index))
+        {
+            Child->ForceLayoutPrepass();
+            const auto* ChildSlot = Cast<UHorizontalBoxSlot>(Child->Slot);
+            UsedWidth += Child->GetDesiredSize().X;
+            if (ChildSlot) UsedWidth += ChildSlot->GetPadding().GetTotalSpaceAlong<Orient_Horizontal>();
+        }
+
+    const float TextWidth = FMath::Max(1.f, CurrentWidth - UsedWidth);
+    if (Text_Status) Text_Status->SetWrapTextAt(TextWidth);
+    if (Text_Title) Text_Title->SetWrapTextAt(TextWidth);
+    float CoinWidth = 0.f;
+    if (DetailRow->GetVisibility() != ESlateVisibility::Collapsed && Image_Coins
+        && Image_Coins->GetVisibility() != ESlateVisibility::Collapsed)
+        if (auto* CoinSlot = Cast<UHorizontalBoxSlot>(Image_Coins->Slot))
+        {
+            Image_Coins->ForceLayoutPrepass();
+            CoinWidth = Image_Coins->GetDesiredSize().X + CoinSlot->GetPadding().GetTotalSpaceAlong<Orient_Horizontal>();
+        }
+    if (Text_Detail) Text_Detail->SetWrapTextAt(FMath::Max(1.f, TextWidth - CoinWidth));
+}
+
 UTGQuestNotificationPresenter::UTGQuestNotificationPresenter()
 { WidgetClass=TSoftClassPtr<UTGQuestNotificationWidget>(FSoftObjectPath(TEXT("/Game/Prototype/UI/Quests/WBP_QuestNotification.WBP_QuestNotification_C"))); }
 void UTGQuestNotificationPresenter::Initialize(FSubsystemCollectionBase& Collection)

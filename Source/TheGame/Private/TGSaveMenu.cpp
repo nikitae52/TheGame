@@ -9,8 +9,14 @@
 #include "Components/ButtonSlot.h"
 #include "Components/TextBlock.h"
 #include "Components/Border.h"
-#include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
+#include "Components/OverlaySlot.h"
+#include "Components/SizeBox.h"
+#include "Components/VerticalBoxSlot.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Components/InputComponent.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -136,17 +142,89 @@ void UTGSaveMenuWidget::NativeConstruct()
     Btn_Confirm->OnClicked.AddUniqueDynamic(this,&ThisClass::Confirm);Btn_Cancel->OnClicked.AddUniqueDynamic(this,&ThisClass::Cancel);
     ConfirmPanel->SetVisibility(ESlateVisibility::Collapsed);
 }
+void UTGSaveMenuWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
+{
+    Super::NativeTick(Geometry, DeltaTime);
+    UpdateWindowFit(Geometry.GetLocalSize().X);
+    const auto UpdatePaper=[](UImage* Paper, FVector2D& LastSize)
+    {
+        if (!Paper) return;
+        const FVector2D Size=Paper->GetCachedGeometry().GetLocalSize();
+        if (Size.X <= 0 || Size.Y <= 0 || Size.Equals(LastSize)) return;
+        if (auto* Material=Paper->GetDynamicMaterial())
+        {
+            Material->SetScalarParameterValue(TEXT("PanelWidth"),Size.X);
+            Material->SetScalarParameterValue(TEXT("PanelHeight"),Size.Y);
+            LastSize=Size;
+        }
+    };
+    UpdatePaper(Paper_Main, MainPaperSize);
+    UpdatePaper(Paper_Confirm, ConfirmPaperSize);
+}
+
+void UTGSaveMenuWidget::UpdateWindowFit(float ViewportWidth)
+{
+    if (ViewportWidth <= 0 || FMath::IsNearlyEqual(ViewportWidth,LastViewportWidth)) return;
+    LastViewportWidth=ViewportWidth;
+    if (auto* Fit=GetWidgetFromName(TEXT("WindowFit")))
+        if (auto* CanvasSlot=Cast<UCanvasPanelSlot>(Fit->Slot))
+        {
+            const bool bNarrow=ViewportWidth < 1320.f;
+            const FAnchors Area=!bLoadOnly ? FAnchors(.045f,.04f,.955f,.96f)
+                : bNarrow ? FAnchors(.23f,.06f,.96f,.94f) : FAnchors(.305f,.05f,.695f,.95f);
+            CanvasSlot->SetAnchors(Area);
+        }
+}
+
+void UTGSaveMenuWidget::ConfigureActionRows()
+{
+    auto* Primary=Cast<UHorizontalBox>(GetWidgetFromName(TEXT("Actions")));
+    auto* Secondary=Cast<UHorizontalBox>(GetWidgetFromName(TEXT("Footer")));
+    if (!Primary || !Secondary) return;
+    if (auto* Row=bLoadOnly ? Primary : Secondary; Btn_Close->GetParent()!=Row)
+    {
+        Btn_Close->RemoveFromParent();
+        auto* CloseSlot=Row->AddChildToHorizontalBox(Btn_Close);
+        CloseSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        CloseSlot->SetPadding(bLoadOnly ? FMargin(8,0,0,0) : FMargin(0,0,8,0));
+    }
+    Secondary->SetVisibility(bLoadOnly ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+    if (auto* LoadSlot=Cast<UHorizontalBoxSlot>(Btn_Load->Slot))
+        LoadSlot->SetPadding(bLoadOnly ? FMargin(0,0,8,0) : FMargin(8,0,0,0));
+    if (auto* Flow=GetWidgetFromName(TEXT("MainFlow")))
+        if (auto* FlowSlot=Cast<UOverlaySlot>(Flow->Slot))
+            FlowSlot->SetPadding(FMargin(35,bLoadOnly?88.f:74.f,35,bLoadOnly?42.f:31.f));
+    for (int32 Index=1; Index<=4; ++Index)
+        if (auto* RowSize=Cast<USizeBox>(GetWidgetFromName(FName(*FString::Printf(TEXT("SlotHeight_%d"),Index)))))
+        {
+            RowSize->SetHeightOverride(bLoadOnly?95.f:88.f);
+            if (auto* RowSlot=Cast<UVerticalBoxSlot>(RowSize->Slot))
+                RowSlot->SetPadding(FMargin(0,0,0,Index==4?0.f:bLoadOnly?14.f:12.f));
+        }
+    for (const TCHAR* Name : {TEXT("ButtonHeight_Load"),TEXT("ButtonHeight_Close")})
+        if (auto* Height=Cast<USizeBox>(GetWidgetFromName(FName(Name))))
+            Height->SetHeightOverride(bLoadOnly?72.f:65.f);
+}
+
 void UTGSaveMenuWidget::Configure(bool bOnlyLoad)
 {
     bLoadOnly=bOnlyLoad;
-    Text_Title->SetText(bLoadOnly?NSLOCTEXT("SaveUI","LoadTitle","Завантаження гри"):NSLOCTEXT("SaveUI","Title","Збереження та завантаження"));
+    Text_Title->SetText(bLoadOnly?NSLOCTEXT("SaveUI","LoadTitle","Завантаження гри"):NSLOCTEXT("SaveUI","SaveTitle","Збереження"));
     Btn_Save->SetVisibility(bLoadOnly?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
     Btn_MainMenu->SetVisibility(bLoadOnly?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
-    SetMessage(NSLOCTEXT("SaveUI","Choose","Оберіть слот."));RefreshSlots();SelectSlot(0);
+    ConfigureActionRows();
+    LastViewportWidth=0.f;
+    SetMessage(FText::GetEmpty());
+    SelectSlot(0);
 }
 FName UTGSaveMenuWidget::SelectedSlot() const
 {static const FName Ids[]={TEXT("Manual1"),TEXT("Manual2"),TEXT("Manual3"),TEXT("Quick")};return Ids[FMath::Clamp(SelectedIndex,0,3)];}
-void UTGSaveMenuWidget::SetMessage(FText Message){if(Text_Message)Text_Message->SetText(Message);}
+void UTGSaveMenuWidget::SetMessage(FText Message)
+{
+    if (!Text_Message) return;
+    Text_Message->SetText(Message);
+    Text_Message->SetVisibility(Message.IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);
+}
 void UTGSaveMenuWidget::SelectSlot(int32 Index)
 {
     if(Confirmation!=EConfirm::None)return;
@@ -161,37 +239,62 @@ void UTGSaveMenuWidget::RefreshSlots()
     const bool bConfirming=Confirmation!=EConfirm::None;
     for(int32 I=0;I<4;++I)
     {
-        const FText Name=I==3?NSLOCTEXT("SaveUI","Quick","Швидке збереження"):
-            FText::Format(NSLOCTEXT("SaveUI","Manual","Ручне збереження {0}"),FText::AsNumber(I+1));
-        Labels[I]->SetText(FText::Format(NSLOCTEXT("SaveUI","Slot","{0}\n{1}"),Name,Slots[I].Details));
-        Buttons[I]->SetBackgroundColor(I==SelectedIndex?FLinearColor(.44f,.31f,.12f,1):FLinearColor(.10f,.15f,.22f,1));
+        const auto& Info=Slots[I];
+        Labels[I]->SetText(Info.bLoadable?Info.Location:Info.bExists?Info.Details:FText::GetEmpty());
+        const FString Suffix=FString::FromInt(I+1);
+        if (auto* Date=Cast<UTextBlock>(GetWidgetFromName(FName(*(TEXT("Date_")+Suffix)))))
+        {
+            Date->SetText(Info.bLoadable?FText::AsDateTime(Info.SavedAt,TEXT("dd.MM.yyyy, HH:mm"))
+                : Info.bExists?FText::GetEmpty():NSLOCTEXT("SaveUI","EmptyLabel","Порожньо"));
+            Date->SetColorAndOpacity(FSlateColor(Info.bLoadable?FLinearColor(.94f,.80f,.52f):FLinearColor(.46f,.43f,.36f)));
+        }
+        if (auto* Highlight=GetWidgetFromName(FName(*(TEXT("Selected_")+Suffix))))
+            Highlight->SetVisibility(I==SelectedIndex?ESlateVisibility::HitTestInvisible:ESlateVisibility::Hidden);
+        if (auto* Marker=GetWidgetFromName(FName(*(TEXT("Marker_")+Suffix))))
+            Marker->SetVisibility(I==SelectedIndex?ESlateVisibility::HitTestInvisible:ESlateVisibility::Hidden);
         Buttons[I]->SetIsEnabled(!bConfirming && !System->IsBusy());
     }
     Btn_Save->SetIsEnabled(!bConfirming && System->CanSaveCampaign());Btn_Save->SetToolTipText(System->GetSaveUnavailableReason());
-    Btn_Load->SetIsEnabled(!bConfirming && !System->IsBusy() && Slots[SelectedIndex].bLoadable);
+    const bool bLoadEnabled=!bConfirming && !System->IsBusy() && Slots[SelectedIndex].bLoadable;
+    Btn_Load->SetIsEnabled(bLoadEnabled);
+    if (auto* Caption=Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Btn_Load"))))
+        Caption->SetColorAndOpacity(FSlateColor(bLoadEnabled?FLinearColor(.96f,.85f,.63f):FLinearColor(.48f,.42f,.33f)));
     Btn_Close->SetIsEnabled(!bConfirming);Btn_MainMenu->SetIsEnabled(!bConfirming);
 }
 void UTGSaveMenuWidget::Ask(EConfirm Mode,FText Text)
 {
     Confirmation=Mode;ConfirmedSlot=SelectedSlot();Text_Confirm->SetText(Text);
+    if (auto* Headline=Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_ConfirmTitle"))))
+    {
+        const FText Title=Mode==EConfirm::Overwrite?NSLOCTEXT("SaveUI","OverwriteTitle","Перезапис збереження")
+            : Mode==EConfirm::Load?NSLOCTEXT("SaveUI","LoadTitle","Завантаження гри")
+            : NSLOCTEXT("SaveUI","ExitTitle","Вихід до головного меню");
+        Headline->SetText(Title);
+    }
+    if (auto* Fit=GetWidgetFromName(TEXT("WindowFit"))) Fit->SetVisibility(ESlateVisibility::Hidden);
     ConfirmPanel->SetVisibility(ESlateVisibility::Visible);RefreshSlots();Btn_Cancel->SetUserFocus(GetOwningPlayer());
 }
 void UTGSaveMenuWidget::Cancel()
-{Confirmation=EConfirm::None;ConfirmPanel->SetVisibility(ESlateVisibility::Collapsed);RefreshSlots();Btn_Close->SetUserFocus(GetOwningPlayer());}
+{
+    Confirmation=EConfirm::None;
+    ConfirmPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (auto* Fit=GetWidgetFromName(TEXT("WindowFit"))) Fit->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+    RefreshSlots();Btn_Close->SetUserFocus(GetOwningPlayer());
+}
 void UTGSaveMenuWidget::Save()
 {
     auto* System=Saves(this);if(!System)return;
     if(!System->CanSaveCampaign()){SetMessage(System->GetSaveUnavailableReason());return;}
-    if(System->GetSlotInfo(SelectedSlot()).bExists)Ask(EConfirm::Overwrite,NSLOCTEXT("SaveUI","Overwrite","Цей слот уже зайнятий. Перезаписати збереження?"));
+    if(System->GetSlotInfo(SelectedSlot()).bExists)Ask(EConfirm::Overwrite,NSLOCTEXT("SaveUI","OverwriteDetail","Попередній запис буде замінено."));
     else System->SaveCampaign(SelectedSlot());
 }
 void UTGSaveMenuWidget::Load()
 {
-    if(!bLoadOnly)Ask(EConfirm::Load,NSLOCTEXT("SaveUI","Discard","Завантажити гру? Поточний незбережений прогрес буде втрачено."));
+    if(!bLoadOnly)Ask(EConfirm::Load,NSLOCTEXT("SaveUI","ProgressWarning","Незбережений прогрес буде втрачено."));
     else if(auto* System=Saves(this))System->LoadCampaign(SelectedSlot());
 }
 void UTGSaveMenuWidget::Close(){if(auto* Owner=UTGSaveMenuLibrary::GetPresenter(GetOwningPlayer()))Owner->CloseMenu();}
-void UTGSaveMenuWidget::MainMenu(){Ask(EConfirm::MainMenu,NSLOCTEXT("SaveUI","ExitMenu","Вийти до головного меню? Незбережений прогрес буде втрачено."));}
+void UTGSaveMenuWidget::MainMenu(){Ask(EConfirm::MainMenu,NSLOCTEXT("SaveUI","ProgressWarning","Незбережений прогрес буде втрачено."));}
 void UTGSaveMenuWidget::Confirm()
 {
     const auto Mode=Confirmation;const FName Id=ConfirmedSlot;Cancel();

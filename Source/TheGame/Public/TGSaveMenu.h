@@ -11,6 +11,7 @@ class UButton;
 class UTextBlock;
 class UBorder;
 class UInputComponent;
+class UImage;
 
 UCLASS()
 class THEGAME_API UTGDefeatMenuWidget : public UUserWidget
@@ -64,11 +65,19 @@ public:
     UPROPERTY(BlueprintReadOnly,meta=(BindWidget)) TObjectPtr<UButton> Btn_Cancel;
 protected:
     virtual void NativeConstruct() override;
+    virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
     virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry,const FKeyEvent& Event) override;
 private:
     enum class EConfirm : uint8 { None, Overwrite, Load, MainMenu };
     EConfirm Confirmation=EConfirm::None;
     FName ConfirmedSlot;
+    float LastViewportWidth=0.f;
+    FVector2D MainPaperSize=FVector2D::ZeroVector;
+    FVector2D ConfirmPaperSize=FVector2D::ZeroVector;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> Paper_Main;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> Paper_Confirm;
+    void UpdateWindowFit(float ViewportWidth);
+    void ConfigureActionRows();
     FName SelectedSlot() const;
     void Ask(EConfirm Mode,FText Text);
     UFUNCTION() void Slot1(){SelectSlot(0);}

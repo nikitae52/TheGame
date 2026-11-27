@@ -6,6 +6,7 @@
 
 class UButton;
 class UCanvasPanelSlot;
+class UHorizontalBox;
 
 /** Small action popup with a transparent, click-consuming backdrop. */
 UCLASS()
@@ -14,7 +15,7 @@ class THEGAME_API UTGWorldContextMenu : public UUserWidget
     GENERATED_BODY()
 public:
     UTGWorldContextMenu(const FObjectInitializer& Initializer);
-    void Configure(bool bEnemy, FVector2D InScreenPosition);
+    void Configure(AActor* Target, FVector2D InScreenPosition, bool bAttack, bool bRecruit, bool bTalk);
     FSimpleMulticastDelegate OnActionChosen;
     FSimpleMulticastDelegate OnCloseRequested;
 
@@ -33,10 +34,18 @@ public:
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeConstruct() override;
+    virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
     virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
     virtual FReply NativeOnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
 
 private:
     UPROPERTY(Transient) TObjectPtr<UButton> ActionButton;
     UPROPERTY(Transient) TObjectPtr<UCanvasPanelSlot> PopupSlot;
+    UPROPERTY(Transient) TObjectPtr<UHorizontalBox> ActionIcons;
+    TWeakObjectPtr<AActor> IconTarget;
+    FIntPoint LastViewportSize = FIntPoint::ZeroValue;
+    bool bRecruitAction = false;
+    bool bTalkAction = false;
+
+    void PlaceIconPopup();
 };
