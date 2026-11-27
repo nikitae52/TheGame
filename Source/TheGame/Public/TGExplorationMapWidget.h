@@ -5,6 +5,7 @@
 #include "TGExplorationMapWidget.generated.h"
 
 class ASceneCapture2D;
+class UButton;
 class UCanvasPanelSlot;
 class UTextureRenderTarget2D;
 
@@ -14,6 +15,7 @@ class THEGAME_API UTGExplorationMapWidget : public UUserWidget
     GENERATED_BODY()
 
 public:
+    static void AttachMinimap(UUserWidget& HUD, UButton& MapButton);
     bool InitializeMap();
 
 protected:

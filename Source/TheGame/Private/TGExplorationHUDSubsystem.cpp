@@ -97,6 +97,7 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     {
         MapButton->OnClicked.AddUniqueDynamic(this, &ThisClass::ToggleMap);
         MapButton->SetToolTipText(NSLOCTEXT("ExplorationMap", "Open", "Карта (M)"));
+        UTGExplorationMapWidget::AttachMinimap(*OpenWorldHUD, *MapButton);
     }
     MapInput = NewObject<UInputComponent>(PC);
     MapInput->RegisterComponent();

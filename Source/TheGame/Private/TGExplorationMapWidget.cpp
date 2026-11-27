@@ -18,6 +18,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Rendering/DrawElements.h"
@@ -88,15 +89,36 @@ namespace
         return Path;
     }
 
-    const TArray<FVector2f>& MainTrailPath()
+    struct FPassMapGeometry
     {
-        static const TArray<FVector2f> Path = TraceTrail(MainTrail);
-        return Path;
+        const TArray<FVector2f> Main = TraceTrail(MainTrail);
+        const TArray<FVector2f> Camp = TraceTrail(CampTrail);
+        const TArray<FVector2f> Cave = TraceTrail(CaveTrail);
+        const TArray<FVector2f> Return = TraceTrail(ReturnTrail);
+        TArray<TArray<FVector2f>> Contours;
+
+        FPassMapGeometry()
+        {
+            Contours.Reserve(ReliefContours.Num());
+            for (const auto& Contour : ReliefContours)
+            {
+                auto& Projected = Contours.AddDefaulted_GetRef();
+                Projected.Reserve(Contour.Num());
+                for (const FVector2D Point : Contour)
+                    Projected.Emplace(PassPoint(Point));
+            }
+        }
+    };
+
+    const FPassMapGeometry& PassGeometry()
+    {
+        static const FPassMapGeometry Paths;
+        return Paths;
     }
 
     FVector2D NearestPointOnMainTrail(FVector2D Position)
     {
-        const auto& Path = MainTrailPath();
+        const auto& Path = PassGeometry().Main;
         const FVector2f Point(Position);
         FVector2f Nearest = Path[0];
         float DistanceSquared = FVector2f::DistSquared(Point, Nearest);
@@ -113,23 +135,36 @@ namespace
         return FVector2D(Nearest);
     }
 
+    bool IsMountainPass(const UWorld& World)
+    {
+        return UWorld::RemovePIEPrefix(World.GetMapName()) == TEXT("L_MountainTraverse_Blockout");
+    }
+
+    FVector2D GetCrystalMapPosition(const ATGGuardedCrystal& Crystal, FVector2D WorldPosition, bool bMountainPass)
+    {
+        static const FName FirstPatrol(TEXT("MT_Patrol_A"));
+        static const FName SecondPatrol(TEXT("MT_Patrol_B"));
+        if (bMountainPass && (Crystal.GuardianId == FirstPatrol || Crystal.GuardianId == SecondPatrol))
+            return NearestPointOnMainTrail(WorldPosition);
+        return WorldPosition;
+    }
+
+    FVector2f HeroMapHeading(const APawn& Hero)
+    {
+        const FVector Velocity = Hero.GetVelocity();
+        const FVector Heading = Velocity.SizeSquared2D() > FMath::Square(8.0)
+            ? Velocity : Hero.GetActorForwardVector();
+        const FVector2f Direction = FVector2f(Heading.Y, -Heading.X).GetSafeNormal();
+        return Direction.IsNearlyZero() ? FVector2f(0, -1) : Direction;
+    }
+
     class SMountainPassSchematic final : public SLeafWidget
     {
     public:
         SLATE_BEGIN_ARGS(SMountainPassSchematic) {}
         SLATE_END_ARGS()
 
-        void Construct(const FArguments&)
-        {
-            Contours.Reserve(ReliefContours.Num());
-            for (const auto& Contour : ReliefContours)
-            {
-                auto& Projected = Contours.AddDefaulted_GetRef();
-                Projected.Reserve(Contour.Num());
-                for (const FVector2D Point : Contour)
-                    Projected.Emplace(PassPoint(Point));
-            }
-        }
+        void Construct(const FArguments&) {}
 
         virtual FVector2D ComputeDesiredSize(float) const override { return MapSize; }
 
@@ -151,7 +186,8 @@ namespace
                 Line({{0, Y}, {float(MapSize.X), Y}}, GridColor, 1.f, 1);
 
             const FLinearColor ReliefColor(.049f, .083f, .098f);
-            for (const auto& Contour : Contours)
+            const auto& Paths = PassGeometry();
+            for (const auto& Contour : Paths.Contours)
                 Line(Contour, ReliefColor, 1.f, 2);
             const FLinearColor ForestColor(.065f, .16f, .15f);
             for (const FVector2D Stand : ForestStands)
@@ -168,11 +204,11 @@ namespace
             }
 
             const FLinearColor TrailOutline(.039f, .031f, .026f);
-            Line(MainTrailPath(), TrailOutline, 9.f, 3);
-            Line(MainTrailPath(), Gold, 4.f, 4);
-            Line(Camp, WaypointColor, 2.5f, 4);
-            Line(Return, WaypointColor, 2.5f, 4);
-            FSlateDrawElement::MakeDashedLines(Out, Layer + 4, Paint, TArray<FVector2f>(Cave),
+            Line(Paths.Main, TrailOutline, 9.f, 3);
+            Line(Paths.Main, Gold, 4.f, 4);
+            Line(Paths.Camp, WaypointColor, 2.5f, 4);
+            Line(Paths.Return, WaypointColor, 2.5f, 4);
+            FSlateDrawElement::MakeDashedLines(Out, Layer + 4, Paint, TArray<FVector2f>(Paths.Cave),
                 ESlateDrawEffect::None, CaveColor, 3.5f, 7.f);
 
             const FVector2f Drop(PassPoint({73,46.3}));
@@ -184,11 +220,6 @@ namespace
             return Layer + 5;
         }
 
-    private:
-        const TArray<FVector2f> Camp = TraceTrail(CampTrail);
-        const TArray<FVector2f> Cave = TraceTrail(CaveTrail);
-        const TArray<FVector2f> Return = TraceTrail(ReturnTrail);
-        TArray<TArray<FVector2f>> Contours;
     };
 
     void FillIcon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
@@ -202,6 +233,155 @@ namespace
         const auto Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush("WhiteBrush"));
         FSlateDrawElement::MakeCustomVerts(Out, Layer, Handle, Vertices, Triangles, nullptr, 0, 0);
     }
+
+    // Slate clips rectangular regions. Clip each route against the round map interior before painting.
+    bool ClipMinimapSegment(FVector2f& A, FVector2f& B, float RadiusSquared)
+    {
+        if (A.SizeSquared() <= RadiusSquared && B.SizeSquared() <= RadiusSquared) return true;
+        const FVector2f Segment = B - A;
+        const float LengthSquared = Segment.SizeSquared();
+        if (LengthSquared <= UE_SMALL_NUMBER) return false;
+        const float Midpoint = -FVector2f::DotProduct(A, Segment) / LengthSquared;
+        const float Available = RadiusSquared - (A + Segment * Midpoint).SizeSquared();
+        if (Available <= 0.f) return false;
+        const float HalfSpan = FMath::Sqrt(Available / LengthSquared);
+        const float Enter = FMath::Max(0.f, Midpoint - HalfSpan);
+        const float Exit = FMath::Min(1.f, Midpoint + HalfSpan);
+        if (Enter >= Exit) return false;
+        B = A + Segment * Exit;
+        A += Segment * Enter;
+        return true;
+    }
+
+    class SMountainMinimap final : public SLeafWidget
+    {
+    public:
+        SLATE_BEGIN_ARGS(SMountainMinimap) : _Player(nullptr) {}
+            SLATE_ARGUMENT(APlayerController*, Player)
+        SLATE_END_ARGS()
+
+        void Construct(const FArguments& Args)
+        {
+            Player = Args._Player;
+            UWorld* World = Args._Player->GetWorld();
+            for (TActorIterator<ATGRecruiter> It(World); It; ++It)
+                Camps.Emplace(ProjectMapPoint(It->GetActorLocation(), PassCenter, PassWidth));
+            for (TActorIterator<ATGGuardedCrystal> It(World); It; ++It)
+            {
+                const FVector2D Position = ProjectMapPoint(It->GetActorLocation(), PassCenter, PassWidth);
+                Crystals.Add({*It, FVector2f(GetCrystalMapPosition(**It, Position, true))});
+            }
+        }
+
+        virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(253, 253); }
+        virtual bool ComputeVolatility() const override { return true; }
+
+        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
+            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+        {
+            const FVector2f Size(Geometry.GetLocalSize());
+            const FVector2f Center = Size * .5f;
+            const float Radius = FMath::Min(Center.X, Center.Y) - 3.f;
+            if (Radius <= 0.f) return Layer;
+
+            static const FSlateRoundedBoxBrush Background(FLinearColor(.013f, .032f, .046f));
+            const auto Paint = Geometry.ToPaintGeometry();
+            FSlateDrawElement::MakeBox(Out, Layer, Paint, &Background, ESlateDrawEffect::None, Background.GetTint(Style));
+            const APawn* Hero = Player.IsValid() ? Player->GetPawn() : nullptr;
+            if (!Hero) return Layer;
+
+            constexpr float ViewDiameter = 8500.f; // World centimetres.
+            const float Zoom = Radius * 2.f / ViewDiameter * PassWidth / MapSize.X;
+            const FVector2f Origin(ProjectMapPoint(Hero->GetActorLocation(), PassCenter, PassWidth));
+            auto DrawPath = [&](const TArray<FVector2f>& Path, FLinearColor Color, float Width, int32 PathLayer, bool bDashed = false)
+            {
+                const float ClipRadiusSquared = FMath::Square(Radius - Width * .5f);
+                TArray<FVector2f> Visible;
+                auto Flush = [&]()
+                {
+                    if (Visible.Num() < 2) return;
+                    if (bDashed)
+                        FSlateDrawElement::MakeDashedLines(Out, PathLayer, Paint, MoveTemp(Visible), ESlateDrawEffect::None, Color, Width, 5.f);
+                    else
+                        FSlateDrawElement::MakeLines(Out, PathLayer, Paint, MoveTemp(Visible), ESlateDrawEffect::None, Color, true, Width);
+                    Visible.Reset();
+                };
+                FVector2f Previous = (Path[0] - Origin) * Zoom;
+                for (int32 Index = 1; Index < Path.Num(); ++Index)
+                {
+                    FVector2f A = Previous;
+                    Previous = (Path[Index] - Origin) * Zoom;
+                    FVector2f B = Previous;
+                    if (!ClipMinimapSegment(A, B, ClipRadiusSquared))
+                    {
+                        Flush();
+                        continue;
+                    }
+                    A += Center;
+                    if (!Visible.IsEmpty() && !Visible.Last().Equals(A, .05f)) Flush();
+                    if (Visible.IsEmpty()) Visible.Add(A);
+                    Visible.Add(B + Center);
+                }
+                Flush();
+            };
+
+            const auto& Paths = PassGeometry();
+            for (const auto& Contour : Paths.Contours)
+                DrawPath(Contour, FLinearColor(.046f, .078f, .094f), .8f, Layer + 1);
+            DrawPath(Paths.Main, Gold, 3.1f, Layer + 2);
+            DrawPath(Paths.Camp, WaypointColor, 2.f, Layer + 2);
+            DrawPath(Paths.Return, WaypointColor, 2.f, Layer + 2);
+            DrawPath(Paths.Cave, CaveColor, 2.5f, Layer + 2, true);
+
+            auto Marker = [&](FVector2f Position, FLinearColor Color, bool bDiamond)
+            {
+                const FVector2f Offset = (Position - Origin) * Zoom;
+                if (Offset.SizeSquared() > FMath::Square(FMath::Max(0.f, Radius - 9.f))) return;
+                const FVector2f P = Center + Offset;
+                const float Extent = bDiamond ? 7.f : 5.f;
+                FVector2f Shape[] = {P + FVector2f(-Extent,-Extent), P + FVector2f(Extent,-Extent),
+                    P + FVector2f(Extent,Extent), P + FVector2f(-Extent,Extent)};
+                if (bDiamond)
+                {
+                    Shape[0] = P + FVector2f(0,-Extent);
+                    Shape[1] = P + FVector2f(Extent,0);
+                    Shape[2] = P + FVector2f(0,Extent);
+                    Shape[3] = P + FVector2f(-Extent,0);
+                }
+                FillIcon(Out, Layer + 3, Geometry, Shape, {0,1,2,0,2,3}, Color);
+                FSlateDrawElement::MakeLines(Out, Layer + 4, Paint, TArray<FVector2f>{Shape[0],Shape[1],Shape[2],Shape[3],Shape[0]},
+                    ESlateDrawEffect::None, FLinearColor(.019f, .024f, .037f), true, 1.5f);
+            };
+            for (const FVector2f Position : Camps)
+                Marker(Position, CampColor, false);
+            for (const FCrystal& Crystal : Crystals)
+                if (const auto* Actor = Crystal.Actor.Get())
+                    Marker(Crystal.Position, Actor->bShattered ? ClearedColor : CrystalColor, true);
+
+            static const FSlateRoundedBoxBrush HeroPlate(FLinearColor(.017f, .030f, .039f, .94f),
+                FLinearColor(.41f,.33f,.20f), 1.2f);
+            const auto Plate = Geometry.ToPaintGeometry(FVector2f(29,29), FSlateLayoutTransform(Center - FVector2f(14.5f)));
+            FSlateDrawElement::MakeBox(Out, Layer + 5, Plate, &HeroPlate, ESlateDrawEffect::None, HeroPlate.GetTint(Style));
+            const FVector2f Forward = HeroMapHeading(*Hero);
+            const FVector2f Right(-Forward.Y, Forward.X);
+            const FVector2f Arrow[] = {Center + Forward * 11.f, Center - Forward * 8.f + Right * 8.f,
+                Center - Forward * 4.f, Center - Forward * 8.f - Right * 8.f};
+            FillIcon(Out, Layer + 6, Geometry, Arrow, {0,1,2,0,2,3}, HeroColor);
+            FSlateDrawElement::MakeLines(Out, Layer + 7, Paint, TArray<FVector2f>{Arrow[0],Arrow[1],Arrow[2],Arrow[3],Arrow[0]},
+                ESlateDrawEffect::None, FLinearColor(1.f,.93f,.70f), true, 1.2f);
+            return Layer + 7;
+        }
+
+    private:
+        struct FCrystal
+        {
+            TWeakObjectPtr<ATGGuardedCrystal> Actor;
+            FVector2f Position;
+        };
+        TWeakObjectPtr<APlayerController> Player;
+        TArray<FVector2f> Camps;
+        TArray<FCrystal> Crystals;
+    };
 
     class SMapHeroArrow final : public SLeafWidget
     {
@@ -314,12 +494,32 @@ namespace
     }
 }
 
+void UTGExplorationMapWidget::AttachMinimap(UUserWidget& HUD, UButton& MapButton)
+{
+    UWorld* World = HUD.GetWorld();
+    if (!World || !IsMountainPass(*World) || !HUD.GetOwningPlayer() || !HUD.WidgetTree) return;
+    auto* Canvas = Cast<UCanvasPanel>(MapButton.GetParent());
+    auto* Backdrop = HUD.WidgetTree->FindWidget(TEXT("MapBackdrop"));
+    const auto* BackdropSlot = Backdrop ? Cast<UCanvasPanelSlot>(Backdrop->Slot) : nullptr;
+    if (!Canvas || !BackdropSlot || Backdrop->GetParent() != Canvas) return;
+
+    auto* Map = HUD.WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), TEXT("MountainMinimap"));
+    Map->SetContent(SNew(SMountainMinimap).Player(HUD.GetOwningPlayer()));
+    Map->SetVisibility(ESlateVisibility::HitTestInvisible);
+    Map->SetRenderTransform(Backdrop->GetRenderTransform());
+    Map->SetRenderTransformPivot(Backdrop->GetRenderTransformPivot());
+    auto* MapSlot = Canvas->AddChildToCanvas(Map);
+    MapSlot->SetLayout(BackdropSlot->GetLayout());
+    MapSlot->SetZOrder(BackdropSlot->GetZOrder());
+    Backdrop->SetVisibility(ESlateVisibility::Hidden);
+}
+
 bool UTGExplorationMapWidget::InitializeMap()
 {
     UWorld* World = GetWorld();
     APawn* Hero = GetOwningPlayerPawn();
     if (!World || !Hero || !WidgetTree) return false;
-    const bool bMountainPass = UWorld::RemovePIEPrefix(World->GetMapName()) == TEXT("L_MountainTraverse_Blockout");
+    const bool bMountainPass = IsMountainPass(*World);
 
     TArray<ATGRecruiter*> Camps;
     TArray<ATGGuardedCrystal*> Crystals;
@@ -414,8 +614,6 @@ bool UTGExplorationMapWidget::InitializeMap()
     const FText HeroSymbol = FText::FromString(TEXT("↑"));
     const FText CampSymbol = FText::FromString(TEXT("■"));
     const FText CrystalSymbol = FText::FromString(TEXT("◆"));
-    static const FName FirstPatrol(TEXT("MT_Patrol_A"));
-    static const FName SecondPatrol(TEXT("MT_Patrol_B"));
     bool bIntact = false;
     bool bCleared = false;
     for (const auto* Camp : Camps)
@@ -432,9 +630,7 @@ bool UTGExplorationMapWidget::InitializeMap()
         Marker->SetToolTipText(Crystal->bShattered
             ? NSLOCTEXT("ExplorationMap", "ClearedCrystalHint", "Кристал зруйновано.")
             : NSLOCTEXT("ExplorationMap", "CrystalObjectiveHint", "Кристал\nЗнищіть кристал, перемігши його охорону."));
-        FVector2D MarkerPosition = ProjectToMap(Crystal->GetActorLocation());
-        if (bMountainPass && (Crystal->GuardianId == FirstPatrol || Crystal->GuardianId == SecondPatrol))
-            MarkerPosition = NearestPointOnMainTrail(MarkerPosition);
+        const FVector2D MarkerPosition = GetCrystalMapPosition(*Crystal, ProjectToMap(Crystal->GetActorLocation()), bMountainPass);
         auto* CrystalSlot = Place(MapCanvas, Marker, MarkerPosition, FVector2D(46, 46));
         CrystalSlot->SetAlignment(FVector2D(.5, .5));
     }
@@ -522,11 +718,9 @@ void UTGExplorationMapWidget::UpdateHeroPosition()
         const double MarkerRadius = HeroMarkerSize * .5;
         HeroMarker->SetPosition(FVector2D(FMath::Clamp(Position.X, MarkerRadius, MapSize.X - MarkerRadius),
             FMath::Clamp(Position.Y, MarkerRadius, MapSize.Y - MarkerRadius)));
-        const FVector Velocity = Hero->GetVelocity();
-        const FVector Heading = Velocity.SizeSquared2D() > FMath::Square(8.0)
-            ? Velocity : Hero->GetActorForwardVector();
         // The map projects +X upward and +Y to the right, just like clockwise arrow rotation.
-        HeroMarker->GetContent()->SetRenderTransformAngle(FMath::RadiansToDegrees(FMath::Atan2(Heading.Y, Heading.X)));
+        const FVector2f Heading = HeroMapHeading(*Hero);
+        HeroMarker->GetContent()->SetRenderTransformAngle(FMath::RadiansToDegrees(FMath::Atan2(Heading.X, -Heading.Y)));
     }
 }
 
