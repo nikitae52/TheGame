@@ -9,10 +9,14 @@ class Surface:
     def __init__(self):
         self.vertices = []
         self.faces = []
+        self.uv_overrides = {}
 
-    def point(self, x, y, z):
+    def point(self, x, y, z, uv=None):
         self.vertices.append((x, y, z))
-        return len(self.vertices)
+        index = len(self.vertices)
+        if uv is not None:
+            self.uv_overrides[index] = uv
+        return index
 
     def face(self, material, *indices):
         for i in range(1, len(indices)-1):
@@ -23,8 +27,10 @@ class Surface:
             f.write(f'mtllib sites.mtl\no {name}\n')
             for x,y,z in self.vertices:
                 f.write(f'v {100*x:.4f} {-100*y:.4f} {100*z:.4f}\n')
-            for x,y,z in self.vertices:
-                if terrain_origin:
+            for index,(x,y,z) in enumerate(self.vertices,1):
+                if index in self.uv_overrides:
+                    u,v = self.uv_overrides[index]
+                elif terrain_origin:
                     u,v = (x+terrain_origin[0])/10,(y+terrain_origin[1])/10
                 else:
                     u,v = x+.21*z,y+.42*z
@@ -177,6 +183,17 @@ def crystal():
         a=i*2.4
         shard(.81*math.cos(a),.70*math.sin(a),rng.uniform(.36,.64),rng.uniform(.3,.7),.05,-.08,True)
     mesh.write('SM_MT_ArcaneOutcrop')
+    # Three orthogonal, depth-tested cards give the growths a soft glow from any view.
+    for horizontal,vertical in (((2.65,0,0),(0,2.65,0)),
+                                ((2.65,0,0),(0,0,2.22)),
+                                ((0,2.65,0),(0,0,2.22))):
+        corners = []
+        for u,v in ((0,0),(1,0),(1,1),(0,1)):
+            point = tuple(center + (2*u-1)*a + (2*v-1)*b
+                          for center,a,b in zip((-.12,0,1.46),horizontal,vertical))
+            corners.append(mesh.point(*point,uv=(u,v)))
+        mesh.face('GrowthHalo',*corners)
+    mesh.write('SM_MT_ArcaneGrowth')
     # The cleared site has the same footprint, with snapped, dark, low splinters.
     mesh=Surface()
     for i in range(24):
@@ -221,7 +238,7 @@ def crystal():
 def export_site_materials():
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/'sites.mtl').write_text(''.join(f'newmtl {s}\nKd .5 .5 .5\n' for s in
-        ['Stone','Weathered','Basalt','Amethyst','Violet','Lilac','Vein']),encoding='ascii')
+        ['Stone','Weathered','Basalt','Amethyst','Violet','Lilac','Vein','GrowthHalo']),encoding='ascii')
 
 
 if __name__=='__main__':

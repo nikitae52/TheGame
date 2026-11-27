@@ -26,7 +26,56 @@ GROTTO_GROWTHS = (
 )
 
 
-def place_crystal_growths(world, grotto, terrain, sites, growth_mesh):
+def growth_halo_material(folder):
+    assets = unreal.EditorAssetLibrary
+    materials = unreal.MaterialEditingLibrary
+    path = folder+'/M_MT_CrystalGrowthHalo'
+    mat = assets.load_asset(path) if assets.does_asset_exist(path) else None
+    if mat and materials.get_material_property_input_node(mat,unreal.MaterialProperty.MP_OPACITY):
+        return mat
+
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    if mat:
+        materials.delete_all_material_expressions(mat)
+    else:
+        mat = tools.create_asset('M_MT_CrystalGrowthHalo',folder,unreal.Material,unreal.MaterialFactoryNew())
+    mat.set_editor_property('blend_mode',unreal.BlendMode.BLEND_ADDITIVE)
+    mat.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+    mat.set_editor_property('two_sided',True)
+    mat.set_editor_property('used_with_instanced_static_meshes',True)
+    inputs = (
+        ('UV',unreal.MaterialExpressionTextureCoordinate),
+        ('Normal',unreal.MaterialExpressionPixelNormalWS),
+        ('ViewDirection',unreal.MaterialExpressionCameraVectorWS),
+    )
+    falloff = materials.create_material_expression(mat,unreal.MaterialExpressionCustom,-380,100)
+    falloff.set_editor_property('description','Soft radial falloff weighted by view angle')
+    falloff.set_editor_property('output_type',unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    pins = []
+    for name,_ in inputs:
+        pin = unreal.CustomInput()
+        pin.set_editor_property('input_name',name)
+        pins.append(pin)
+    falloff.set_editor_property('inputs',pins)
+    falloff.set_editor_property('code','''
+float2 Offset = 2.0 * UV - 1.0;
+float Radius = saturate(1.0 - dot(Offset, Offset));
+float Facing = dot(Normal, ViewDirection);
+return 0.23 * Radius * Radius * Radius * Facing * Facing;
+''')
+    for index,(name,kind) in enumerate(inputs):
+        source = materials.create_material_expression(mat,kind,-690,index*155)
+        assert materials.connect_material_expressions(source,'',falloff,name)
+    tint = materials.create_material_expression(mat,unreal.MaterialExpressionConstant3Vector,-370,-95)
+    tint.set_editor_property('constant',unreal.LinearColor(1.35,.13,3.2,1.))
+    assert materials.connect_material_property(tint,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    assert materials.connect_material_property(falloff,'',unreal.MaterialProperty.MP_OPACITY)
+    materials.recompile_material(mat)
+    assert assets.save_loaded_asset(mat,False)
+    return mat
+
+
+def place_crystal_growths(world, grotto, terrain, sites, growth_mesh, growth_visual=None):
     ignored = [actor for actor in unreal.GameplayStatics.get_all_actors_of_class(world,unreal.Actor)
                if actor not in (grotto,terrain)]
     tip = growth_mesh.get_bounding_box().max.z
@@ -82,7 +131,7 @@ def place_crystal_growths(world, grotto, terrain, sites, growth_mesh):
             piece.set_editor_property('rotation',transform.rotation)
             debris.append(piece)
         site.modify()
-        for component,asset,placements in ((site.crystal_growths,growth_mesh,transforms),
+        for component,asset,placements in ((site.crystal_growths,growth_visual or growth_mesh,transforms),
                                             (site.crystal_growth_rubble,site.rubble.static_mesh,debris)):
             component.modify()
             component.set_static_mesh(asset)

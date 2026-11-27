@@ -131,8 +131,15 @@ for label,suffix,width,height,yaw in [('Crystal_01_Cluster','A',2.15,3.6,25),('C
 
 growth_script=ROOT/'LevelReferences/place_crystal_growths.py'
 exec(compile(growth_script.read_text(encoding='utf-8'),str(growth_script),'exec'))
+palette['GrowthHalo']=growth_halo_material(FOLDER+'/Materials')
+growth_visual=import_mesh('SM_MT_ArcaneGrowth',False)
+growth_nanite=growth_visual.get_editor_property('nanite_settings')
+if growth_nanite.get_editor_property('enabled'):
+    growth_nanite.set_editor_property('enabled',False)
+    growth_visual.set_editor_property('nanite_settings',growth_nanite)
+assert assets.save_loaded_asset(growth_visual,False)
 playable_relief=next(a for a in actors.get_all_level_actors() if a.get_actor_label()=='Playable_Relief')
-print('Crystal growths per patrol:',place_crystal_growths(world,rock,playable_relief,main_crystals,outcrop))
+print('Crystal growths per patrol:',place_crystal_growths(world,rock,playable_relief,main_crystals,outcrop,growth_visual))
 
 upper,lower=site_positions['Drop_Upper'],site_positions['Drop_Lower']
 link=spawn(unreal.NavLinkProxy,'Grotto_OneWayDrop','03 Route and Overlook',upper)

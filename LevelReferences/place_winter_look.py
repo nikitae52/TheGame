@@ -612,8 +612,8 @@ def atmosphere(collection):
 def crystal_lights():
     # Guarded crystals already extinguish their linked light when shattered.
     for index,offset,intensity,radius in (
-            (1,(170,-140,155),255.,570.),(2,(-150,-155,170),300.,620.),
-            (3,(-1380,0,710),3800.,1800.)):
+            (1,(170,-140,155),430.,650.),(2,(-150,-155,170),500.,710.),
+            (3,(-1380,0,710),5700.,1900.)):
         crystal = existing[f'Crystal_{index:02d}_Cluster']
         label = 'Grotto_CrystalBounce' if index==3 else f'Crystal_{index:02d}_Glow'
         location = crystal.get_actor_location()+V(*offset)
@@ -635,13 +635,18 @@ def crystal_lights():
 
 def crystal_emissive():
     folder = ART.rsplit('/',1)[0]+'/Materials'
-    for role,strength in (('Amethyst',1.58),('Violet',1.52),('Lilac',1.43),('Vein',1.30)):
+    rim_tint = unreal.LinearColor(.76,.14,2.05,1.)
+    growth_data_index = 4
+    for role,strength in (('Amethyst',2.70),('Violet',2.55),('Lilac',2.25),('Vein',1.65)):
         mat = assets.load_asset(folder+'/M_MT_'+role)
         output = unreal.MaterialProperty.MP_EMISSIVE_COLOR
         original = materials.get_material_property_input_node(mat,output)
         assert original,role
-        if original.get_editor_property('desc')=='Mountain crystal glow':
-            continue
+        mat.modify()
+        has_growth_multiplier = original.get_editor_property('desc') == 'Crystal growth emissive multiplier'
+        if has_growth_multiplier:
+            original, = (node for node in materials.get_inputs_for_material_expression(mat,original)
+                         if node.get_editor_property('desc') == 'Mountain crystal glow')
 
         def node(cls,x,y,**properties):
             expression = materials.create_material_expression(mat,cls,x,y)
@@ -649,21 +654,47 @@ def crystal_emissive():
                 expression.set_editor_property(name,value)
             return expression
 
-        core = node(unreal.MaterialExpressionMultiply,-480,-160,const_b=strength)
-        output_name = materials.get_material_property_input_node_output_name(mat,output)
-        assert materials.connect_material_expressions(original,output_name,core,'A')
-        edge = node(unreal.MaterialExpressionFresnel,-930,100,exponent=3.8,base_reflect_fraction=0.)
-        violet = node(unreal.MaterialExpressionConstant3Vector,-930,280,
-                      constant=unreal.LinearColor(.44,.065,1.22,1.))
-        rim = node(unreal.MaterialExpressionMultiply,-480,100)
-        assert materials.connect_material_expressions(edge,'',rim,'A')
-        assert materials.connect_material_expressions(violet,'',rim,'B')
-        combined = node(unreal.MaterialExpressionAdd,-225,-110,desc='Mountain crystal glow')
-        assert materials.connect_material_expressions(core,'',combined,'A')
-        assert materials.connect_material_expressions(rim,'',combined,'B')
-        assert materials.connect_material_property(combined,'',output)
+        if original.get_editor_property('desc') == 'Mountain crystal glow':
+            combined = original
+            core,rim = materials.get_inputs_for_material_expression(mat,original)
+            assert isinstance(core,unreal.MaterialExpressionMultiply) and isinstance(rim,unreal.MaterialExpressionMultiply),role
+            violet, = (expression for expression in materials.get_inputs_for_material_expression(mat,rim)
+                       if isinstance(expression,unreal.MaterialExpressionConstant3Vector))
+            core.modify()
+            violet.modify()
+        else:
+            core = node(unreal.MaterialExpressionMultiply,-480,-160)
+            output_name = materials.get_material_property_input_node_output_name(mat,output)
+            assert materials.connect_material_expressions(original,output_name,core,'A')
+            edge = node(unreal.MaterialExpressionFresnel,-930,100,exponent=3.8,base_reflect_fraction=0.)
+            violet = node(unreal.MaterialExpressionConstant3Vector,-930,280)
+            rim = node(unreal.MaterialExpressionMultiply,-480,100)
+            assert materials.connect_material_expressions(edge,'',rim,'A')
+            assert materials.connect_material_expressions(violet,'',rim,'B')
+            combined = node(unreal.MaterialExpressionAdd,-225,-110,desc='Mountain crystal glow')
+            assert materials.connect_material_expressions(core,'',combined,'A')
+            assert materials.connect_material_expressions(rim,'',combined,'B')
+        core.set_editor_property('const_b',strength)
+        violet.set_editor_property('constant',rim_tint)
+
+        if not has_growth_multiplier:
+            amount = node(unreal.MaterialExpressionScalarParameter,-445,345,parameter_name='Crystal Growth Glow Boost',
+                          default_value=0.,use_custom_primitive_data=True,primitive_data_index=growth_data_index)
+            multiplier = node(unreal.MaterialExpressionAdd,-225,340,const_b=1.)
+            assert materials.connect_material_expressions(amount,'',multiplier,'A')
+            boosted = node(unreal.MaterialExpressionMultiply,20,-105,desc='Crystal growth emissive multiplier')
+            assert materials.connect_material_expressions(combined,'',boosted,'A')
+            assert materials.connect_material_expressions(multiplier,'',boosted,'B')
+            assert materials.connect_material_property(boosted,'',output)
         materials.recompile_material(mat)
         assert assets.save_loaded_asset(mat,False)
+
+    # The intact growths share the crystal materials. Their component gets the extra glow
+    # while the main crystals and shatter debris retain the normal emissive scale.
+    for index in (1,2,3):
+        growths = existing[f'Crystal_{index:02d}_Cluster'].crystal_growths
+        growths.modify()
+        growths.set_default_custom_primitive_data_float(growth_data_index,2.9)
 
 
 def clearing_light_blueprint(collection):
