@@ -37,6 +37,7 @@ struct THEGAME_API FTGSaveSlotInfo
     UPROPERTY(BlueprintReadOnly) bool bLoadable = false;
     UPROPERTY(BlueprintReadOnly) bool bRecoveredBackup = false;
     UPROPERTY(BlueprintReadOnly) FDateTime SavedAt;
+    UPROPERTY(BlueprintReadOnly) FText Location;
     UPROPERTY(BlueprintReadOnly) FText Details;
 };
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTGSaveOperationFinished,bool,bSuccess,FText,Message);

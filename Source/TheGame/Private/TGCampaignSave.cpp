@@ -150,9 +150,10 @@ FTGSaveSlotInfo UTGCampaignSaveSubsystem::GetSlotInfo(FName Id) const
     if(Data)
     {
         Info.SavedAt=Data->SavedAt;
-        const FText Location=Data->MapPackage.EndsWith(TEXT("L_NavigationPlayground"))?NSLOCTEXT("Save","Playground","Випробувальний майданчик"):NSLOCTEXT("Save","World","Відкритий світ");
-        Info.Details=FText::Format(NSLOCTEXT("Save","SlotDetails","{0}\n{1}{2}"),FText::AsDateTime(Data->SavedAt,TEXT("dd.MM.yyyy HH:mm")),Location,
-            bBackup?NSLOCTEXT("Save","Recovered"," — резервна копія"):FText::GetEmpty());
+        Info.Location=Data->MapPackage.EndsWith(TEXT("L_NavigationPlayground"))?NSLOCTEXT("Save","Playground","Випробувальний майданчик"):NSLOCTEXT("Save","World","Відкритий світ");
+        if (bBackup)
+            Info.Location=FText::Format(NSLOCTEXT("Save","BackupLocation","{0} — резервна копія"),Info.Location);
+        Info.Details=FText::Format(NSLOCTEXT("Save","SlotDetailsColumns","{0}\n{1}"),FText::AsDateTime(Data->SavedAt,TEXT("dd.MM.yyyy HH:mm")),Info.Location);
     }
     else Info.Details=Info.bExists?InvalidSave():NSLOCTEXT("Save","Empty","Порожній слот");
     return Info;

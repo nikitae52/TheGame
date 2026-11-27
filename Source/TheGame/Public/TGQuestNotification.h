@@ -23,6 +23,27 @@ public:
     UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<class UTextBlock> Text_Status;
     UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<class UTextBlock> Text_Title;
     UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<class UTextBlock> Text_Detail;
+
+protected:
+    virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
+
+    UPROPERTY(EditDefaultsOnly, Category="Quest Notification|Text") FText ReadyStatus;
+    UPROPERTY(EditDefaultsOnly, Category="Quest Notification|Text") FText CompletedStatus;
+    UPROPERTY(EditDefaultsOnly, Category="Quest Notification|Text") FText TurnInHint;
+    UPROPERTY(EditDefaultsOnly, Category="Quest Notification|Text") FText GoldRewardFormat;
+
+private:
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class USizeBox> NoticeWidth;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class UImage> Image_Frame;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class UImage> Image_Ready;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class UImage> Image_Completed;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class UImage> Image_Coins;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class UHorizontalBox> NoticeBody;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<class UHorizontalBox> DetailRow;
+    float CurrentWidth = 0.f;
+    FVector2D FrameSize = FVector2D::ZeroVector;
+
+    void UpdateTextWrap() const;
 };
 
 /** Non-modal UI owner. Time advances only while the notification is actually shown. */

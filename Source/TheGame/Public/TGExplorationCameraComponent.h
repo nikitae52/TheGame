@@ -72,7 +72,7 @@ public:
     TWeakObjectPtr<AActor> HoveredEnemy;
 
     UFUNCTION(BlueprintPure, Category="Exploration|Interaction")
-    UTGWorldHoverLabel* GetHoverLabel() const { return HoverLabel; }
+    UTGWorldHoverLabel* GetHoverLabel() const { return nullptr; }
 
     UFUNCTION(BlueprintPure, Category="Exploration|Interaction")
     UTGWorldContextMenu* GetContextMenu() const { return ContextMenu; }
@@ -93,6 +93,8 @@ public:
     /** Blueprint owns CreateWidget; this bridge applies the shared input/target lifetime rules. */
     UFUNCTION(BlueprintCallable, Category="Exploration|Context Menu")
     bool ActivateContextMenu(AActor* Target, UTGWorldContextMenu* Widget, FVector2D ScreenPosition);
+
+    void RetargetOrDismissContextMenu();
 
     UFUNCTION(BlueprintCallable, Category="Exploration|Context Menu")
     void ExecuteContextAction();
@@ -171,7 +173,6 @@ private:
     UPROPERTY(Transient) TObjectPtr<USpringArmComponent> CameraBoom;
     UPROPERTY() TObjectPtr<UMaterialInterface> EnemyOutlineMaterial;
     UPROPERTY(Transient) TObjectPtr<UPostProcessComponent> EnemyOutline;
-    UPROPERTY(Transient) TObjectPtr<UTGWorldHoverLabel> HoverLabel;
     UPROPERTY(Transient) TObjectPtr<UTGWorldContextMenu> ContextMenu;
     TWeakObjectPtr<AActor> ContextTarget;
     FTGModalInputState ContextInput;
@@ -202,6 +203,7 @@ private:
     void StopOrbit(bool bRestoreInput);
     AActor* GetActorUnderCursor() const;
     void UpdateWorldHover();
+    void ShowContextMenuForTarget(AActor* Target, FVector2D ScreenPosition);
     void OpenContextMenu(AActor* Target, FVector2D ScreenPosition);
     void HandleContextAction();
     void CloseContextMenuInternal(bool bExecuteAction, bool bImmediate, bool bDialogue = false);
