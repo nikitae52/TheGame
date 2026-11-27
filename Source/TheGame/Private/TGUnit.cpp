@@ -321,7 +321,7 @@ void ATGUnit::Tick(float DeltaTime)
 	
 	if (bIsPreparingToAttack && CachedTarget)
 	{
-		GEngine->AddOnScreenDebugMessage(1, 0.0f, FColor::Yellow, FString::Printf(TEXT("ОЖИДАНИЕ ПОВОРОТА: Мой угол %.1f, Нужный угол %.1f"), GetActorRotation().Yaw, TargetRotation.Yaw));
+		GEngine->AddOnScreenDebugMessage(1, 0.0f, FColor::Yellow, FString::Printf(TEXT("Очікування повороту: поточний кут %.1f, цільовий %.1f"), GetActorRotation().Yaw, TargetRotation.Yaw));
 		// Проверяем: повернулся ли НАШ юнит И повернулся ли ВРАГ?
 		if (IsFacingTargetRotation() && CachedTarget->IsFacingTargetRotation())
 		{
@@ -331,7 +331,7 @@ void ATGUnit::Tick(float DeltaTime)
 			// Запускаем анимацию атаки (Лучник натягивает лук, мечник замахивается)
 			if (AttackMontage && UnitMesh)
 			{
-				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("ШАГ 2: Поворот завершен, Монтаж запущен!"));
+				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Крок 2. Поворот завершено, анімацію почато."));
 				
 				UAnimInstance* AnimInstance = UnitMesh->GetAnimInstance();
 				if (AnimInstance)
@@ -421,7 +421,7 @@ bool ATGUnit::AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType 
 	}
 	else
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("У юнита нет подходящего типа атаки!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Боєць не має відповідного типу атаки."));
 		return false;
 	}
 
@@ -448,7 +448,7 @@ bool ATGUnit::AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType 
 
 void ATGUnit::ApplyCachedDamage()
 {
-    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, TEXT("ШАГ 3: ApplyCachedDamage Вызван из анимации!"));
+    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, TEXT("Крок 3. Анімація застосувала шкоду."));
     
     if (!CachedTarget || CachedTarget->Health <= 0) return;
 
@@ -468,7 +468,7 @@ void ATGUnit::ApplyCachedDamage()
 		if (HitCount == 0)
 		{
 			bIsMiss = true;
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("УХИЛЕННЯ! Промах!"));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("УХИЛЕННЯ! Удар не влучив."));
 		}
 	}
 	*/
@@ -518,7 +518,7 @@ void ATGUnit::ApplyCachedDamage()
        float FinalDamageFloat = BaseDamage * (1.0f - Resistance);
        FinalDamage = FinalDamageFloat > 0.0f ? FMath::Max(1, FMath::RoundToInt(FinalDamageFloat)) : 0;
 
-       if (GEngine && bIsCrit) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FString::Printf(TEXT("КРИТИЧНИЙ УДАР! Нанесено %d урону!"), FinalDamage));
+       if (GEngine && bIsCrit) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FString::Printf(TEXT("КРИТИЧНИЙ УДАР! Завдано %d шкоди."), FinalDamage));
     }
 
     // 3. УНИВЕРСАЛЬНАЯ ЛОГИКА НАНЕСЕНИЯ УРОНА (КОМПОНЕНТНАЯ)
@@ -559,7 +559,7 @@ bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* 
 		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, 
-				FString::Printf(TEXT("Отряд получил %d урона! Погибло бойцов: %d. Отряд уничтожен!"), FinalDamage, KilledSoldiers));
+				FString::Printf(TEXT("Загін отримав %d шкоди. Загинуло бійців: %d. Загін знищено!"), FinalDamage, KilledSoldiers));
 		}
 
 		PlayDeath();
@@ -604,7 +604,7 @@ bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* 
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 3.5f, FColor::Red, 
-			FString::Printf(TEXT("Урон: %d | Погибло: %d | Осталось в отряде: %d (HP верхнего: %d/%d)"), 
+			FString::Printf(TEXT("Шкода: %d | Загинуло: %d | У загоні: %d (здоров’я пораненого: %d/%d)"),
 			FinalDamage, KilledSoldiers, UnitCount, Health, MaxHealth));
 	}
 

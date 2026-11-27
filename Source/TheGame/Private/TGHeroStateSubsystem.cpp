@@ -75,12 +75,12 @@ ETGHeroStateResult UTGHeroStateSubsystem::TryChangeGold(int64 Delta)
     return ETGHeroStateResult::Success;
 }
 
-bool UTGHeroStateSubsystem::TryCollectTreasure(const FString& Key, int64 Gold)
+bool UTGHeroStateSubsystem::TryCollectTreasure(const FString& Key, int64 GoldReward)
 {
-    if (Key.IsEmpty() || Gold <= 0 || IsArmyBattleLocked() || CollectedTreasures.Contains(Key)
-        || State.Gold > MAX_int64-Gold) return false;
+    if (Key.IsEmpty() || GoldReward <= 0 || IsArmyBattleLocked() || CollectedTreasures.Contains(Key)
+        || State.Gold > MAX_int64-GoldReward) return false;
     CollectedTreasures.Add(Key);
-    State.Gold += Gold;
+    State.Gold += GoldReward;
     OnHeroStateChanged.Broadcast();
     return true;
 }

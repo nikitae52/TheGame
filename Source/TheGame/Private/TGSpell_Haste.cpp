@@ -23,11 +23,11 @@ void UTGSpell_Haste::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, ATGHexG
 			// ПЕРЕДАЕМ КЛАСС ЭФФЕКТА! Юнит сам создаст объект и запустит его логику.
 			TargetUnit->ApplyEffect(EffectToApply);
 	       
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, FString::Printf(TEXT("Haste spell applied!")));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, FString::Printf(TEXT("На бійця накладено прискорення!")));
 		}
 		else
 		{
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Error: EffectToApply class is missing!"));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Не вдалося застосувати ефект заклинання."));
 		}
 	}
 }

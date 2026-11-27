@@ -306,7 +306,7 @@ bool UTGClickNavigationComponent::TryAttackEnemy(AActor* Enemy)
     if (!State || State->GetArmy().IsEmpty())
     {
         if (GEngine) GEngine->AddOnScreenDebugMessage(0x54474152, 5.f, FColor::Orange,
-            TEXT("Для нападения нужен хотя бы один отряд. Наймите войска у рекрутера."));
+            TEXT("Щоб напасти, потрібен хоча б один загін. Найміть війська у вербувальника."));
         return false;
     }
     auto* Zone = Target->GetBattleTrigger();

@@ -89,17 +89,21 @@ bool UJRPGPrototypeGameInstance::BeginEncounterWithScenario(FName Id,AActor* Tra
     if(const auto* Saves=GetSubsystem<UTGCampaignSaveSubsystem>();Saves && Saves->IsBusy())return false;
     if(!Traveller||Id.IsNone()||bInBattle||bTransitioning||IsDefeated(Id)||FPlatformTime::Seconds()<EncounterBlockedUntil)return false;
     auto* PC=GetFirstLocalPlayerController();
-    if(!PC||Traveller!=PC->GetPawn()||Traveller->GetWorld()!=GetWorld())return RejectEncounter(TEXT("The travelling hero is not available."));
+    if(!PC||Traveller!=PC->GetPawn()||Traveller->GetWorld()!=GetWorld())return RejectEncounter(TEXT("Герой недоступний."));
     auto* Hero=GetSubsystem<UTGHeroStateSubsystem>();
-    if(!Hero||Hero->GetArmy().IsEmpty())return RejectEncounter(TEXT("Recruit at least one squad before entering battle."));
-    if(!Scenario)return RejectEncounter(TEXT("The encounter has no battle scenario."));
+    if(!Hero||Hero->GetArmy().IsEmpty())return RejectEncounter(TEXT("Найміть хоча б один загін, щоб почати бій."));
+    if(!Scenario)return RejectEncounter(TEXT("Для цієї сутички немає бойового сценарію."));
     FTGBattleRequest Request=Scenario->Battle;
     Request.EncounterId=Id;Request.Allies=Hero->BuildBattleArmy();
     Request.Placement=ETGBattlePlacement::Automatic;Request.bReplaceLevelUnits=true;
     auto* Session=GetSubsystem<UTGBattleSessionSubsystem>();TArray<FString> Errors;
-    if(!Session||!Session->QueueBattle(Request,Errors))return RejectEncounter(FString::Join(Errors,TEXT("; ")));
+    if(!Session||!Session->QueueBattle(Request,Errors))
+    {
+        UE_LOG(LogJRPGPrototype, Warning, TEXT("Battle request rejected: %s"), *FString::Join(Errors,TEXT("; ")));
+        return RejectEncounter(TEXT("Не вдалося підготувати бій. Подробиці в журналі гри."));
+    }
     if(!Hero->LockArmyForBattle(Id))
-    {Session->CancelQueuedBattle();return RejectEncounter(TEXT("The campaign army is already in a battle."));}
+    {Session->CancelQueuedBattle();return RejectEncounter(TEXT("Ваше військо вже в бою."));}
     LastEncounterError.Reset();LastBattleOutcome=ETGCampaignBattleOutcome::None;bCampaignBattle=true;
     ActiveEncounter = Id;
     ReturnMap = FName(*UWorld::RemovePIEPrefix(Traveller->GetWorld()->GetOutermost()->GetName()));
@@ -211,7 +215,7 @@ void UJRPGPrototypeGameInstance::BattleReady()
     {
         auto* Battle=GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>();
         if(!Battle||Battle->State==ETGBattlePreparation::Failed||Battle->State==ETGBattlePreparation::Unmanaged)
-        {AbortCampaignBattle(Battle?FString::Join(Battle->PreparationErrors,TEXT("; ")):TEXT("Battle constructor is missing."));return;}
+        {AbortCampaignBattle(Battle?FString::Join(Battle->PreparationErrors,TEXT("; ")):TEXT("Не вдалося підготувати арену."));return;}
         if(!Battle->IsBattleReady())
         {Battle->OnBattlePrepared.AddUniqueDynamic(this,&ThisClass::HandleBattlePrepared);return;}
         Battle->OnBattlePrepared.RemoveDynamic(this,&ThisClass::HandleBattlePrepared);
@@ -280,7 +284,7 @@ void UJRPGPrototypeGameInstance::AbortCampaignBattle(const FString& Error)
     if(auto* Hero=GetSubsystem<UTGHeroStateSubsystem>())Hero->CancelBattleSnapshot();
     if(auto* Session=GetSubsystem<UTGBattleSessionSubsystem>())Session->CancelQueuedBattle();
     LastBattleOutcome=ETGCampaignBattleOutcome::PreparationFailed;
-    LastEncounterError=Error.IsEmpty()?TEXT("Battle preparation did not finish."):Error;
+    LastEncounterError=Error.IsEmpty()?TEXT("Підготовку до бою перервано."):Error;
     bCampaignBattle=false;EncounterBlockedUntil=FPlatformTime::Seconds()+2.0;
     UE_LOG(LogJRPGPrototype,Error,TEXT("CAMPAIGN_BATTLE_ABORTED %s"),*Error);
     FreezeBattle();Travel(ReturnMap);
@@ -418,7 +422,7 @@ AJRPGWorldEnemy::AJRPGWorldEnemy()
     Label->SetHorizontalAlignment(EHTA_Center);
     Label->SetWorldSize(23);
     Label->SetTextRenderColor(FColor(255, 95, 75));
-    Label->SetText(FText::FromString(TEXT("TRAINING GUARD")));
+    Label->SetText(FText::FromString(TEXT("НАВЧАЛЬНИЙ ВАРТОВИЙ")));
 }
 
 void AJRPGWorldEnemy::BeginPlay()
@@ -467,17 +471,17 @@ TSharedRef<SWidget> UJRPGPrototypeWidget::RebuildWidget()
     };
     const auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>();
     const bool Won = GI && GI->IsDefeated(JRPGPrototype::TrainingEncounter);
-    AddText(bBattle ? TEXT("ТЕСТОВЫЙ БОЙ") : (Won ? TEXT("ПОБЕДА! ВЫ ВЕРНУЛИСЬ В МИР") : TEXT("ПУТЕШЕСТВИЕ")),
+    AddText(bBattle ? TEXT("ТЕСТОВИЙ БІЙ") : (Won ? TEXT("ПЕРЕМОГА! ВИ ПОВЕРНУЛИСЯ У СВІТ") : TEXT("ПОДОРОЖ")),
         20, FLinearColor(0.9f, 0.78f, 0.45f));
-    AddText(bBattle ? TEXT("Тактическая арена. Кнопка завершит бой победой и вернёт вас в мир.") :
-        (Won ? TEXT("Враг побеждён. Позиция сохранена.\nWASD — движение · мышь — камера") :
-        TEXT("WASD — движение · Shift — бег\nПодойдите к красному стражу впереди.")), 15, FLinearColor(0.86f, 0.9f, 0.94f));
+    AddText(bBattle ? TEXT("Тактична арена. Кнопка завершить бій перемогою та поверне вас у світ.") :
+        (Won ? TEXT("Ворога переможено. Позицію збережено.\nWASD — рух · миша — камера") :
+        TEXT("WASD — рух · Shift — біг\nПідійдіть до червоного вартового попереду.")), 15, FLinearColor(0.86f, 0.9f, 0.94f));
     if (bBattle || Won)
     {
         UButton* Button = WidgetTree->ConstructWidget<UButton>();
         Button->SetBackgroundColor(bBattle ? FLinearColor(0.15f, 0.56f, 0.32f) : FLinearColor(0.2f, 0.3f, 0.4f));
         auto* Caption = WidgetTree->ConstructWidget<UTextBlock>();
-        Caption->SetText(FText::FromString(bBattle ? TEXT("АВТОПОБЕДА — ВЕРНУТЬСЯ В МИР") : TEXT("ПОВТОРИТЬ ТЕСТ · НАЖМИТЕ TAB ДЛЯ КУРСОРА")));
+        Caption->SetText(FText::FromString(bBattle ? TEXT("АВТОПЕРЕМОГА — ПОВЕРНУТИСЯ У СВІТ") : TEXT("ПОВТОРИТИ ТЕСТ · ALT ДЛЯ КУРСОРА")));
         auto Font = Caption->GetFont(); Font.Size = bBattle ? 15 : 11; Caption->SetFont(Font);
         Cast<UButtonSlot>(Button->AddChild(Caption))->SetPadding(FMargin(8, 11));
         Stack->AddChildToVerticalBox(Button);

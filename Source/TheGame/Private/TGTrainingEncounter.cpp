@@ -117,8 +117,8 @@ void ATGTrainingEncounter::Tick(float DeltaSeconds)
     if (!bShow) return;
 
     const FText Instructions = IsTopDown(Player)
-        ? NSLOCTEXT("TrainingEncounter", "TopDown", "Натисніть ПКМ на противнику\nй виберіть «Атаковать».")
-        : NSLOCTEXT("TrainingEncounter", "ThirdPerson", "Підійдіть впритул до противника,\nщоб почати бій.");
+        ? NSLOCTEXT("TrainingEncounter", "TopDown", "Натисніть ПКМ на ворогові\nй виберіть «Атакувати».")
+        : NSLOCTEXT("TrainingEncounter", "ThirdPerson", "Підійдіть впритул до ворога,\nщоб почати бій.");
     if (!Instructions.EqualTo(HintInstructions->GetText())) HintInstructions->SetText(Instructions);
     const auto* Army = UTGHeroStateLibrary::GetHeroState(this);
     HintRecruitment->SetVisibility(Army && !Army->GetArmy().IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible);

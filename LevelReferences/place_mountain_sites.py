@@ -256,11 +256,11 @@ types=unreal.TGQuestObjectiveType
 main_quest=data_asset('DA_MT_ClearPatrols',unreal.TGQuestDefinition)
 side_quest=data_asset('DA_MT_BuriedCache',unreal.TGQuestDefinition)
 properties(main_quest,quest_id='MT_ClearPatrols',title='Очищення перевалу',
-    description='Три арканні кристали отруюють перевал. Кожен живиться силою свого вартового загону. Переможіть вартових біля кожного кристала, щоб звільнити ці землі.',
+    description='Знищіть три арканні кристали, що отруюють перевал. Щоб зруйнувати кожен кристал, переможіть загін, який стоїть поруч і охороняє його.',
     main_quest=True,auto_start=True,auto_start_map=world,auto_complete=True,gold_reward=750,
-    objectives=[properties(unreal.TGQuestObjective(),objective_id='DefeatPatrols',text='Знищити кристали й очистити перевал',
+    objectives=[properties(unreal.TGQuestObjective(),objective_id='DefeatPatrols',text='Знищити кристали, перемігши загони біля них',
         type=types.DEFEAT_ENCOUNTER,targets=[target('MT_Patrol_'+suffix,label) for suffix,label in
-        [('A','Кристал на нижній полиці'),('B','Кристал західного кряжа'),('C','Кристал у печері')]])])
+        [('A','Кристал на нижній полиці'),('B','Кристал західного хребта'),('C','Кристал у печері')]])])
 properties(side_quest,quest_id='MT_BuriedCache',title='Схованка за табором',
     description='Від селянина рушайте вузькою бічною стежкою на схід. Розкопайте схованку на галявині в кінці стежки та поверніться до нього.',
     gold_reward=200,objectives=[properties(unreal.TGQuestObjective(),objective_id='DigCache',

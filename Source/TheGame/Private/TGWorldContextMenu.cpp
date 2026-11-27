@@ -25,8 +25,8 @@ void UTGWorldContextMenu::Configure(bool bEnemy, FVector2D InScreenPosition)
 
 FText UTGWorldContextMenu::GetActionText_Implementation() const
 {
-    return bAttackAction ? NSLOCTEXT("Exploration", "ContextAttack", "Атаковать")
-        : NSLOCTEXT("Exploration", "ContextRecruit", "Нанять войска");
+    return bAttackAction ? NSLOCTEXT("Exploration", "ContextAttack", "Атакувати")
+        : NSLOCTEXT("Exploration", "ContextRecruit", "Найняти війська");
 }
 
 TSharedRef<SWidget> UTGWorldContextMenu::RebuildWidget()
@@ -52,8 +52,8 @@ TSharedRef<SWidget> UTGWorldContextMenu::RebuildWidget()
         PopupSlot->SetSize(FVector2D(230, 90));
         auto* Column = WidgetTree->ConstructWidget<UVerticalBox>(); Border->SetContent(Column);
         auto* Title = WidgetTree->ConstructWidget<UTextBlock>();
-        Title->SetText(bAttackAction ? NSLOCTEXT("Exploration", "ContextEnemy", "Противник")
-            : NSLOCTEXT("Exploration", "ContextRecruiter", "Рекрутер"));
+        Title->SetText(bAttackAction ? NSLOCTEXT("Exploration", "ContextEnemy", "Ворог")
+            : NSLOCTEXT("Exploration", "ContextRecruiter", "Вербувальник"));
         auto Font = Title->GetFont(); Font.Size = 13; Title->SetFont(Font);
         Title->SetColorAndOpacity(FSlateColor(FLinearColor(0.7f, 0.7f, 0.72f)));
         Column->AddChildToVerticalBox(Title)->SetPadding(FMargin(8, 3, 8, 8));

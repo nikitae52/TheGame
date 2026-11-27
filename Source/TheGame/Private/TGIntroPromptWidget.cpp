@@ -21,7 +21,7 @@ void UTGIntroPromptWidget::NativeOnInitialized()
     UCanvasPanel* Root=WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(),TEXT("PromptRoot"));
     WidgetTree->RootWidget=Root;
     PromptText=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("IntroPromptText"));
-    PromptText->SetText(NSLOCTEXT("TheGameIntro","PressAnyButtonEnglish","Press Any Button to Continue"));
+    PromptText->SetText(NSLOCTEXT("TheGameIntro","PressAnyButtonEnglish","Натисніть будь-яку клавішу, щоб продовжити"));
     FSlateFontInfo Font(PromptFont,static_cast<float>(FontSize));
     Font.OutlineSettings.OutlineSize=1;
     Font.OutlineSettings.OutlineColor=FLinearColor(.012f,.018f,.026f,.65f);
@@ -50,7 +50,7 @@ void UTGIntroPromptWidget::SetPromptState(float Time,float FadeOpacity,bool bVis
 
 void UTGIntroPromptWidget::ConfigureMenu()
 {
-    PromptText->SetText(NSLOCTEXT("TheGameIntro","MainMenuEnglish","MAIN MENU"));
+    PromptText->SetText(NSLOCTEXT("TheGameIntro","MainMenuEnglish","ГОЛОВНЕ МЕНЮ"));
     UCanvasPanelSlot* TitleSlot=Cast<UCanvasPanelSlot>(PromptText->Slot);
     TitleSlot->SetAnchors(FAnchors(.78f,.32f));
     TitleSlot->SetPosition(FVector2D(0,-55));
@@ -70,6 +70,6 @@ void UTGIntroPromptWidget::ConfigureMenu()
         Slot->SetPosition(FVector2D(0,Y));
         Slot->SetAutoSize(true);
     };
-    AddLabel(TEXT("NewGameLabel"),NSLOCTEXT("TheGameIntro","NewGameEnglish","New Game  -  Enter / A"),0,24);
-    AddLabel(TEXT("QuitGameLabel"),NSLOCTEXT("TheGameIntro","QuitGameEnglish","Quit Game  -  Esc / B"),35,20);
+    AddLabel(TEXT("NewGameLabel"),NSLOCTEXT("TheGameIntro","NewGameEnglish","Нова гра · Enter / A"),0,24);
+    AddLabel(TEXT("QuitGameLabel"),NSLOCTEXT("TheGameIntro","QuitGameEnglish","Вийти з гри · Esc / B"),35,20);
 }

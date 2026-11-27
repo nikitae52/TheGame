@@ -20,12 +20,12 @@ void UTGEffect_Wet::OnApplied_Implementation(ATGUnit* Target)
 		{
 			Target->ActiveEffects[i]->OnRemoved(Target);
 			Target->ActiveEffects.RemoveAt(i);
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, TEXT("Вода потушила огонь на юните!"));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, TEXT("Вода загасила вогонь на бійцеві!"));
 			break;
 		}
 	}
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Blue, FString::Printf(TEXT("%s теперь МОКРЫЙ!"), *Target->GetName()));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Blue, FString::Printf(TEXT("%s тепер МОКРИЙ!"), *Target->GetName()));
 }
 
 void UTGEffect_Wet::OnRemoved_Implementation(ATGUnit* Target)
@@ -33,5 +33,5 @@ void UTGEffect_Wet::OnRemoved_Implementation(ATGUnit* Target)
 	if (!Target) return;
 
 	// В будущем здесь нужно возвращать сопротивление к молнии обратно
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::White, FString::Printf(TEXT("%s высох."), *Target->GetName()));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::White, FString::Printf(TEXT("%s висох."), *Target->GetName()));
 }

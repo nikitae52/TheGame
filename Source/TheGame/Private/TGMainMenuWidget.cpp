@@ -87,10 +87,17 @@ void UTGMainMenuWidget::NativeOnInitialized()
     MenuFont->FontCacheType=EFontCacheType::Runtime;
     FTypefaceEntry Serif(TEXT("Regular"));
     Serif.Font=FFontData(LoadObject<UFontFace>(nullptr,TEXT("/Game/Intro/UI/FantasyMenu/FF_MenuSerif")));
-    MenuFont->GetMutableInternalCompositeFont().DefaultTypeface.Fonts.Add(Serif);
+    FCompositeFont& CompositeFont=MenuFont->GetMutableInternalCompositeFont();
+    CompositeFont.DefaultTypeface.Fonts.Add(Serif);
+    if(UFontFace* UkrainianFace=LoadObject<UFontFace>(nullptr,TEXT("/Game/Intro/UI/Fonts/FF_IntroRoboto")))
+    {
+        FTypefaceEntry Fallback(TEXT("Regular"));
+        Fallback.Font=FFontData(UkrainianFace);
+        CompositeFont.FallbackTypeface.Typeface.Fonts.Add(MoveTemp(Fallback));
+    }
     Root=WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(),TEXT("MenuRoot"));
     WidgetTree->RootWidget=Root;
-    const FText Captions[]={NSLOCTEXT("TheGameMenu","NewGame","NEW GAME"),NSLOCTEXT("TheGameMenu","Continue","CONTINUE"),NSLOCTEXT("TheGameMenu","LoadGame","LOAD GAME"),NSLOCTEXT("TheGameMenu","Settings","SETTINGS"),NSLOCTEXT("TheGameMenu","Quit","QUIT")};
+    const FText Captions[]={NSLOCTEXT("TheGameMenu","NewGame","НОВА ГРА"),NSLOCTEXT("TheGameMenu","Continue","ПРОДОВЖИТИ"),NSLOCTEXT("TheGameMenu","LoadGame","ЗАВАНТАЖИТИ"),NSLOCTEXT("TheGameMenu","Settings","НАЛАШТУВАННЯ"),NSLOCTEXT("TheGameMenu","Quit","ВИЙТИ")};
     UClass* RowClass=LoadClass<UTGFantasyMenuButton>(nullptr,TEXT("/Game/Intro/UI/FantasyMenu/WBP_FantasyMenuButton.WBP_FantasyMenuButton_C"));
     for(int32 I=0;I<5;++I)
     {
@@ -111,7 +118,7 @@ void UTGMainMenuWidget::NativeOnInitialized()
     BackButton=WidgetTree->ConstructWidget<UButton>();
     FButtonStyle BackStyle=Buttons[0]->GetButton()->GetStyle();BackButton->SetStyle(BackStyle);
     BackButton->OnClicked.AddDynamic(this,&ThisClass::CloseDialog);
-    auto* BackText=WidgetTree->ConstructWidget<UTextBlock>();BackText->SetText(NSLOCTEXT("TheGameMenu","Back","BACK"));BackText->SetFont(FSlateFontInfo(MenuFont,24.f));BackText->SetColorAndOpacity(FSlateColor(FLinearColor(1.f,.9f,.68f)));BackButton->AddChild(BackText);
+    auto* BackText=WidgetTree->ConstructWidget<UTextBlock>();BackText->SetText(NSLOCTEXT("TheGameMenu","Back","НАЗАД"));BackText->SetFont(FSlateFontInfo(MenuFont,24.f));BackText->SetColorAndOpacity(FSlateColor(FLinearColor(1.f,.9f,.68f)));BackButton->AddChild(BackText);
     Dialog->AddChildToCanvas(BackButton);Dialog->SetVisibility(ESlateVisibility::Collapsed);
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     UpdateLayout();
@@ -176,7 +183,7 @@ void UTGMainMenuWidget::Activate(int32 Index)
 void UTGMainMenuWidget::ShowDialog(int32 Index)
 {
     bDialogOpen=true;
-    DialogText->SetText(Index==3?NSLOCTEXT("TheGameMenu","SettingsNotice","SETTINGS\n\nSettings are not available yet."):Index==2?NSLOCTEXT("TheGameMenu","LoadNotice","LOAD GAME\n\nNo saved games are available."):NSLOCTEXT("TheGameMenu","ContinueNotice","CONTINUE\n\nNo saved game is available."));
+    DialogText->SetText(Index==3?NSLOCTEXT("TheGameMenu","SettingsNotice","НАЛАШТУВАННЯ\n\nНалаштування ще недоступні."):Index==2?NSLOCTEXT("TheGameMenu","LoadNotice","ЗАВАНТАЖЕННЯ\n\nЗбережень поки немає."):NSLOCTEXT("TheGameMenu","ContinueNotice","ПРОДОВЖИТИ\n\nЗбережень поки немає."));
     for(auto Row:Buttons)Row->SetVisibility(ESlateVisibility::Collapsed);
     Dialog->SetVisibility(ESlateVisibility::SelfHitTestInvisible);FocusSelection();
 }

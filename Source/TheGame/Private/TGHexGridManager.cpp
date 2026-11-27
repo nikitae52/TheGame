@@ -289,7 +289,7 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 	if (GEngine) 
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, 
-			FString::Printf(TEXT("Алгоритм нашел доступных клеток: %d"), Visited.Num()));
+			FString::Printf(TEXT("Доступні клітинки: %d"), Visited.Num()));
 	}
 }
 

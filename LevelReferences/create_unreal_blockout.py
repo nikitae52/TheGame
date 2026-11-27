@@ -157,6 +157,14 @@ navsys=unreal.NavigationSystemV1.get_navigation_system(world)
 assert navsys
 site_script = ROOT/'LevelReferences/place_mountain_sites.py'
 exec(compile(site_script.read_text(encoding='utf-8'),str(site_script),'exec'))
+boundary_script = ROOT/'LevelReferences/place_mountain_boundaries.py'
+boundary_scope = {}
+exec(compile(boundary_script.read_text(encoding='utf-8'),str(boundary_script),'exec'),boundary_scope)
+boundary_scope['place_mountain_boundaries']()
+camp_script = ROOT/'LevelReferences/place_mountain_camp.py'
+camp_scope = {}
+exec(compile(camp_script.read_text(encoding='utf-8'),str(camp_script),'exec'),camp_scope)
+camp_scope['place_mountain_camp'](world)
 navsys.on_navigation_bounds_updated(nav)
 unreal.SystemLibrary.execute_console_command(world,'RebuildNavigation')
 editor.set_level_viewport_camera_info(unreal.Vector(*overview),view)

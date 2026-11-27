@@ -89,7 +89,7 @@ void UTGBattleWorldSubsystem::Fail(const TArray<FString>& Errors)
     for (const FString& Error : Errors)
     {
         UE_LOG(LogTGBattleConstructor, Error, TEXT("%s"), *Error);
-        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 120.f, FColor::Red, TEXT("Battle setup: ") + Error);
+        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 120.f, FColor::Red, TEXT("Не вдалося підготувати бій. Подробиці в журналі гри."));
     }
     OnBattlePrepared.Broadcast(false, PreparationErrors);
 }

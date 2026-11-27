@@ -16,7 +16,7 @@ ATGRecruiter::ATGRecruiter()
     FTGRecruitmentOffer Guard;Guard.UnitId=TEXT("Human_Guard");Guard.UnitPrice=60;
     FTGRecruitmentOffer Peasant;Peasant.UnitId=TEXT("Human_Peasant");Peasant.UnitPrice=25;
     Offers={Archer,Guard,Peasant};
-    DisplayName=NSLOCTEXT("NPC","Recruiter","Рекрутер");
+    DisplayName=NSLOCTEXT("NPC","Recruiter","Вербувальник");
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Highlight(
         TEXT("/Game/Prototype/Interaction/M_NPCHover.M_NPCHover"));
     HoverMaterial = Highlight.Object;

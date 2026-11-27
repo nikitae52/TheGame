@@ -314,9 +314,9 @@ void UTGExplorationHUDSubsystem::RefreshTreasureIndicators()
     {
         DigButton->SetIsEnabled(bCanDigTreasure);
         DigButton->SetRenderOpacity(bCanDigTreasure ? 1.f : bTreasureNearby ? .75f : .4f);
-        DigButton->SetToolTipText(bCanDigTreasure ? NSLOCTEXT("Treasure","Dig","Выкопать клад рядом с героем")
-            : bTreasureNearby ? NSLOCTEXT("Treasure","Nearby","Клад рядом. Подойдите к золотому огоньку.")
-            : NSLOCTEXT("Treasure","NoTreasure","Поблизости нет кладов"));
+        DigButton->SetToolTipText(bCanDigTreasure ? NSLOCTEXT("Treasure","Dig","Розкопати скарб поруч із героєм")
+            : bTreasureNearby ? NSLOCTEXT("Treasure","Nearby","Скарб поруч. Підійдіть до золотого вогника.")
+            : NSLOCTEXT("Treasure","NoTreasure","Поблизу немає скарбів"));
     }
 }
 

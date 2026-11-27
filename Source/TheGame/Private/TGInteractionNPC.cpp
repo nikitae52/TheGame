@@ -20,7 +20,7 @@
 ATGInteractionNPC::ATGInteractionNPC()
 {
     PrimaryActorTick.bCanEverTick=true;
-    DisplayName=NSLOCTEXT("NPC","DefaultName","Собеседник");
+    DisplayName=NSLOCTEXT("NPC","DefaultName","Співрозмовник");
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Highlight(TEXT("/Game/Prototype/Interaction/M_NPCHover.M_NPCHover"));
     HoverMaterial=Highlight.Object;
 }

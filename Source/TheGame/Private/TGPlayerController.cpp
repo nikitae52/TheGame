@@ -313,7 +313,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 			{
 				if (ActiveUnit->CurrentMovementPoints <= 0)
 				{
-					if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, TEXT("ОД закончились. Передача ходу!"));
+					if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, TEXT("Очки дій вичерпано. Хід переходить далі!"));
 					ProcessNextUnitInQueue(); // Передаем ход ТОЛЬКО когда действие полностью завершилось
 					return; 
 				}
@@ -572,7 +572,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 			// Дебаг: координаты теперь будут меняться каждую миллисекунду при движении камеры!
 			if (GEngine) 
 			{
-				GEngine->AddOnScreenDebugMessage(2, 0.0f, FColor::Magenta, FString::Printf(TEXT("C++ ScreenPos: X=%f, Y=%f"), ScreenPosition.X, ScreenPosition.Y));
+				GEngine->AddOnScreenDebugMessage(2, 0.0f, FColor::Magenta, FString::Printf(TEXT("Позиція на екрані: X=%f, Y=%f"), ScreenPosition.X, ScreenPosition.Y));
 			}
 		}
 	}*/
@@ -619,7 +619,7 @@ void ATGPlayerController::HandleHexClick()
 			}
 			else
 			{
-				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Невірна ціль!"));
+				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Недійсна ціль!"));
 			}
 		}
 		return; 
@@ -635,7 +635,7 @@ void ATGPlayerController::HandleHexClick()
 		{
 			if (ActiveUnit->bIsRooted)
 			{
-				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Юніт примерз до льоду і не може рухатись!"));
+				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Боєць примерз до льоду й не може рухатися!"));
 				return; // Прерываем движение!
 			}
 			
@@ -701,7 +701,7 @@ void ATGPlayerController::HandleHexClick()
 
 					if (bTargetHidden)
 					{
-						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Ціль прихована за ядовитим облаком! Лучники її не бачать."));
+						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Ціль прихована за хмарою отрути. Лучники її не бачать."));
 					}
 					else if (ActiveUnit->CurrentMovementPoints >= 1)
 					{
@@ -998,7 +998,7 @@ void ATGPlayerController::StartCastingSpell(FName SpellName)
 		}
 		else
 		{
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Заклинання не знайдено в базі контролера!"));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Заклинання недоступне."));
 		}
 	}
 }

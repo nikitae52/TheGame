@@ -121,5 +121,5 @@ void UTGTreasureFoundWidget::SetGoldReward(int64 Gold)
 {
     GoldReward = Gold;
     if (Text_Reward) Text_Reward->SetText(FText::Format(
-        NSLOCTEXT("Treasure","GoldReward","Найдено золото: {0}"),FText::AsNumber(Gold)));
+        NSLOCTEXT("Treasure","GoldReward","Знайдено золота: {0}"),FText::AsNumber(Gold)));
 }

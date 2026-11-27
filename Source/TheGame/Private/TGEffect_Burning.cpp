@@ -15,7 +15,7 @@ void UTGEffect_Burning::OnApplied_Implementation(ATGUnit* Target)
 	// Обязательно указываем тип урона Fire!
 	Target->ReceiveDamage(FireDamage, EDamageType::Fire, nullptr); 
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, FString::Printf(TEXT("Мгновенный урон от Огня: %d!"), FireDamage));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, FString::Printf(TEXT("Миттєва шкода від вогню: %d!"), FireDamage));
 }
 
 void UTGEffect_Burning::OnTurnStart_Implementation(ATGUnit* Target)
@@ -26,5 +26,5 @@ void UTGEffect_Burning::OnTurnStart_Implementation(ATGUnit* Target)
 	// Обязательно указываем тип урона Fire!
 	Target->ReceiveDamage(FireDamage, EDamageType::Fire, nullptr); 
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, FString::Printf(TEXT("Периодический урон от Огня: %d!"), FireDamage));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, FString::Printf(TEXT("Періодична шкода від вогню: %d!"), FireDamage));
 }
