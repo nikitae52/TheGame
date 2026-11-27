@@ -1,4 +1,6 @@
 #include "TGSaveMenu.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "TGCampaignSave.h"
 #include "TGExplorationHUDSubsystem.h"
 #include "TGExplorationCameraComponent.h"
