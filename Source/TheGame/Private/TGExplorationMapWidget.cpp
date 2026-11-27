@@ -62,7 +62,6 @@ namespace
         {-60,52}, {-44,67}, {-25,74}, {-7,71}, {15,65}, {30,57}, {41.5,59.2}
     };
     const FVector2D CampTrail[] = {{-47,-96}, {-40,-91}, {-25,-94}, {-16,-99}, {-7,-98}, {2,-101}, {9,-106}};
-    const FVector2D LookoutTrail[] = {{47,-26}, {55,-25.5}, {65,-25.5}};
     const FVector2D CaveTrail[] = {{41.5,59.2}, {50,62}, {63,67}, {69,63}, {72,57}, {73,50.7}};
     const FVector2D ReturnTrail[] = {{73,50.7}, {73,46.3}, {68,38}, {65,30}, {54,23}, {48,13}, {46,4}, {35,-4}};
     const FVector2D ForestStands[] = {
@@ -87,6 +86,31 @@ namespace
         }
         Path.Emplace(PassPoint(Waypoints.Last()));
         return Path;
+    }
+
+    const TArray<FVector2f>& MainTrailPath()
+    {
+        static const TArray<FVector2f> Path = TraceTrail(MainTrail);
+        return Path;
+    }
+
+    FVector2D NearestPointOnMainTrail(FVector2D Position)
+    {
+        const auto& Path = MainTrailPath();
+        const FVector2f Point(Position);
+        FVector2f Nearest = Path[0];
+        float DistanceSquared = FVector2f::DistSquared(Point, Nearest);
+        for (int32 Index = 1; Index < Path.Num(); ++Index)
+        {
+            const FVector2f Candidate = FMath::ClosestPointOnSegment2D(Point, Path[Index - 1], Path[Index]);
+            const float CandidateDistance = FVector2f::DistSquared(Point, Candidate);
+            if (CandidateDistance < DistanceSquared)
+            {
+                Nearest = Candidate;
+                DistanceSquared = CandidateDistance;
+            }
+        }
+        return FVector2D(Nearest);
     }
 
     class SMountainPassSchematic final : public SLeafWidget
@@ -144,10 +168,9 @@ namespace
             }
 
             const FLinearColor TrailOutline(.039f, .031f, .026f);
-            Line(Main, TrailOutline, 9.f, 3);
-            Line(Main, Gold, 4.f, 4);
+            Line(MainTrailPath(), TrailOutline, 9.f, 3);
+            Line(MainTrailPath(), Gold, 4.f, 4);
             Line(Camp, WaypointColor, 2.5f, 4);
-            Line(Lookout, WaypointColor, 2.5f, 4);
             Line(Return, WaypointColor, 2.5f, 4);
             FSlateDrawElement::MakeDashedLines(Out, Layer + 4, Paint, TArray<FVector2f>(Cave),
                 ESlateDrawEffect::None, CaveColor, 3.5f, 7.f);
@@ -162,9 +185,7 @@ namespace
         }
 
     private:
-        const TArray<FVector2f> Main = TraceTrail(MainTrail);
         const TArray<FVector2f> Camp = TraceTrail(CampTrail);
-        const TArray<FVector2f> Lookout = TraceTrail(LookoutTrail);
         const TArray<FVector2f> Cave = TraceTrail(CaveTrail);
         const TArray<FVector2f> Return = TraceTrail(ReturnTrail);
         TArray<TArray<FVector2f>> Contours;
@@ -393,6 +414,8 @@ bool UTGExplorationMapWidget::InitializeMap()
     const FText HeroSymbol = FText::FromString(TEXT("↑"));
     const FText CampSymbol = FText::FromString(TEXT("■"));
     const FText CrystalSymbol = FText::FromString(TEXT("◆"));
+    static const FName FirstPatrol(TEXT("MT_Patrol_A"));
+    static const FName SecondPatrol(TEXT("MT_Patrol_B"));
     bool bIntact = false;
     bool bCleared = false;
     for (const auto* Camp : Camps)
@@ -409,7 +432,10 @@ bool UTGExplorationMapWidget::InitializeMap()
         Marker->SetToolTipText(Crystal->bShattered
             ? NSLOCTEXT("ExplorationMap", "ClearedCrystalHint", "Кристал зруйновано.")
             : NSLOCTEXT("ExplorationMap", "CrystalObjectiveHint", "Кристал\nЗнищіть кристал, перемігши його охорону."));
-        auto* CrystalSlot = Place(MapCanvas, Marker, ProjectToMap(Crystal->GetActorLocation()), FVector2D(46, 46));
+        FVector2D MarkerPosition = ProjectToMap(Crystal->GetActorLocation());
+        if (bMountainPass && (Crystal->GuardianId == FirstPatrol || Crystal->GuardianId == SecondPatrol))
+            MarkerPosition = NearestPointOnMainTrail(MarkerPosition);
+        auto* CrystalSlot = Place(MapCanvas, Marker, MarkerPosition, FVector2D(46, 46));
         CrystalSlot->SetAlignment(FVector2D(.5, .5));
     }
     auto* HeroArrow = WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), TEXT("MapHeroArrow"));
