@@ -29,5 +29,5 @@ void UTGSpell_Oil::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, ATGHexGri
 		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Oil, 3, EmptyEffects);
 	}
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Yellow, TEXT("Розлито мастило!"));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Yellow, NSLOCTEXT("CombatFeedback", "OilSpilled", "Розлито мастило!").ToString());
 }

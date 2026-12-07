@@ -31,7 +31,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTGMainMenuWidget> MenuWidget;
     double StartTime = 0;
     float FadeStart = -1;
-    bool bMenu = false, bOpened = false, bCaptured = false, bTested = false;
+    FTimerHandle TravelTimer;
+    bool bMenu = false, bCaptured = false, bTested = false;
     int32 ReviewFrame = 0;
     int32 RecordingFrame = 0;
     bool bTextFadeCaptured = false;

@@ -9,6 +9,7 @@ class UMeshComponent;
 class UCapsuleComponent;
 class USphereComponent;
 class APlayerController;
+class UTGBattleScenario;
 
 /** Marks an exploration enemy as a cursor target; preserves its original rendering state. */
 UCLASS(ClassGroup=(Interaction), meta=(BlueprintSpawnableComponent))
@@ -21,7 +22,11 @@ public:
     USphereComponent* GetBattleTrigger() const;
     FName GetEncounterId() const;
     bool CanBeAttacked() const;
+    UFUNCTION(BlueprintCallable, Category="Encounter")
     bool TryStartBattle(APlayerController* PlayerController);
+
+    UPROPERTY(EditAnywhere, Category="Encounter")
+    TObjectPtr<UTGBattleScenario> BattleScenario;
 
     UPROPERTY(BlueprintReadOnly, Category="Interaction") bool bHighlighted = false;
 

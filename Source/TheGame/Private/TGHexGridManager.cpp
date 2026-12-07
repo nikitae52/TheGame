@@ -257,11 +257,7 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 				// Если клетка проходима и мы её еще не посещали
 				if (bIsTileWalkable)
 				{
-					// Замени старую строку на эту (в ShowWalkableHexes и в FindPath)
-					int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil || 
-				  HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil ||
-				  HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil_Fire) ? 2 : 1;
-					int32 NewDist = CurrentDist + MoveCost;
+					const int32 NewDist = CurrentDist + GetTileMoveCost(NeighborIndex);
 
 					// Если нам хватает ОД, И (мы тут еще не были ИЛИ нашли путь дешевле)
 					if (NewDist <= Range && (!Visited.Contains(NeighborIndex) || NewDist < Visited[NeighborIndex]))
@@ -289,7 +285,7 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 	if (GEngine) 
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, 
-			FString::Printf(TEXT("Алгоритм нашел доступных клеток: %d"), Visited.Num()));
+			FText::Format(NSLOCTEXT("CombatFeedback", "WalkableTiles", "Доступні клітинки: {0}"), Visited.Num()).ToString());
 	}
 }
 
@@ -569,6 +565,24 @@ void ATGHexGridManager::DrawPath(const TArray<int32>& Path, int32 StartIndex)
 	}
 }
 
+int32 ATGHexGridManager::GetSurfaceMoveCost(EHexSurfaceType SurfaceType)
+{
+	switch (SurfaceType)
+	{
+	case EHexSurfaceType::Oil:
+	case EHexSurfaceType::PoisonOil:
+	case EHexSurfaceType::PoisonOil_Fire:
+		return 2;
+	default:
+		return 1;
+	}
+}
+
+int32 ATGHexGridManager::GetTileMoveCost(int32 TileIndex) const
+{
+	return HexGridData.IsValidIndex(TileIndex) ? GetSurfaceMoveCost(HexGridData[TileIndex].SurfaceType) : 0;
+}
+
 TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 {
 	TArray<int32> Path;
@@ -637,9 +651,7 @@ TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 				bool bWalkable = HexGridData[NeighborIndex].bIsWalkable && (HexGridData[NeighborIndex].OccupyingUnit == nullptr);
 				if (!bWalkable) continue; // Ігноруємо каміння та інших юнітів
 
-				// Замени старую строку на эту (в ShowWalkableHexes и в FindPath)
-				int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil || HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil) ? 2 : 1;
-				int32 TentativeGScore = GScore[Current] + MoveCost;
+				const int32 TentativeGScore = GScore[Current] + GetTileMoveCost(NeighborIndex);
 
 				if (!GScore.Contains(NeighborIndex) || TentativeGScore < GScore[NeighborIndex])
 				{
@@ -688,24 +700,22 @@ void ATGHexGridManager::SpawnHexDecal(int32 HexIndex, TArray<UDecalComponent*>& 
 {
 	if (HexIndex < 0 || HexIndex >= HexGridData.Num() || !DecalMat) return;
 
-	FHexTileData& Tile = HexGridData[HexIndex];
+	DecalArray.Add(CreateHexDecal(HexGridData[HexIndex].WorldLocation, DecalMat));
+}
 
-	UDecalComponent* NewDecal = NewObject<UDecalComponent>(this);
-	NewDecal->SetDecalMaterial(DecalMat);
-	
-	// DecalSize использует полурасширения (Half-Extents).
-	// X = Глубина проекции (200 хватит на любые холмы)
-	// Y и Z = Размер квадрата проекции (HexSize идеально покрывает шестиугольник)
-	NewDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
-
-	// Направляем проектор строго вниз в землю (Pitch = -90)
-	// Доворачиваем Yaw на 30 градусов, чтобы углы гекса совпали с математикой
-	NewDecal->SetWorldLocationAndRotation(Tile.WorldLocation, FRotator(-90.0f, 30.0f, 0.0f));
-	
-	NewDecal->RegisterComponent();
-	NewDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
-	
-	DecalArray.Add(NewDecal);
+UDecalComponent* ATGHexGridManager::CreateHexDecal(const FVector& WorldLocation, UMaterialInterface* Material)
+{
+	UDecalComponent* Decal = NewObject<UDecalComponent>(this);
+	Decal->SetupAttachment(RootComponent);
+	Decal->SetDecalMaterial(Material);
+	// The mask has tips along V (projector Y), matching the grid's local Y axis.
+	// Project vertically, like the ground traces used for the outline.
+	const FVector Scale = GetActorScale3D().GetAbs();
+	Decal->SetAbsolute(false, false, true);
+	Decal->DecalSize = FVector(200.0f, HexSize * Scale.Y, HexSize * Scale.X);
+	Decal->RegisterComponent();
+	Decal->SetWorldLocationAndRotation(WorldLocation, FRotator(-90.0f, GetActorRotation().Yaw, 0.0f));
+	return Decal;
 }
 // Найди функцию SetHexSurface и добавь туда работу с ActiveSurfaceActors
 
@@ -834,19 +844,8 @@ void ATGHexGridManager::FreezeWaterToIce(int32 HexIndex, int32 IceDuration)
 	// 2. Спавним плоскую Декаль льда (поверх лужи)
 	if (SurfaceMaterials.Contains(EHexSurfaceType::Ice) && SurfaceMaterials[EHexSurfaceType::Ice] != nullptr)
 	{
-		UDecalComponent* IceDecal = NewObject<UDecalComponent>(this);
-		IceDecal->SetDecalMaterial(SurfaceMaterials[EHexSurfaceType::Ice]);
-		IceDecal->DecalSize = FVector(200.0f, HexSize, HexSize);
-		
-		// Чуть-чуть приподнимаем декаль льда (Z + 1.0f), чтобы она рисовалась поверх лужи
-		FVector IceLocation = HexGridData[HexIndex].WorldLocation + FVector(0.0f, 0.0f, 1.0f);
-		IceDecal->SetWorldLocationAndRotation(IceLocation, FRotator(-90.0f, 30.0f, 0.0f));
-		
-		IceDecal->RegisterComponent();
-		IceDecal->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
-		
-		// Добавляем декаль в список (чтобы она удалилась, когда вода высохнет)
-		SurfaceDecals.Add(HexIndex, IceDecal);
+		const FVector IceLocation = HexGridData[HexIndex].WorldLocation + FVector::UpVector;
+		SurfaceDecals.Add(HexIndex, CreateHexDecal(IceLocation, SurfaceMaterials[EHexSurfaceType::Ice]));
 	}
 
 	// 3. Спавним Ниагару льда (если есть)

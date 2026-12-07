@@ -68,7 +68,7 @@ def _sf_tick(dt):
         cam=pc.get_component_by_class(unreal.TGExplorationCameraComponent)
         for enemy in unreal.GameplayStatics.get_all_actors_of_class(w,_sf_enemy):enemy.character_movement.disable_movement()
         if phase=='fresh':
-            _sf_check('fresh_gameinstance_defaults',s.get_gold()==2500 and len(s.get_army())==0 and len(unreal.GameplayStatics.get_all_actors_of_class(w,_sf_enemy))==4)
+            _sf_check('fresh_gameinstance_defaults',s.get_gold()==2500 and len(s.get_army())==1 and s.get_unit_count('Human_Peasant')==1 and len(unreal.GameplayStatics.get_all_actors_of_class(w,_sf_enemy))==4)
             _sf_phase('quick_loading');p.quick_load();_sf_check('quickload_handler_started',save.is_busy())
         elif phase=='quick_loading' and not save.is_busy():
             _sf_validate('fresh_disk_restore',s,q,gi,hero,cam)
@@ -83,7 +83,7 @@ def _sf_tick(dt):
             _sf_validate('main_load_restore',s,q,gi,hero,cam)
             _sf_phase('to_new');p.open_menu(False);_sf_click(p.get_menu(),'Btn_MainMenu');_sf_click(p.get_menu(),'Btn_Confirm')
         elif phase=='new_game':
-            _sf_check('new_game_hero_reset',s.get_gold()==2500 and len(s.get_army())==0)
+            _sf_check('new_game_hero_reset',s.get_gold()==2500 and len(s.get_army())==1 and s.get_unit_count('Human_Peasant')==1)
             _sf_check('new_game_enemies_reset',len(unreal.GameplayStatics.get_all_actors_of_class(w,_sf_enemy))==4)
             _sf_check('new_game_quests_reset',q.get_quest_status('ClearPatrols')==unreal.TGQuestStatus.ACTIVE and q.get_quest_status('VillagerTreasure')==unreal.TGQuestStatus.AVAILABLE)
             _sf_check('new_game_loot_reset',all(not t.is_collected() for t in unreal.GameplayStatics.get_all_actors_of_class(w,unreal.TGBuriedTreasure)))

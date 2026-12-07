@@ -2,6 +2,8 @@
 #include "TGIntroScreen.h"
 #include "TGCampaignSave.h"
 #include "TGSaveMenu.h"
+#include "TGSettingsWidget.h"
+#include "TGSettingsText.h"
 #include "Blueprint/WidgetTree.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/Button.h"
@@ -87,15 +89,21 @@ void UTGMainMenuWidget::NativeOnInitialized()
     MenuFont->FontCacheType=EFontCacheType::Runtime;
     FTypefaceEntry Serif(TEXT("Regular"));
     Serif.Font=FFontData(LoadObject<UFontFace>(nullptr,TEXT("/Game/Intro/UI/FantasyMenu/FF_MenuSerif")));
-    MenuFont->GetMutableInternalCompositeFont().DefaultTypeface.Fonts.Add(Serif);
+    FCompositeFont& CompositeFont=MenuFont->GetMutableInternalCompositeFont();
+    CompositeFont.DefaultTypeface.Fonts.Add(Serif);
+    if(UFontFace* UkrainianFace=LoadObject<UFontFace>(nullptr,TEXT("/Game/Intro/UI/Fonts/FF_IntroRoboto")))
+    {
+        FTypefaceEntry Fallback(TEXT("Regular"));
+        Fallback.Font=FFontData(UkrainianFace);
+        CompositeFont.FallbackTypeface.Typeface.Fonts.Add(MoveTemp(Fallback));
+    }
     Root=WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(),TEXT("MenuRoot"));
     WidgetTree->RootWidget=Root;
-    const FText Captions[]={NSLOCTEXT("TheGameMenu","NewGame","NEW GAME"),NSLOCTEXT("TheGameMenu","Continue","CONTINUE"),NSLOCTEXT("TheGameMenu","LoadGame","LOAD GAME"),NSLOCTEXT("TheGameMenu","Settings","SETTINGS"),NSLOCTEXT("TheGameMenu","Quit","QUIT")};
     UClass* RowClass=LoadClass<UTGFantasyMenuButton>(nullptr,TEXT("/Game/Intro/UI/FantasyMenu/WBP_FantasyMenuButton.WBP_FantasyMenuButton_C"));
     for(int32 I=0;I<5;++I)
     {
         auto* Row=CreateWidget<UTGFantasyMenuButton>(GetOwningPlayer(),RowClass?RowClass:UTGFantasyMenuButton::StaticClass());
-        Row->Configure(this,I,Captions[I],MenuFont);
+        Row->Configure(this,I,TGSettingsText::MainMenuCaption(I),MenuFont);
         Root->AddChildToCanvas(Row);Buttons.Add(Row);
     }
     for(int32 I=0;I<5;++I)
@@ -111,7 +119,7 @@ void UTGMainMenuWidget::NativeOnInitialized()
     BackButton=WidgetTree->ConstructWidget<UButton>();
     FButtonStyle BackStyle=Buttons[0]->GetButton()->GetStyle();BackButton->SetStyle(BackStyle);
     BackButton->OnClicked.AddDynamic(this,&ThisClass::CloseDialog);
-    auto* BackText=WidgetTree->ConstructWidget<UTextBlock>();BackText->SetText(NSLOCTEXT("TheGameMenu","Back","BACK"));BackText->SetFont(FSlateFontInfo(MenuFont,24.f));BackText->SetColorAndOpacity(FSlateColor(FLinearColor(1.f,.9f,.68f)));BackButton->AddChild(BackText);
+    auto* BackText=WidgetTree->ConstructWidget<UTextBlock>();BackText->SetText(NSLOCTEXT("TheGameMenu","Back","НАЗАД"));BackText->SetFont(FSlateFontInfo(MenuFont,24.f));BackText->SetColorAndOpacity(FSlateColor(FLinearColor(1.f,.9f,.68f)));BackButton->AddChild(BackText);
     Dialog->AddChildToCanvas(BackButton);Dialog->SetVisibility(ESlateVisibility::Collapsed);
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     UpdateLayout();
@@ -143,12 +151,22 @@ void UTGMainMenuWidget::NativeTick(const FGeometry& Geometry,float DeltaTime)
 {
     Super::NativeTick(Geometry,DeltaTime);UpdateLayout();
     if(!bInitialFocus){bInitialFocus=true;FocusSelection();}
-    if(!bDialogOpen)for(int32 I=0;I<Buttons.Num();++I)if(Buttons[I]->GetButton()->HasKeyboardFocus() && I!=SelectedIndex)Select(I,false);
+    if(!IsDialogOpen())for(int32 I=0;I<Buttons.Num();++I)if(Buttons[I]->GetButton()->HasKeyboardFocus() && I!=SelectedIndex)Select(I,false);
     TickReview(DeltaTime);
+}
+
+void UTGMainMenuWidget::NativeDestruct()
+{
+    if (SettingsMenu)
+    {
+        SettingsMenu->RemoveFromParent();
+        SettingsMenu = nullptr;
+    }
+    Super::NativeDestruct();
 }
 void UTGMainMenuWidget::Select(int32 Index,bool bFocus)
 {
-    if(bDialogOpen)return;
+    if(IsDialogOpen())return;
     SelectedIndex=(Index+5)%5;
     for(int32 I=0;I<Buttons.Num();++I)Buttons[I]->SetSelected(I==SelectedIndex);
     if(bFocus)FocusSelection();
@@ -156,10 +174,16 @@ void UTGMainMenuWidget::Select(int32 Index,bool bFocus)
 }
 void UTGMainMenuWidget::FocusSelection()
 {
+    if (SettingsMenu)
+    {
+        SettingsMenu->FocusControls();
+        return;
+    }
     if(bDialogOpen)BackButton->SetKeyboardFocus();else if(Buttons.IsValidIndex(SelectedIndex))Buttons[SelectedIndex]->GetButton()->SetKeyboardFocus();
 }
 void UTGMainMenuWidget::Activate(int32 Index)
 {
+    if (SettingsMenu) return;
     if(const auto* Saves=GetGameInstance()->GetSubsystem<UTGCampaignSaveSubsystem>();Saves && Saves->IsBusy())return;
     if(bDialogOpen){CloseDialog();return;}
     UE_LOG(LogTemp,Display,TEXT("FANTASY_MENU: action=%d"),Index);
@@ -170,13 +194,14 @@ void UTGMainMenuWidget::Activate(int32 Index)
         if(!Saves || !Saves->ContinueLatest()){ShowDialog(Index);if(Saves)DialogText->SetText(Saves->GetLastMessage());}
     }
     else if(Index==2)UTGSaveMenuLibrary::OpenSaveLoadMenu(GetOwningPlayer(),true);
+    else if(Index==3)OpenSettings();
     else if(Index==4)UKismetSystemLibrary::QuitGame(this,GetOwningPlayer(),EQuitPreference::Quit,false);
     else ShowDialog(Index);
 }
 void UTGMainMenuWidget::ShowDialog(int32 Index)
 {
     bDialogOpen=true;
-    DialogText->SetText(Index==3?NSLOCTEXT("TheGameMenu","SettingsNotice","SETTINGS\n\nSettings are not available yet."):Index==2?NSLOCTEXT("TheGameMenu","LoadNotice","LOAD GAME\n\nNo saved games are available."):NSLOCTEXT("TheGameMenu","ContinueNotice","CONTINUE\n\nNo saved game is available."));
+    DialogText->SetText(Index==2?NSLOCTEXT("TheGameMenu","LoadNotice","ЗАВАНТАЖЕННЯ\n\nЗбережень поки немає."):NSLOCTEXT("TheGameMenu","ContinueNotice","ПРОДОВЖИТИ\n\nЗбережень поки немає."));
     for(auto Row:Buttons)Row->SetVisibility(ESlateVisibility::Collapsed);
     Dialog->SetVisibility(ESlateVisibility::SelfHitTestInvisible);FocusSelection();
 }
@@ -186,8 +211,48 @@ void UTGMainMenuWidget::CloseDialog()
     for(auto Row:Buttons)Row->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     FocusSelection();
 }
+
+void UTGMainMenuWidget::OpenSettings()
+{
+    Select(3, false);
+    SettingsMenu = CreateWidget<UTGSettingsWidget>(GetOwningPlayer());
+    if (!SettingsMenu || !SettingsMenu->AddToPlayerScreen(15001))
+    {
+        SettingsMenu = nullptr;
+        return;
+    }
+    SettingsMenu->OnClosed.BindUObject(this, &ThisClass::CloseSettings);
+    for (UTGFantasyMenuButton* Row : Buttons)
+    {
+        Row->SetVisibility(ESlateVisibility::Collapsed);
+    }
+    SettingsMenu->FocusControls();
+}
+
+void UTGMainMenuWidget::CloseSettings()
+{
+    if (SettingsMenu)
+    {
+        SettingsMenu->RemoveFromParent();
+        SettingsMenu = nullptr;
+    }
+    for (UTGFantasyMenuButton* Row : Buttons)
+    {
+        Row->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+    }
+    FocusSelection();
+}
+
 bool UTGMainMenuWidget::HandleKey(FKey Key)
 {
+    if (SettingsMenu)
+    {
+        if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right)
+        {
+            CloseSettings();
+        }
+        return true;
+    }
     if(Key==EKeys::Escape || Key==EKeys::Gamepad_FaceButton_Right){if(bDialogOpen)CloseDialog();return true;}
     if(Key==EKeys::Up || Key==EKeys::W || Key==EKeys::Gamepad_DPad_Up || Key==EKeys::Gamepad_LeftStick_Up){if(!bDialogOpen)Select(SelectedIndex-1);return true;}
     if(Key==EKeys::Down || Key==EKeys::S || Key==EKeys::Tab || Key==EKeys::Gamepad_DPad_Down || Key==EKeys::Gamepad_LeftStick_Down){if(!bDialogOpen)Select(SelectedIndex+1);return true;}
@@ -211,7 +276,7 @@ void UTGMainMenuWidget::TickReview(float DeltaTime)
     FString Directory=FPaths::ProjectSavedDir()/TEXT("FantasyMenu/Review");
     FParse::Value(FCommandLine::Get(),TEXT("FantasyMenuCaptureDir="),Directory);
     auto Capture=[&](const TCHAR* Name){FScreenshotRequest::RequestScreenshot(Directory/FString(Name)+TEXT(".png"),true,false);};
-    auto Check=[&](bool OK,const TCHAR* Name){bReviewPassed &= OK;UE_LOG(LogTemp,Display,TEXT("FANTASY_TEST: %s=%d selected=%d dialog=%d"),Name,OK,SelectedIndex,bDialogOpen);};
+    auto Check=[&](bool OK,const TCHAR* Name){bReviewPassed &= OK;UE_LOG(LogTemp,Display,TEXT("FANTASY_TEST: %s=%d selected=%d dialog=%d"),Name,OK,SelectedIndex,IsDialogOpen());};
     const bool Mouse=Mode==TEXT("Mouse");
     const bool Pad=Mode==TEXT("Gamepad");
     auto Key=[&](FKey Value){FSlateApplication::Get().ProcessKeyDownEvent(FKeyEvent(Value,FModifierKeysState(),0,false,0,0));FSlateApplication::Get().ProcessKeyUpEvent(FKeyEvent(Value,FModifierKeysState(),0,false,0,0));};
@@ -223,7 +288,19 @@ void UTGMainMenuWidget::TickReview(float DeltaTime)
     };
     auto Choose=[&](int32 I){if(Mouse)Pointer(Buttons[I]->GetButton(),0);else Key(Pad?EKeys::Gamepad_DPad_Down:EKeys::Down);};
     auto Click=[&](UButton* Target){if(Mouse){Pointer(Target,1);Pointer(Target,2);}else Key(Pad?EKeys::Gamepad_FaceButton_Bottom:EKeys::Enter);};
-    auto Back=[&](){if(Mouse){Pointer(BackButton,1);Pointer(BackButton,2);}else Key(Pad?EKeys::Gamepad_FaceButton_Right:EKeys::Escape);};
+    auto Back=[&]()
+    {
+        if(Mouse)
+        {
+            UWidget* Target=SettingsMenu ? SettingsMenu->GetWidgetFromName(TEXT("CloseSettings")) : BackButton.Get();
+            if (const auto* Saves = UTGSaveMenuLibrary::GetPresenter(GetOwningPlayer()); Saves && Saves->GetMenu())
+            {
+                Target = Saves->GetMenu()->Btn_Close;
+            }
+            Pointer(Target,1);Pointer(Target,2);
+        }
+        else Key(Pad?EKeys::Gamepad_FaceButton_Right:EKeys::Escape);
+    };
     if(Mode==TEXT("NewGame") && ReviewStep==1){++ReviewStep;Key(EKeys::Enter);return;}
     if(Mode==TEXT("NewGame") && ReviewStep>1)return;
     switch(ReviewStep++)
@@ -235,13 +312,19 @@ void UTGMainMenuWidget::TickReview(float DeltaTime)
     case 4:Back();break;
     case 5:Check(!bDialogOpen,TEXT("back"));Choose(2);break;
     case 6:Check(SelectedIndex==2,TEXT("load_selected"));Click(Buttons[2]->GetButton());break;
-    case 7:Check(bDialogOpen,TEXT("load_notice"));Capture(TEXT("04_load_notice"));break;
+    case 7:
+    {
+        const auto* Saves = UTGSaveMenuLibrary::GetPresenter(GetOwningPlayer());
+        Check(Saves && Saves->IsLoadOnly(), TEXT("load_menu"));
+        Capture(TEXT("04_load_menu"));
+        break;
+    }
     case 8:Back();break;
     case 9:Choose(3);break;
     case 10:Check(SelectedIndex==3,TEXT("settings_selected"));if(Mouse)Pointer(Buttons[3]->GetButton(),1);else Click(Buttons[3]->GetButton());break;
-    case 11:if(Mouse){Capture(TEXT("05_pressed"));}else{Check(bDialogOpen,TEXT("settings_notice"));Capture(TEXT("05_settings_notice"));}break;
+    case 11:if(Mouse){Capture(TEXT("05_pressed"));}else{Check(SettingsMenu!=nullptr,TEXT("settings_open"));Capture(TEXT("05_settings"));}break;
     case 12:if(Mouse)Pointer(Buttons[3]->GetButton(),2);else Back();break;
-    case 13:if(Mouse){Check(bDialogOpen,TEXT("settings_notice"));Capture(TEXT("06_settings_notice"));}else Choose(4);break;
+    case 13:if(Mouse){Check(SettingsMenu!=nullptr,TEXT("settings_open"));Capture(TEXT("06_settings"));}else Choose(4);break;
     case 14:if(Mouse)Back();break;
     case 15:if(Mouse)Choose(4);break;
     case 16:Check(SelectedIndex==4&&!bDialogOpen,TEXT("quit_selected"));Capture(TEXT("07_quit_selected"));break;

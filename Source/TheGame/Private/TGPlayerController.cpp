@@ -1,6 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 #include "TGPlayerController.h"
+#include "TGBattleCameraComponent.h"
 #include "Battle/TGBattleWorldSubsystem.h"
+#include "JRPGPrototype.h"
 #include "Kismet/GameplayStatics.h"
 #include "TGUnit.h"
 #include "TGHexGridManager.h"
@@ -15,6 +17,23 @@
 ATGPlayerController::ATGPlayerController()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	BattleCamera = CreateDefaultSubobject<UTGBattleCameraComponent>(TEXT("BattleCamera"));
+}
+
+bool ATGPlayerController::InputKey(const FInputKeyEventArgs& Params)
+{
+	return (IsLocalController() && BattleCamera->HandleInput(*this, Params)) || Super::InputKey(Params);
+}
+
+void ATGPlayerController::FlushPressedKeys()
+{
+	CancelBattleCameraInput();
+	Super::FlushPressedKeys();
+}
+
+void ATGPlayerController::CancelBattleCameraInput()
+{
+	if (BattleCamera) BattleCamera->ClearInput(*this);
 }
 
 void ATGPlayerController::BeginPlay()
@@ -37,7 +56,7 @@ void ATGPlayerController::BeginPlay()
 void ATGPlayerController::StartNewRound()
 {
 	if (const auto* BattleSetup = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>(); BattleSetup && BattleSetup->IsManagedBattle() && !BattleSetup->IsBattleReady()) return;
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, TEXT("=== ПОЧАТОК НОВОГО РАУНДУ ==="));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, NSLOCTEXT("CombatFeedback", "RoundStart", "=== ПОЧАТОК НОВОГО РАУНДУ ===").ToString());
 	
 	CurrentRound++;
 	PlayRoundNotification(CurrentRound);
@@ -50,7 +69,7 @@ void ATGPlayerController::StartNewRound()
 		
 		if (AllGrids.Num() > 1 && GEngine)
 		{
-			GEngine->AddOnScreenDebugMessage(-1, 20.0f, FColor::Red, TEXT("КРИТИЧНА ПОМИЛКА: На рівні більше однієї сітки! Видаліть зайві копії."));
+			GEngine->AddOnScreenDebugMessage(-1, 20.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "DuplicateGrids", "КРИТИЧНА ПОМИЛКА: На рівні більше однієї сітки! Видаліть зайві копії.").ToString());
 		}
 		if (AllGrids.Num() > 0) CurrentGrid = Cast<ATGHexGridManager>(AllGrids[0]);
 	}
@@ -97,7 +116,7 @@ void ATGPlayerController::StartNewRound()
 				}
 				else if (GEngine)
 				{
-					GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("ПОМИЛКА: Юніт %s висить у повітрі і не знайшов під собою гекса!"), *Unit->GetName()));
+					GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FText::Format(NSLOCTEXT("CombatFeedback", "UnitNotOnGrid", "ПОМИЛКА: Юніт {0} висить у повітрі і не знайшов під собою гекса!"), FText::AsCultureInvariant(Unit->GetName())).ToString());
 				}
 			}
 			// ==============================================================
@@ -106,6 +125,7 @@ void ATGPlayerController::StartNewRound()
 			else if (Unit->TeamID == 1) EnemyCount++;
 
 			Unit->InitiativeRoll = FMath::RandRange(0, 1000);
+			Unit->CurrentRetaliations = Unit->MaxRetaliations;
 			Unit->bHasWaited = false; 
 			GlobalTurnQueue.Add(Unit);
 		}
@@ -113,13 +133,13 @@ void ATGPlayerController::StartNewRound()
 
 	if (PlayerCount == 0)
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули."));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "Defeat", "ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули.").ToString());
 		ActiveUnit = nullptr;
 		return; 
 	}
 	if (EnemyCount == 0)
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Green, TEXT("ПЕРЕМОГА! Всі вороги знищені."));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Green, NSLOCTEXT("CombatFeedback", "Victory", "ПЕРЕМОГА! Всі вороги знищені.").ToString());
 		ActiveUnit = nullptr;
 		return; 
 	}
@@ -177,7 +197,7 @@ void ATGPlayerController::ProcessNextUnitInQueue()
 	if (ActiveUnit->TeamID == 0)
 	{
 		bIsPlayerTurn = true;
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("ВАШ ХІД!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, NSLOCTEXT("CombatFeedback", "PlayerTurn", "ВАШ ХІД!").ToString());
        
 		if (CurrentGrid && ActiveUnit->CurrentHexIndex != -1) 
 		{
@@ -187,7 +207,7 @@ void ATGPlayerController::ProcessNextUnitInQueue()
 	else
 	{
 		bIsPlayerTurn = false;
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("ХІД ПРОТИВНИКА!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "EnemyTurn", "ХІД ПРОТИВНИКА!").ToString());
 	}
 }
 
@@ -195,6 +215,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	if (const auto* BattleSetup = GetWorld()->GetSubsystem<UTGBattleWorldSubsystem>(); BattleSetup && BattleSetup->IsManagedBattle() && !BattleSetup->IsBattleReady()) return;
+	BattleCamera->UpdateView(*this, CurrentGrid, DeltaTime);
     
 	{
 		TArray<AActor*> AllUnitActors;
@@ -294,6 +315,8 @@ void ATGPlayerController::Tick(float DeltaTime)
 		}
 	}
 	
+	if (ProcessRetaliation()) return;
+
 	if (ActiveUnit)
 	{
 		// ИСПРАВЛЕНИЕ: Ждем, если юнит идет ИЛИ если летит стрела / идет анимация атаки!
@@ -313,7 +336,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 			{
 				if (ActiveUnit->CurrentMovementPoints <= 0)
 				{
-					if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, TEXT("ОД закончились. Передача ходу!"));
+					if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, NSLOCTEXT("CombatFeedback", "NoActionsLeft", "Очки дій вичерпано. Хід переходить далі!").ToString());
 					ProcessNextUnitInQueue(); // Передаем ход ТОЛЬКО когда действие полностью завершилось
 					return; 
 				}
@@ -342,7 +365,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 	if (!bIsPlayerTurn) return;
 
 	// Если мы глубоко в интерфейсе книги — сразу всё выключаем и выходим
-	if (CurrentActionState == EPlayerActionState::InUI)
+	if (CurrentActionState == EPlayerActionState::InUI || BattleCamera->IsDragging())
 	{
 		if (LastHoveredHexIndex != -1)
 		{
@@ -472,7 +495,8 @@ void ATGPlayerController::Tick(float DeltaTime)
                       	PreviewMinDeaths = EnemyUnit->CalculatePredictedDeaths(PreviewMinDamage);
                       	PreviewMaxDeaths = EnemyUnit->CalculatePredictedDeaths(PreviewMaxDamage);
 
-                         bPreviewWillRetaliate = (EnemyUnit->CurrentRetaliations > 0 && DistanceToEnemy <= EnemyUnit->AttackRange);
+                         bPreviewWillRetaliate = ActiveUnit->UsesMeleeAttack(DistanceToEnemy)
+                             && EnemyUnit->CanRetaliate(DistanceToEnemy);
                          
                          HoveredEnemyUnit->DamagePreviewWidgetComp->SetVisibility(true);
                          HoveredEnemyUnit->OnDamagePreviewUpdated(PreviewMinDamage, PreviewMaxDamage, PreviewMinDeaths, PreviewMaxDeaths, bPreviewWillRetaliate);
@@ -572,7 +596,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 			// Дебаг: координаты теперь будут меняться каждую миллисекунду при движении камеры!
 			if (GEngine) 
 			{
-				GEngine->AddOnScreenDebugMessage(2, 0.0f, FColor::Magenta, FString::Printf(TEXT("C++ ScreenPos: X=%f, Y=%f"), ScreenPosition.X, ScreenPosition.Y));
+				GEngine->AddOnScreenDebugMessage(2, 0.0f, FColor::Magenta, FText::Format(NSLOCTEXT("CombatFeedback", "ScreenPosition", "Позиція на екрані: X={0}, Y={1}"), ScreenPosition.X, ScreenPosition.Y).ToString());
 			}
 		}
 	}*/
@@ -580,7 +604,7 @@ void ATGPlayerController::Tick(float DeltaTime)
 
 void ATGPlayerController::HandleHexClick()
 {
-	if (CurrentActionState == EPlayerActionState::InUI) return;
+	if (CurrentActionState == EPlayerActionState::InUI || BattleCamera->IsDragging() || IsTurnActionPending()) return;
 	if (CurrentActionState == EPlayerActionState::CastingSpell)
 	{
 		if (CurrentGrid && LastHoveredHexIndex != -1)
@@ -613,13 +637,13 @@ void ATGPlayerController::HandleHexClick()
 					}
 					else
 					{
-						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Недостатньо мани!"));
+						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "NotEnoughMana", "Недостатньо мани!").ToString());
 					}
 				}
 			}
 			else
 			{
-				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Невірна ціль!"));
+				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "InvalidTarget", "Недійсна ціль!").ToString());
 			}
 		}
 		return; 
@@ -635,35 +659,34 @@ void ATGPlayerController::HandleHexClick()
 		{
 			if (ActiveUnit->bIsRooted)
 			{
-				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Юніт примерз до льоду і не може рухатись!"));
+				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, NSLOCTEXT("CombatFeedback", "FrozenUnit", "Боєць примерз до льоду й не може рухатися!").ToString());
 				return; // Прерываем движение!
 			}
 			
 			if (CurrentGrid->CurrentReachableHexes.Contains(LastHoveredHexIndex))
 			{
-				int32 OldIndex = ActiveUnit->CurrentHexIndex;
-				TArray<int32> PathToTarget = CurrentGrid->FindPath(OldIndex, LastHoveredHexIndex);
-
-				CurrentGrid->HexGridData[OldIndex].OccupyingUnit = nullptr;
-				ClickedTile.OccupyingUnit = ActiveUnit;
-				ActiveUnit->CurrentHexIndex = LastHoveredHexIndex;
+				const int32 OldIndex = ActiveUnit->CurrentHexIndex;
+				const TArray<int32> PathToTarget = CurrentGrid->FindPath(OldIndex, LastHoveredHexIndex);
+				if (PathToTarget.IsEmpty() || PathToTarget.Last() != LastHoveredHexIndex) return;
 
 				TArray<FVector> PathWorldPositions;
+				int32 TotalMoveCost = 0;
 				for (int32 PathIndex : PathToTarget)
 				{
+					const int32 Cost = CurrentGrid->GetTileMoveCost(PathIndex);
 					FTransform PointTransform;
-					CurrentGrid->HexMeshComponent->GetInstanceTransform(PathIndex, PointTransform, false);
+					if (Cost == 0 || Cost > ActiveUnit->CurrentMovementPoints - TotalMoveCost
+						|| !CurrentGrid->HexMeshComponent->GetInstanceTransform(PathIndex, PointTransform, false)) return;
+					TotalMoveCost += Cost;
 					FVector WorldLocation = CurrentGrid->HexMeshComponent->GetComponentTransform().TransformPosition(PointTransform.GetLocation());
 					PathWorldPositions.Add(WorldLocation + FVector(0.0f, 0.0f, 20.0f));
 				}
 
-				ActiveUnit->StartMoving(PathWorldPositions);
-				int32 TotalMoveCost = 0;
-				for (int32 PathIndex : PathToTarget)
-				{
-					TotalMoveCost += (CurrentGrid->HexGridData[PathIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
-				}
+				CurrentGrid->HexGridData[OldIndex].OccupyingUnit = nullptr;
+				ClickedTile.OccupyingUnit = ActiveUnit;
+				ActiveUnit->CurrentHexIndex = LastHoveredHexIndex;
 				ActiveUnit->CurrentMovementPoints -= TotalMoveCost;
+				ActiveUnit->StartMoving(PathWorldPositions);
 
 				CurrentGrid->ClearWalkableHexes();
 				CurrentGrid->ClearPath(); 
@@ -701,11 +724,12 @@ void ATGPlayerController::HandleHexClick()
 
 					if (bTargetHidden)
 					{
-						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Ціль прихована за ядовитим облаком! Лучники її не бачать."));
+						if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "TargetHidden", "Ціль прихована за хмарою отрути. Лучники її не бачать.").ToString());
 					}
 					else if (ActiveUnit->CurrentMovementPoints >= 1)
 					{
-						ActiveUnit->CurrentMovementPoints = 0; 
+						if (!ActiveUnit->AttackTarget(TargetUnit, DistanceToEnemy)) return;
+						ActiveUnit->CurrentMovementPoints = 0;
 						
 						bShowDamagePreview = false;
 						if (HoveredEnemyUnit)
@@ -720,21 +744,125 @@ void ATGPlayerController::HandleHexClick()
 							CurrentGrid->ClearPath();      
 						}
 
-						ActiveUnit->AttackTarget(TargetUnit, DistanceToEnemy);
 					}
 				}
 				else
 				{
-					if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Ворог занадто далеко!"));
+					if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "EnemyOutOfRange", "Ворог занадто далеко!").ToString());
 				}
 			}
 		}
 	}
 }
 
+bool ATGPlayerController::IsTurnActionPending() const
+{
+	return bRetaliationStarted || Retaliator.IsValid()
+		|| (IsValid(ActiveUnit) && (ActiveUnit->IsMoving() || ActiveUnit->IsActionInProgress()));
+}
+
+void ATGPlayerController::QueueRetaliation(ATGUnit* Attacker, ATGUnit* Defender)
+{
+	if (Attacker != ActiveUnit || !IsValid(Attacker) || !Attacker->IsCombatAlive()
+		|| !IsValid(Defender) || Defender->TeamID == Attacker->TeamID || !CurrentGrid || bRetaliationStarted
+		|| !CurrentGrid->HexGridData.IsValidIndex(Attacker->CurrentHexIndex)
+		|| !CurrentGrid->HexGridData.IsValidIndex(Defender->CurrentHexIndex)) return;
+
+	const int32 Distance = CurrentGrid->GetHexDistance(Attacker->CurrentHexIndex, Defender->CurrentHexIndex);
+	if (Defender->CanRetaliate(Distance)) Retaliator = Defender;
+}
+
+bool ATGPlayerController::ProcessRetaliation()
+{
+	ATGUnit* Defender = Retaliator.Get();
+	if (bRetaliationStarted)
+	{
+		if (Defender && Defender->IsActionInProgress()) return true;
+
+		bRetaliationStarted = false;
+		Retaliator.Reset();
+		if (FinishBattleIfDecided()) return true;
+		if (!IsValid(ActiveUnit) || !ActiveUnit->IsCombatAlive())
+		{
+			ProcessNextUnitInQueue();
+			return true;
+		}
+		return false;
+	}
+
+	if (!Defender) return false;
+	if (!IsValid(ActiveUnit) || !ActiveUnit->IsCombatAlive() || !CurrentGrid)
+	{
+		Retaliator.Reset();
+		return false;
+	}
+	bWasMoving = true;
+	// The melee notify queues the response, but the attack montage still owns this turn.
+	if (ActiveUnit->IsActionInProgress()) return true;
+
+	const int32 Distance = CurrentGrid->GetHexDistance(ActiveUnit->CurrentHexIndex, Defender->CurrentHexIndex);
+	if (Defender->CanRetaliate(Distance) && Defender->AttackTarget(ActiveUnit, Distance, EDamageType::Physical, true))
+	{
+		--Defender->CurrentRetaliations;
+		bRetaliationStarted = true;
+		return true;
+	}
+	Retaliator.Reset();
+	return false;
+}
+
+void ATGPlayerController::OnUnitDefeated(ATGUnit* Unit)
+{
+	GlobalTurnQueue.Remove(Unit);
+	// A lethal counter resolves through the existing battle outcome after the response ends.
+	if (bRetaliationStarted || FinishBattleIfDecided()) return;
+	if (ActiveUnit == Unit)
+	{
+		Retaliator.Reset();
+		ActiveUnit = nullptr;
+		ProcessNextUnitInQueue();
+	}
+}
+
+bool ATGPlayerController::FinishBattleIfDecided()
+{
+	TArray<AActor*> FoundUnits;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATGUnit::StaticClass(), FoundUnits);
+	bool bPlayersAlive = false;
+	bool bEnemiesAlive = false;
+	for (const AActor* Actor : FoundUnits)
+	{
+		if (const auto* Unit = Cast<ATGUnit>(Actor); Unit && Unit->IsCombatAlive())
+		{
+			bPlayersAlive |= Unit->TeamID == 0;
+			bEnemiesAlive |= Unit->TeamID == 1;
+		}
+	}
+	if (bPlayersAlive && bEnemiesAlive) return false;
+
+	Retaliator.Reset();
+	ActiveUnit = nullptr;
+	GlobalTurnQueue.Empty();
+	bIsPlayerTurn = false;
+	if (GEngine)
+	{
+		const FText Message = bPlayersAlive
+			? NSLOCTEXT("CombatFeedback", "Victory", "ПЕРЕМОГА! Всі вороги знищені.")
+			: NSLOCTEXT("CombatFeedback", "Defeat", "ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули.");
+		GEngine->AddOnScreenDebugMessage(-1, 100.0f, bPlayersAlive ? FColor::Green : FColor::Red, Message.ToString());
+	}
+	if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>())
+	{
+		if (bPlayersAlive && !GI->IsCampaignBattle()) GI->AutoVictory();
+		else GI->CheckBattleOutcome();
+	}
+	return true;
+}
+
 void ATGPlayerController::ExecuteAITurn()
 {
-	if (!CurrentGrid || !ActiveUnit || ActiveUnit->Health <= 0)
+	if (!CurrentGrid || !IsValid(ActiveUnit) || !ActiveUnit->IsCombatAlive()
+		|| !CurrentGrid->HexGridData.IsValidIndex(ActiveUnit->CurrentHexIndex))
 	{
 		if (ActiveUnit) ActiveUnit->CurrentMovementPoints = 0;
 		return; 
@@ -747,7 +875,8 @@ void ATGPlayerController::ExecuteAITurn()
 	for (AActor* Actor : FoundUnits)
 	{
 		ATGUnit* Unit = Cast<ATGUnit>(Actor);
-		if (Unit && Unit->TeamID == 0 && Unit->Health > 0) Players.Add(Unit);
+		if (Unit && Unit->TeamID == 0 && Unit->IsCombatAlive()
+			&& CurrentGrid->HexGridData.IsValidIndex(Unit->CurrentHexIndex)) Players.Add(Unit);
 	}
 
 	if (Players.Num() == 0)
@@ -778,11 +907,15 @@ void ATGPlayerController::ExecuteAITurn()
 			// ИИ ПРОСТО ЗАПУСКАЕТ ПРОЦЕСС АТАКИ
 			ActiveUnit->AttackTarget(ClosestPlayer, MinDist);
 			
-			// Мы удалили отсюда контратаку и мгновенную передачу хода
 			return; 
 		}
 		else
 		{
+			if (ActiveUnit->bIsRooted)
+			{
+				ActiveUnit->CurrentMovementPoints = 0;
+				return;
+			}
 			CurrentGrid->HexGridData[ClosestPlayer->CurrentHexIndex].OccupyingUnit = nullptr;
 			TArray<int32> FullPath = CurrentGrid->FindPath(ActiveUnit->CurrentHexIndex, ClosestPlayer->CurrentHexIndex);
 			CurrentGrid->HexGridData[ClosestPlayer->CurrentHexIndex].OccupyingUnit = ClosestPlayer;
@@ -798,7 +931,7 @@ void ATGPlayerController::ExecuteAITurn()
 				for (int32 PathIndex : FullPath)
 				{
 					// Перевіряємо ціну наступного гекса
-					int32 Cost = (CurrentGrid->HexGridData[PathIndex].SurfaceType == EHexSurfaceType::Oil) ? 2 : 1;
+					const int32 Cost = CurrentGrid->GetTileMoveCost(PathIndex);
 					
 					// Якщо ШІ вистачає ОД на цей крок - робимо його
 					if (TotalMoveCost + Cost <= ActiveUnit->CurrentMovementPoints)
@@ -886,26 +1019,26 @@ void ATGPlayerController::UpdateInitiativeUI()
 
 void ATGPlayerController::EndTurn()
 {
-	if (!bIsPlayerTurn || !ActiveUnit) return;
+	if (!bIsPlayerTurn || !ActiveUnit || IsTurnActionPending()) return;
 	ActiveUnit->CurrentMovementPoints = 0;
 	ProcessNextUnitInQueue();
 }
 
 void ATGPlayerController::ActionSkill()
 {
-	if (!SelectedUnit || !bIsPlayerTurn) return;
+	if (!SelectedUnit || !bIsPlayerTurn || IsTurnActionPending()) return;
 	CurrentActionState = EPlayerActionState::CastingSpell;
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Magenta, TEXT("РЕЖИМ ЗАКЛИНАННЯ: Оберіть гекс!"));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Magenta, NSLOCTEXT("CombatFeedback", "PickSpellHex", "РЕЖИМ ЗАКЛИНАННЯ: Оберіть гекс!").ToString());
 }
 
 void ATGPlayerController::ActionDefend()
 {
-	if (!bIsPlayerTurn || !ActiveUnit) return;
+	if (!bIsPlayerTurn || !ActiveUnit || IsTurnActionPending()) return;
 
 	// ПРОВЕРКА: Есть ли ОД для действия?
 	if (ActiveUnit->CurrentMovementPoints < 1)
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Недостатньо ОД для Оборони!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "DefendNeedsAP", "Недостатньо ОД для Оборони!").ToString());
 		return;
 	}
 
@@ -913,7 +1046,7 @@ void ATGPlayerController::ActionDefend()
 	ActiveUnit->CurrentMovementPoints = 0; // Оборона тратит все ОД
 	CurrentActionState = EPlayerActionState::Normal;
     
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, TEXT("Юніт в ОБОРОНІ (+5 Захисту)!"));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue, NSLOCTEXT("CombatFeedback", "Defending", "Юніт в ОБОРОНІ (+5 Захисту)!").ToString());
 	
 	// Передаем ход следующему
 	ProcessNextUnitInQueue(); 
@@ -921,25 +1054,25 @@ void ATGPlayerController::ActionDefend()
 
 void ATGPlayerController::ActionWait()
 {
-	if (!bIsPlayerTurn || !ActiveUnit) return;
+	if (!bIsPlayerTurn || !ActiveUnit || IsTurnActionPending()) return;
 
 	// ПРОВЕРКА: Есть ли ОД для действия?
 	if (ActiveUnit->CurrentMovementPoints < 1)
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Недостатньо ОД для Очікування!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "WaitNeedsAP", "Недостатньо ОД для Очікування!").ToString());
 		return;
 	}
 
 	if (ActiveUnit->bHasWaited)
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, TEXT("Юніт вже чекав у цьому раунді!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "AlreadyWaited", "Юніт вже чекав у цьому раунді!").ToString());
 		return;
 	}
 
 	ActiveUnit->bHasWaited = true;
 	GlobalTurnQueue.Add(ActiveUnit); 
     
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, TEXT("Юніт ЧЕКАЄ (Перенесено в кінець черги)!"));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow, NSLOCTEXT("CombatFeedback", "Waiting", "Юніт ЧЕКАЄ (Перенесено в кінець черги)!").ToString());
     
 	ActiveUnit = nullptr;
 	ProcessNextUnitInQueue();
@@ -948,7 +1081,7 @@ void ATGPlayerController::ActionWait()
 void ATGPlayerController::ActionRetreat()
 {
 	// Сбежать можно только в свой ход
-	if (!bIsPlayerTurn) return;
+	if (!bIsPlayerTurn || IsTurnActionPending()) return;
 
 	// 1. Очищаем глобальную очередь, чтобы никто больше не мог походить
 	GlobalTurnQueue.Empty();
@@ -965,7 +1098,7 @@ void ATGPlayerController::ActionRetreat()
 	// 3. Выводим сообщение об окончании боя
 	if (GEngine) 
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ВИ ВТЕКЛИ З ПОЛЯ БОЮ! Бій завершено."));
+		GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "FledBattle", "ВИ ВТЕКЛИ З ПОЛЯ БОЮ! Бій завершено.").ToString());
 	}
 
 	// TODO: В будущем здесь будет вызов функции для загрузки глобальной карты 
@@ -973,6 +1106,7 @@ void ATGPlayerController::ActionRetreat()
 }
 void ATGPlayerController::StartCastingSpell(FName SpellName)
 {
+	if (IsTurnActionPending()) return;
 	CurrentActionState = EPlayerActionState::CastingSpell;
 	SelectedSpellName = SpellName;
 
@@ -998,7 +1132,7 @@ void ATGPlayerController::StartCastingSpell(FName SpellName)
 		}
 		else
 		{
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Заклинання не знайдено в базі контролера!"));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "SpellUnavailable", "Заклинання недоступне.").ToString());
 		}
 	}
 }
@@ -1025,7 +1159,7 @@ void ATGPlayerController::CancelAction()
 			}
 		}
 		
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Yellow, TEXT("Чаклунство скасовано!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Yellow, NSLOCTEXT("CombatFeedback", "CastingCancelled", "Чаклунство скасовано!").ToString());
 	}
 }
 

@@ -6,5 +6,5 @@ void UTGCombatAction_Melee::ExecuteAction(ATGUnit* Shooter, ATGUnit* Target, int
 {
 	if (!Shooter || !Target) return;
 	if (!bIsMiss) Target->ReceiveDamage(Damage, DamageType, Shooter);
-	Shooter->CompleteAction(); 
+	Shooter->CompleteMeleeAttack(Target);
 }

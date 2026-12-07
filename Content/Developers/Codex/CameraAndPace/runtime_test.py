@@ -108,24 +108,24 @@ def _cp_tick(dt):
         elif phase==6:
             cap=hero.character_movement.get_editor_property('max_walk_speed')
             _cp['run_velocity']=hero.get_velocity().length()
-            _cp_check('default_command_runs',not nav.get_editor_property('bWalkToDestination') and abs(cap-250.1523)<0.1 and _cp['run_velocity']>190)
+            _cp_check('default_command_runs',not nav.get_editor_property('bWalkToDestination') and abs(cap-350)<0.1 and _cp['run_velocity']>275)
             _cp_check('walking_command_accepted',nav.try_move_to_location_with_pace(unreal.Vector(-1400,-1900,0),True)==unreal.TGClickMoveResult.ACCEPTED)
         elif phase==7:
             cap=hero.character_movement.get_editor_property('max_walk_speed')
             _cp['walk_velocity']=hero.get_velocity().length()
-            _cp_check('walking_pace_persists_without_holding_ctrl',nav.get_editor_property('bWalkToDestination') and abs(cap-94.515)<0.1 and 50<_cp['walk_velocity']<115)
+            _cp_check('walking_pace_persists_without_holding_ctrl',nav.get_editor_property('bWalkToDestination') and abs(cap-145)<0.1 and 85<_cp['walk_velocity']<160)
             _cp_check('running_is_faster_than_walking',_cp['run_velocity']>2*_cp['walk_velocity'])
             _cp_check('invalid_run_command_rejected',nav.try_move_to_location(unreal.Vector(4200,1000,0))==unreal.TGClickMoveResult.UNREACHABLE)
             _cp_check('invalid_command_preserves_walking_pace',nav.get_editor_property('bWalkToDestination'))
             _cp_check('next_plain_command_accepted',nav.try_move_to_location(unreal.Vector(-1400,-1900,0))==unreal.TGClickMoveResult.ACCEPTED)
         elif phase==8:
-            _cp_check('next_plain_command_restores_running',not nav.get_editor_property('bWalkToDestination') and hero.get_velocity().length()>190)
+            _cp_check('next_plain_command_restores_running',not nav.get_editor_property('bWalkToDestination') and hero.get_velocity().length()>275)
             pc.call_method('ToggleExplorationView')
         elif phase==9:
             rot=pc.get_control_rotation()
             _cp_check('third_person_angle_and_distance_restored',abs(boom.get_editor_property('target_arm_length')-317)<0.1 and abs(unreal.MathLibrary.normalize_axis(rot.pitch)+17)<0.1 and abs(rot.yaw-37)<0.1)
             _cp_check('camera_and_route_disabled_in_third_person',not cam.get_editor_property('bTopDownCameraEnabled') and not nav.get_editor_property('bHasActiveMove'))
-            _cp_check('third_person_manual_speed_preserved',abs(hero.character_movement.get_editor_property('max_walk_speed')-94.515)<0.1)
+            _cp_check('third_person_manual_walk_speed',abs(hero.character_movement.get_editor_property('max_walk_speed')-145)<0.1)
             pc.call_method('ToggleExplorationView')
         elif phase==10:
             rot=pc.get_control_rotation()

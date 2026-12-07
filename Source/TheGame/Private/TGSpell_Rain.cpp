@@ -46,5 +46,5 @@ void UTGSpell_Rain::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, ATGHexGr
 		}
 	}
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, TEXT("Злива! Хмара з'явилася над обраним гексом."));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, NSLOCTEXT("CombatFeedback", "RainCast", "Злива! Хмара з'явилася над обраним гексом.").ToString());
 }

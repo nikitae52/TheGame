@@ -57,5 +57,5 @@ TArray<int32> UTGSpell::GetValidTargets(ATGUnit* Caster, ATGHexGridManager* Grid
 void UTGSpell::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, ATGHexGridManager* Grid)
 {
 	// Пустая реализация. Будет переопределяться в конкретных заклинаниях.
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, TEXT("Вызвано пустое базовое заклинание!"));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "SpellUnconfigured", "Це заклинання ще не налаштовано.").ToString());
 }

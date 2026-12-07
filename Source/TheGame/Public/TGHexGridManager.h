@@ -148,6 +148,7 @@ public:
 	TMap<int32, class AActor*> ActiveSurfaceActors;
 	// === ФУНКЦИИ ПРОЕКЦИИ ===
 	void SpawnHexDecal(int32 HexIndex, TArray<class UDecalComponent*>& DecalArray, class UMaterialInterface* DecalMat);
+	UDecalComponent* CreateHexDecal(const FVector& WorldLocation, UMaterialInterface* Material);
 	void ClearDecals(TArray<class UDecalComponent*>& DecalArray);
 	
 	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly, Category="Hex Grid")
@@ -174,6 +175,10 @@ public:
 	// Алгоритм пошуку найкоротшого шляху A*
 	UFUNCTION(BlueprintCallable, Category = "Pathfinding")
 	TArray<int32> FindPath(int32 StartIndex, int32 TargetIndex);
+
+	static int32 GetSurfaceMoveCost(EHexSurfaceType SurfaceType);
+	// Returns zero for an invalid tile index.
+	int32 GetTileMoveCost(int32 TileIndex) const;
 
 	// Візуалізація шляху
 	void DrawPath(const TArray<int32>& Path, int32 StartIndex);

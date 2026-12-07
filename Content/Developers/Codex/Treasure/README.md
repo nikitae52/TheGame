@@ -4,4 +4,4 @@
 
 [Настройка точек, Designer окна, проверки и откат](../../../../docs/TREASURE_SYSTEM.md).
 
-`create_treasure_assets.py` — первоначальное создание ассетов/размещение, не запускать повторно поверх готового состояния. `test_treasure.py` — PIE-проверки, `verify_treasure.py` — проверка сохранённого результата. Перед тестом остановить Play; тест сам запускает и завершает PIE. Отчёты: `treasure_assets.json`, `treasure_runtime.json`, `treasure_verification.json`.
+Первоначальный редакторский скрипт `create_treasure_assets.py` перенесён в локальный архив `Saved/ScriptAudit/ArchivedPythonAuthoring`. `test_treasure.py` запускает проверки в PIE, а `verify_treasure.py` проверяет сохранённый результат. Перед тестом остановить Play. Тест сам запускает и завершает PIE. Отчёты: `treasure_assets.json`, `treasure_runtime.json`, `treasure_verification.json`.

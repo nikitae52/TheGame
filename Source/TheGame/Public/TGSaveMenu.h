@@ -11,6 +11,28 @@ class UButton;
 class UTextBlock;
 class UBorder;
 class UInputComponent;
+class UImage;
+class UTGSettingsWidget;
+
+UCLASS()
+class THEGAME_API UTGDefeatMenuWidget : public UUserWidget
+{
+    GENERATED_BODY()
+public:
+    void Refresh();
+    void SetMessage(const FText& Message);
+    void FocusAction();
+protected:
+    virtual TSharedRef<SWidget> RebuildWidget() override;
+private:
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> MessageText;
+    UPROPERTY(Transient) TObjectPtr<UButton> LatestButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> ChooseButton;
+    UPROPERTY(Transient) TObjectPtr<UButton> MainMenuButton;
+    UFUNCTION() void LoadLatest();
+    UFUNCTION() void ChooseSave();
+    UFUNCTION() void MainMenu();
+};
 
 UCLASS(Abstract, Blueprintable)
 class THEGAME_API UTGSaveMenuWidget : public UUserWidget
@@ -22,6 +44,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Save Menu") void SelectSlot(int32 Index);
     UFUNCTION(BlueprintCallable, Category="Save Menu") void RefreshSlots();
     void SetMessage(FText Message);
+    void FocusSettingsButton();
     UPROPERTY(BlueprintReadOnly) int32 SelectedIndex=0;
     UPROPERTY(BlueprintReadOnly) bool bLoadOnly=false;
     UPROPERTY(BlueprintReadOnly,meta=(BindWidget)) TObjectPtr<UTextBlock> Text_Title;
@@ -44,11 +67,20 @@ public:
     UPROPERTY(BlueprintReadOnly,meta=(BindWidget)) TObjectPtr<UButton> Btn_Cancel;
 protected:
     virtual void NativeConstruct() override;
+    virtual void NativeTick(const FGeometry& Geometry, float DeltaTime) override;
     virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry,const FKeyEvent& Event) override;
 private:
     enum class EConfirm : uint8 { None, Overwrite, Load, MainMenu };
     EConfirm Confirmation=EConfirm::None;
     FName ConfirmedSlot;
+    float LastViewportWidth=0.f;
+    FVector2D MainPaperSize=FVector2D::ZeroVector;
+    FVector2D ConfirmPaperSize=FVector2D::ZeroVector;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> Paper_Main;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> Paper_Confirm;
+    UPROPERTY(Transient) TObjectPtr<UButton> SettingsButton;
+    void UpdateWindowFit(float ViewportWidth);
+    void ConfigureActionRows();
     FName SelectedSlot() const;
     void Ask(EConfirm Mode,FText Text);
     UFUNCTION() void Slot1(){SelectSlot(0);}
@@ -59,6 +91,7 @@ private:
     UFUNCTION() void Load();
     UFUNCTION() void Close();
     UFUNCTION() void MainMenu();
+    UFUNCTION() void OpenSettings();
     UFUNCTION() void Confirm();
     UFUNCTION() void Cancel();
 };
@@ -84,7 +117,9 @@ public:
     UFUNCTION(BlueprintCallable,Category="Save Menu") void CloseMenu(bool bImmediate=false);
     UFUNCTION(BlueprintPure,Category="Save Menu") bool IsMenuOpen() const {return Menu!=nullptr;}
     bool IsLoadOnly() const;
+    void OpenSettings();
     UFUNCTION(BlueprintPure,Category="Save Menu") UTGSaveMenuWidget* GetMenu() const {return Menu;}
+    void ShowDefeat();
     void ReturnToMainMenu();
     UFUNCTION(BlueprintCallable,Category="Save Menu") void QuickSave();
     UFUNCTION(BlueprintCallable,Category="Save Menu") void QuickLoad();
@@ -97,17 +132,22 @@ private:
     UPROPERTY() TSoftClassPtr<UTGSaveMenuWidget> MenuClass;
     UPROPERTY() TSoftClassPtr<UTGSaveStatusWidget> StatusClass;
     UPROPERTY(Transient) TObjectPtr<UTGSaveMenuWidget> Menu;
+    UPROPERTY(Transient) TObjectPtr<UTGSettingsWidget> SettingsMenu;
+    UPROPERTY(Transient) TObjectPtr<UTGDefeatMenuWidget> DefeatMenu;
     UPROPERTY(Transient) TObjectPtr<UTGSaveStatusWidget> Status;
     UPROPERTY(Transient) TObjectPtr<UInputComponent> ShortcutInput;
     TWeakObjectPtr<APlayerController> BoundController;
     TWeakObjectPtr<UWorld> MenuWorld;
     FTGModalInputState InputState;
+    FTGModalInputState DefeatInputState;
     FTimerHandle RestoreTimer;
     bool bPausedByUs=false;
     float StatusSeconds=0;
     void AttachShortcuts(APlayerController* Controller);
     void DetachShortcuts();
     void RestoreInput();
+    void CloseSettings();
+    void CloseDefeat();
     void WorldTearDown(UWorld* World);
     void Escape();
     UFUNCTION() void OperationFinished(bool bSuccess,FText Message);

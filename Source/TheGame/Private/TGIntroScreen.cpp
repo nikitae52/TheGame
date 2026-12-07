@@ -15,6 +15,12 @@
 #include "UnrealClient.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "TimerManager.h"
+
+namespace
+{
+    constexpr float FadeDuration = 0.85f;
+}
 
 ATGIntroGameMode::ATGIntroGameMode()
 {
@@ -65,6 +71,7 @@ void ATGIntroHUD::BeginPlay()
 }
 void ATGIntroHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    GetWorldTimerManager().ClearTimer(TravelTimer);
     if (PromptWidget) { PromptWidget->RemoveFromParent(); PromptWidget=nullptr; }
     if (MenuWidget) { MenuWidget->RemoveFromParent(); MenuWidget=nullptr; }
     Super::EndPlay(EndPlayReason);
@@ -105,6 +112,10 @@ void ATGIntroHUD::Accept()
         if(bMenu)if(auto* Saves=GetGameInstance()->GetSubsystem<UTGCampaignSaveSubsystem>();Saves && !Saves->StartNewCampaign())return;
         if(bMenu && MenuWidget)MenuWidget->SetIsEnabled(false);
         FadeStart = T;
+        GetWorldTimerManager().SetTimer(TravelTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
+        {
+            UGameplayStatics::OpenLevel(this, bMenu ? UTGCampaignSaveSubsystem::GetNewGameMap() : FName(TEXT("/Game/Intro/L_MainMenu")));
+        }), FadeDuration, false);
         UE_LOG(LogTemp, Display, TEXT("INTRO: Input accepted; fading to %s"), bMenu ? TEXT("gameplay") : TEXT("main menu"));
     }
 }
@@ -187,14 +198,14 @@ void ATGIntroHUD::DrawHUD()
     }
     if (PromptWidget)
     {
-        float UIAlpha=FadeStart>=0?FMath::Clamp((T-FadeStart)/.85f,0.f,1.f):0.f;
+        float UIAlpha=FadeStart>=0?FMath::Clamp((T-FadeStart)/FadeDuration,0.f,1.f):0.f;
         UIAlpha=UIAlpha*UIAlpha*(3-2*UIAlpha);
         PromptWidget->SetPromptState(T,UIAlpha,DebugMode==0);
     }
     if (MenuWidget)
     {
         const float In=FMath::Clamp(T/1.1f,0.f,1.f);
-        const float Out=FadeStart>=0?FMath::Clamp((T-FadeStart)/.85f,0.f,1.f):0.f;
+        const float Out=FadeStart>=0?FMath::Clamp((T-FadeStart)/FadeDuration,0.f,1.f):0.f;
         MenuWidget->SetRenderOpacity(In*In*(3-2*In)*(1-Out*Out*(3-2*Out)));
         MenuWidget->SetVisibility(FParse::Param(FCommandLine::Get(),TEXT("MenuHideUI"))?ESlateVisibility::Collapsed:ESlateVisibility::SelfHitTestInvisible);
         MenuWidget->SetIsEnabled(FadeStart<0);
@@ -207,13 +218,8 @@ void ATGIntroHUD::DrawHUD()
     }
     if (FadeStart >= 0)
     {
-        float A = FMath::Clamp((T-FadeStart)/.85f,0.f,1.f); A = A*A*(3-2*A);
+        float A = FMath::Clamp((T-FadeStart)/FadeDuration,0.f,1.f); A = A*A*(3-2*A);
         DrawRect(FLinearColor(0,0,0,A),0,0,W,H);
-        if (A>=1 && !bOpened)
-        {
-            bOpened = true;
-            UGameplayStatics::OpenLevel(this,bMenu ? UTGCampaignSaveSubsystem::GetNewGameMap() : FName(TEXT("/Game/Intro/L_MainMenu")));
-        }
     }
     // Deterministic second-screen captures, independent of shader warm-up and load time.
     FString MenuCaptureDir=TEXT("C:/Unreal projects/TheGame/Saved/IntroSource/UndeadMenu/Review");

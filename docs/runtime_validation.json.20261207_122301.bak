@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "victories": 2,
+  "stage": 5,
+  "detail": "Two real overlap -> tactical battle -> UI autovictory -> restored world cycles; duplicate result rejected"
+}

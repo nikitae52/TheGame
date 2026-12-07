@@ -1,5 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 #include "TGUnit.h"
+#include "Animation/AnimInstance.h"
 #include "JRPGPrototype.h"
 #include "TGCombatAction_Base.h"
 #include "TGPlayerController.h"
@@ -10,6 +11,8 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "TGEffect.h"
 #include "TGProjectile.h"
+#include "TGQuest.h"
+#include "Engine/GameInstance.h"
 
 // Sets default values
 ATGUnit::ATGUnit()
@@ -319,9 +322,15 @@ void ATGUnit::Tick(float DeltaTime)
 		}
 	}
 	
-	if (bIsPreparingToAttack && CachedTarget)
+	if (bIsPreparingToAttack)
 	{
-		GEngine->AddOnScreenDebugMessage(1, 0.0f, FColor::Yellow, FString::Printf(TEXT("ОЖИДАНИЕ ПОВОРОТА: Мой угол %.1f, Нужный угол %.1f"), GetActorRotation().Yaw, TargetRotation.Yaw));
+		if (!IsValid(CachedTarget) || !CachedTarget->IsCombatAlive())
+		{
+			bIsPreparingToAttack = false;
+			ApplyCachedDamage();
+			return;
+		}
+		GEngine->AddOnScreenDebugMessage(1, 0.0f, FColor::Yellow, FText::Format(NSLOCTEXT("CombatFeedback", "Turning", "Очікування повороту: поточний кут {0}, цільовий {1}"), GetActorRotation().Yaw, TargetRotation.Yaw).ToString());
 		// Проверяем: повернулся ли НАШ юнит И повернулся ли ВРАГ?
 		if (IsFacingTargetRotation() && CachedTarget->IsFacingTargetRotation())
 		{
@@ -329,28 +338,31 @@ void ATGUnit::Tick(float DeltaTime)
 			bIsPreparingToAttack = false;
 
 			// Запускаем анимацию атаки (Лучник натягивает лук, мечник замахивается)
-			if (AttackMontage && UnitMesh)
+			if (AttackMontage)
 			{
-				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("ШАГ 2: Поворот завершен, Монтаж запущен!"));
+				GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, NSLOCTEXT("CombatFeedback", "TurnComplete", "Крок 2. Поворот завершено, анімацію почато.").ToString());
 				
-				UAnimInstance* AnimInstance = UnitMesh->GetAnimInstance();
-				if (AnimInstance)
-				{
-					PlayMontageOnSquad(AttackMontage);
-				}
+				PlayMontageOnSquad(AttackMontage);
+				bAwaitingAttackMontage = IsAttackMontageActive();
 			}
-			else
+			if (!bAwaitingAttackMontage)
 			{
 				ApplyCachedDamage(); // Фолбек, если анимации нет
 			}
 		}
+	}
+
+	if (bAwaitingAttackMontage && !IsAttackMontageActive())
+	{
+		bAwaitingAttackMontage = false;
+		if (!bAttackDamageDispatched) ApplyCachedDamage();
+		else if (bAttackActionComplete) CompleteAction();
 	}
 }
 
 void ATGUnit::ResetMovementPoints()
 {
 	CurrentMovementPoints = Speed; 
-	CurrentRetaliations = MaxRetaliations;
 	bHasWaited = false;
 	
 	// === ИСПРАВЛЕНИЕ БАГА 2: Сначала обрабатываем активные эффекты ===
@@ -406,12 +418,23 @@ void ATGUnit::GetPredictedDamageRange(ATGUnit* Target, int32& OutMinDamage, int3
 }
 
 // === ГОЛОВНА БОЙОВА МАТЕМАТИКА ===
-bool ATGUnit::AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType DamageType)
+bool ATGUnit::UsesMeleeAttack(int32 DistanceToTarget) const
 {
-	if (!Target || Target->Health <= 0) return false;
+	return MeleeCombatAction && (DistanceToTarget <= 1 || !RangedCombatAction);
+}
+
+bool ATGUnit::CanRetaliate(int32 DistanceToAttacker) const
+{
+	return IsCombatAlive() && CurrentRetaliations > 0 && DistanceToAttacker > 0
+		&& DistanceToAttacker <= AttackRange && UsesMeleeAttack(DistanceToAttacker);
+}
+
+bool ATGUnit::AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType DamageType, bool bIsRetaliation)
+{
+	if (!IsCombatAlive() || IsActionInProgress() || !IsValid(Target) || !Target->IsCombatAlive()) return false;
 	
 	// === ВЫБИРАЕМ ОРУЖИЕ В ЗАВИСИМОСТИ ОТ ДИСТАНЦИИ ===
-	if (DistanceToTarget > 1 && RangedCombatAction)
+	if (!bIsRetaliation && DistanceToTarget > 1 && RangedCombatAction)
 	{
 		ActiveCombatAction = RangedCombatAction;
 	}
@@ -421,7 +444,7 @@ bool ATGUnit::AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType 
 	}
 	else
 	{
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("У юнита нет подходящего типа атаки!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, NSLOCTEXT("CombatFeedback", "WrongAttackType", "Боєць не має відповідного типу атаки.").ToString());
 		return false;
 	}
 
@@ -439,19 +462,30 @@ bool ATGUnit::AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType 
 	// 3. Запоминаем данные атаки
 	CachedTarget = Target;
 	CachedDamageType = DamageType;
+	bRetaliationAttack = bIsRetaliation;
+	bAttackDamageDispatched = false;
+	bAttackActionComplete = false;
 
 	// 4. ВКЛЮЧАЕМ ФАЗУ ОЖИДАНИЯ (Анимацию пока НЕ играем!)
 	bIsPreparingToAttack = true; 
 	bIsActionInProgress=true;
-	return false;
+	return true;
 }
 
 void ATGUnit::ApplyCachedDamage()
 {
-    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, TEXT("ШАГ 3: ApplyCachedDamage Вызван из анимации!"));
-    
-    if (!CachedTarget || CachedTarget->Health <= 0) return;
+    if (!IsCombatAlive() || !bIsActionInProgress || bIsPreparingToAttack || bAttackDamageDispatched) return;
+    bAttackDamageDispatched = true;
 
+    if (!IsValid(CachedTarget) || !CachedTarget->IsCombatAlive())
+    {
+        CachedTarget = nullptr;
+        CompleteAction();
+        return;
+    }
+
+    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, NSLOCTEXT("CombatFeedback", "AttackApplied", "Крок 3. Анімація застосувала шкоду.").ToString());
+    
     // 1. Проверяем на уклонение (Промах)
 	const int32 EffectiveUnitCount = FMath::Max(1, UnitCount);
 	int32 HitCount = EffectiveUnitCount;
@@ -468,7 +502,7 @@ void ATGUnit::ApplyCachedDamage()
 		if (HitCount == 0)
 		{
 			bIsMiss = true;
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("УХИЛЕННЯ! Промах!"));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, NSLOCTEXT("CombatFeedback", "Dodge", "УХИЛЕННЯ! Удар не влучив.").ToString());
 		}
 	}
 	*/
@@ -518,7 +552,7 @@ void ATGUnit::ApplyCachedDamage()
        float FinalDamageFloat = BaseDamage * (1.0f - Resistance);
        FinalDamage = FinalDamageFloat > 0.0f ? FMath::Max(1, FMath::RoundToInt(FinalDamageFloat)) : 0;
 
-       if (GEngine && bIsCrit) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FString::Printf(TEXT("КРИТИЧНИЙ УДАР! Нанесено %d урону!"), FinalDamage));
+       if (GEngine && bIsCrit) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Orange, FText::Format(NSLOCTEXT("CombatFeedback", "Critical", "КРИТИЧНИЙ УДАР! Завдано {0} шкоди."), FinalDamage).ToString());
     }
 
     // 3. УНИВЕРСАЛЬНАЯ ЛОГИКА НАНЕСЕНИЯ УРОНА (КОМПОНЕНТНАЯ)
@@ -559,7 +593,7 @@ bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* 
 		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Red, 
-				FString::Printf(TEXT("Отряд получил %d урона! Погибло бойцов: %d. Отряд уничтожен!"), FinalDamage, KilledSoldiers));
+				FText::Format(NSLOCTEXT("CombatFeedback", "SquadDestroyed", "Загін отримав {0} шкоди. Загинуло бійців: {1}. Загін знищено!"), FinalDamage, KilledSoldiers).ToString());
 		}
 
 		PlayDeath();
@@ -604,8 +638,8 @@ bool ATGUnit::ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* 
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 3.5f, FColor::Red, 
-			FString::Printf(TEXT("Урон: %d | Погибло: %d | Осталось в отряде: %d (HP верхнего: %d/%d)"), 
-			FinalDamage, KilledSoldiers, UnitCount, Health, MaxHealth));
+			FText::Format(NSLOCTEXT("CombatFeedback", "SquadDamage", "Шкода: {0} | Загинуло: {1} | У загоні: {2} (здоров’я пораненого: {3}/{4})"),
+			FinalDamage, KilledSoldiers, UnitCount, Health, MaxHealth).ToString());
 	}
 
 	return false;
@@ -617,6 +651,8 @@ void ATGUnit::PlayDeath()
 	bIsMoving = false;
 	bIsActionInProgress = false;
 	bIsPreparingToAttack = false;
+	bAwaitingAttackMontage = false;
+	CachedTarget = nullptr;
 
 	// === 2. ОСВОБОЖДАЕМ КЛЕТКУ НА СЕТКЕ ===
 	if (CurrentHexIndex != -1)
@@ -624,77 +660,16 @@ void ATGUnit::PlayDeath()
 		AActor* GridActor = UGameplayStatics::GetActorOfClass(GetWorld(), ATGHexGridManager::StaticClass());
 		if (ATGHexGridManager* Grid = Cast<ATGHexGridManager>(GridActor))
 		{
-			if (CurrentHexIndex < Grid->HexGridData.Num())
+			if (Grid->HexGridData.IsValidIndex(CurrentHexIndex) && Grid->HexGridData[CurrentHexIndex].OccupyingUnit == this)
 			{
 				Grid->HexGridData[CurrentHexIndex].OccupyingUnit = nullptr;
 			}
 		}
 	}
 
-	// === 3. УВЕДОМЛЯЕМ КОНТРОЛЛЕР И ПРОВЕРЯЕМ ПОБЕДУ ===
-	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+	if (auto* Controller = Cast<ATGPlayerController>(UGameplayStatics::GetPlayerController(this, 0)))
 	{
-		if (ATGPlayerController* TGController = Cast<ATGPlayerController>(PC))
-		{
-			// Убираем мертвеца из глобальной очереди
-			TGController->GlobalTurnQueue.Remove(this);
-
-			// --- НОВАЯ ЛОГИКА: Считаем выживших на поле боя ---
-			TArray<AActor*> FoundUnits;
-			UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATGUnit::StaticClass(), FoundUnits);
-			
-			int32 PlayerAlive = 0;
-			int32 EnemyAlive = 0;
-			
-			for (AActor* Actor : FoundUnits)
-			{
-				if (ATGUnit* OtherUnit = Cast<ATGUnit>(Actor))
-				{
-					// Исключаем из подсчета текущего юнита, так как он прямо сейчас умирает
-					if (OtherUnit != this && OtherUnit->Health > 0)
-					{
-						if (OtherUnit->TeamID == 0) PlayerAlive++;
-						else if (OtherUnit->TeamID == 1) EnemyAlive++;
-					}
-				}
-			}
-
-			// Если убит последний юнит одной из команд — НЕМЕДЛЕННО заканчиваем игру
-			if (PlayerAlive == 0 || EnemyAlive == 0)
-			{
-				TGController->ActiveUnit = nullptr;
-				TGController->GlobalTurnQueue.Empty();
-				TGController->bIsPlayerTurn = false; // Мгновенно отключаем управление мышью
-
-				if (PlayerAlive == 0)
-				{
-					if (GEngine)
-					{
-						GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Red, TEXT("ГРА ЗАКІНЧЕНА! Всі ваші юніти загинули."));
-					}
-					if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>()) GI->CheckBattleOutcome();
-				}
-				else if (EnemyAlive == 0)
-				{
-					if (GEngine)
-					{
-						GEngine->AddOnScreenDebugMessage(-1, 100.0f, FColor::Green, TEXT("ПЕРЕМОГА! Всі вороги знищені."));
-					}
-
-					if (auto* GI = GetGameInstance<UJRPGPrototypeGameInstance>())
-					{
-						if (GI->IsCampaignBattle()) GI->CheckBattleOutcome();
-						else GI->AutoVictory();
-					}
-				}
-			}
-			// Если игра продолжается, и умерший юнит сейчас был активным (например, сгорел от дебаффа)
-			else if (TGController->ActiveUnit == this)
-			{
-				TGController->ActiveUnit = nullptr; 
-				TGController->ProcessNextUnitInQueue(); 
-			}
-		}
+		Controller->OnUnitDefeated(this);
 	}
 
 	// === 4. АНИМАЦИЯ ИЛИ УДАЛЕНИЕ ===
@@ -747,6 +722,51 @@ void ATGUnit::OnConstruction(const FTransform& Transform)
 	InitializeUnitFromData();
 }
 
+FEffectiveUnitData FUnitDataRow::Resolve(const UWorld* World) const
+{
+	FEffectiveUnitData Data{AttackRating, MainWeapon, UnitPortrait, {}};
+	if (UpgradeWeaponQuestIds.IsEmpty() || !World || !World->IsGameWorld()) return Data;
+
+	const UGameInstance* GameInstance = World->GetGameInstance();
+	const UTGQuestSubsystem* Quests = GameInstance ? GameInstance->GetSubsystem<UTGQuestSubsystem>() : nullptr;
+	if (!Quests || !UpgradeWeaponQuestIds.ContainsByPredicate([Quests](FName QuestId)
+	{
+		return Quests->GetQuestStatus(QuestId) == ETGQuestStatus::Completed;
+	})) return Data;
+
+	Data.AttackRating = static_cast<int32>(FMath::Min<int64>(static_cast<int64>(AttackRating) + FMath::Max(0, UpgradedAttackBonus), MAX_int32));
+	if (UpgradedMainWeapon && !RangedWeapon)
+	{
+		Data.MainWeapon = UpgradedMainWeapon;
+		Data.WeaponCorrection = UpgradedWeaponRelativeTransform;
+	}
+	if (UpgradedProfilePortrait) Data.Portrait = UpgradedProfilePortrait;
+	return Data;
+}
+
+UTexture2D* ATGUnit::GetProfilePortrait() const
+{
+	const FUnitDataRow* Row = UnitDataTable ? UnitDataTable->FindRow<FUnitDataRow>(UnitID, TEXT("Unit profile"), false) : nullptr;
+	return Row ? Row->Resolve(GetWorld()).Portrait : nullptr;
+}
+
+void ATGUnit::EquipMainWeapon(const FEffectiveUnitData& Data)
+{
+	if (!MainWeaponMesh) return;
+
+	if (MainWeaponTransformBeforeUpgrade.IsSet())
+	{
+		MainWeaponMesh->SetRelativeTransform(MainWeaponTransformBeforeUpgrade.GetValue());
+		MainWeaponTransformBeforeUpgrade.Reset();
+	}
+	MainWeaponMesh->SetStaticMesh(Data.MainWeapon);
+	if (Data.WeaponCorrection.IsSet())
+	{
+		MainWeaponTransformBeforeUpgrade = MainWeaponMesh->GetRelativeTransform();
+		MainWeaponMesh->SetRelativeTransform(Data.WeaponCorrection.GetValue() * MainWeaponTransformBeforeUpgrade.GetValue());
+	}
+}
+
 void ATGUnit::InitializeUnitFromData()
 {
     if (!UnitDataTable || UnitID.IsNone()) return;
@@ -756,6 +776,7 @@ void ATGUnit::InitializeUnitFromData()
 
     if (Row)
     {
+       const FEffectiveUnitData EffectiveData = Row->Resolve(GetWorld());
        // 1. ПРИМЕНЯЕМ ТЕЛО
        if (Row->DefaultMesh && UnitMesh)
        {
@@ -845,7 +866,7 @@ void ATGUnit::InitializeUnitFromData()
        Initiative = Row->Initiative;
        Speed = Row->Speed;
        CurrentMovementPoints = Speed; 
-       AttackRating = Row->AttackRating;
+       AttackRating = EffectiveData.AttackRating;
        MinDamage = Row->MinDamage;
        MaxDamage = Row->MaxDamage;
        AttackRange = Row->AttackRange;
@@ -863,7 +884,7 @@ void ATGUnit::InitializeUnitFromData()
     	
     	MaxVisualSoldiers = Row->MaxVisualSoldiers;
        
-       if (MainWeaponMesh) MainWeaponMesh->SetStaticMesh(Row->MainWeapon);
+       EquipMainWeapon(EffectiveData);
        if (OffhandWeaponMesh) OffhandWeaponMesh->SetStaticMesh(Row->OffhandWeapon);
        if (BackpackMesh) BackpackMesh->SetStaticMesh(Row->BackpackItem);
        
@@ -957,7 +978,35 @@ bool ATGUnit::IsFacingTargetRotation() const
 }
 void ATGUnit::CompleteAction()
 {
-	bIsActionInProgress = false; // Снимаем блокировку, ход может идти дальше
+	bAttackActionComplete = true;
+	if (!bAwaitingAttackMontage) bIsActionInProgress = false;
+}
+
+void ATGUnit::CompleteMeleeAttack(ATGUnit* Target)
+{
+	if (!bRetaliationAttack)
+	{
+		if (auto* Controller = Cast<ATGPlayerController>(UGameplayStatics::GetPlayerController(this, 0)))
+		{
+			Controller->QueueRetaliation(this, Target);
+		}
+	}
+	CompleteAction();
+}
+
+bool ATGUnit::IsAttackMontageActive() const
+{
+	const auto IsPlaying = [this](USkeletalMeshComponent* Mesh)
+	{
+		const UAnimInstance* Anim = Mesh ? Mesh->GetAnimInstance() : nullptr;
+		return Anim && Anim->Montage_IsActive(AttackMontage);
+	};
+	if (IsPlaying(UnitMesh)) return true;
+	for (const FSquadMemberVisual& Member : ExtraSquadVisuals)
+	{
+		if (IsPlaying(Member.BodyMesh)) return true;
+	}
+	return false;
 }
 void ATGUnit::CheckSurfaceEffect()
 {

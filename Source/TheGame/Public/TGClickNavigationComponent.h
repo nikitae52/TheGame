@@ -95,10 +95,10 @@ public:
     bool bWalkToDestination = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Exploration|Navigation|Pace", meta=(ClampMin="1"))
-    float RunSpeed = 250.1523f;
+    float RunSpeed = 350.f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Exploration|Navigation|Pace", meta=(ClampMin="1"))
-    float WalkSpeed = 94.515f;
+    float WalkSpeed = 145.f;
 
     UPROPERTY(BlueprintReadOnly, Category="Exploration|Navigation")
     bool bNavigationEnabled = false;

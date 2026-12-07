@@ -9,6 +9,8 @@ class ATGRecruiter;
 class ATGInteractionNPC;
 class UTGQuestDefinition;
 class UButton;
+class UScrollBox;
+class USizeBox;
 class UTextBlock;
 class UVerticalBox;
 class UTGDialogueWidget;
@@ -99,9 +101,19 @@ public:
     UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UVerticalBox> Box_Choices;
     UPROPERTY(BlueprintReadOnly, meta=(BindWidget)) TObjectPtr<UButton> Btn_Close;
 private:
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<USizeBox> DialogueWidth;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<USizeBox> DialogueContentLimit;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<USizeBox> SpeakerPlaqueSize;
+    UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UScrollBox> Scroll_Content;
+
+    FName DisplayedNodeId;
+    FVector2D LastLayoutSize = FVector2D::ZeroVector;
+    float AnswerWrapWidth = 0.f;
     bool bSelectingChoice = false;
+    void UpdateDialogueLayout(FVector2D Available);
     bool IsChoiceVisible(const FTGDialogueChoice& Choice) const;
     UFUNCTION() void HandleQuestsChanged();
 protected:
+    virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
     virtual void NativeDestruct() override;
 };

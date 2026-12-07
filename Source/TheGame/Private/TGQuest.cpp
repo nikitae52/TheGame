@@ -309,13 +309,15 @@ TArray<FQuestJournalEntryViewData> UTGQuestSubsystem::GetJournalEntries(bool bSh
             || (!bShowCompleted && State.Status == ETGQuestStatus::Completed)) continue;
         FQuestJournalEntryViewData Entry;
         Entry.QuestId=Id; Entry.bCompleted=State.Status==ETGQuestStatus::Completed;
-        Entry.Title=FText::Format(Quest->bMainQuest ? NSLOCTEXT("Quest","MainTitle","Основное: {0}")
-            : NSLOCTEXT("Quest","SideTitle","Побочное: {0}"),Quest->Title);
+        Entry.Title=FText::Format(Quest->bMainQuest ? NSLOCTEXT("Quest","MainTitle","Основне завдання: {0}")
+            : NSLOCTEXT("Quest","SideTitle","Додаткове завдання: {0}"),Quest->Title);
         Entry.Description=Quest->Description;
         if(State.Status==ETGQuestStatus::ReadyToTurnIn)
-            Entry.Description=FText::Format(NSLOCTEXT("Quest","TurnIn","{0}\n\nЦели выполнены. Вернитесь к тому, кто выдал задание."),Entry.Description);
-        Entry.RewardText=FText::Format(Entry.bCompleted ? NSLOCTEXT("Quest","RewardClaimed","Получено золота: {0}")
+            Entry.Description=FText::Format(NSLOCTEXT("Quest","TurnIn","{0}\n\nЦілі виконано. Поверніться до того, хто дав завдання."),Entry.Description);
+        Entry.RewardText=FText::Format(Entry.bCompleted ? NSLOCTEXT("Quest","RewardClaimed","Отримано золота: {0}")
             : NSLOCTEXT("Quest","Reward","Золото: {0}"),FText::AsNumber(Quest->GoldReward));
+        if (!Quest->ExtraRewardText.IsEmpty())
+            Entry.RewardText = FText::Format(INVTEXT("{0}\n{1}"), Entry.RewardText, Quest->ExtraRewardText);
         for(int32 I=0;I<Quest->Objectives.Num();++I)
         {
             const auto& Objective=Quest->Objectives[I];

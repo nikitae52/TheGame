@@ -7,6 +7,7 @@
 class UUserWidget;
 class ATGRecruiter;
 class UTexture2D;
+class UTGQuestSubsystem;
 
 /** Adapts the three existing shop rows to the current seller and campaign. No designer values are rules. */
 UCLASS(BlueprintType)
@@ -31,6 +32,7 @@ private:
     TWeakObjectPtr<APlayerController> Owner;
     TWeakObjectPtr<ATGRecruiter> Seller;
     TWeakObjectPtr<UTGHeroStateSubsystem> State;
+    TWeakObjectPtr<UTGQuestSubsystem> Quests;
     UPROPERTY() TObjectPtr<UTexture2D> FallbackPortrait;
     UPROPERTY() TMap<FName,TObjectPtr<UTexture2D>> MiniPortraits;
     int32 SelectedIndex=INDEX_NONE,Quantity=0,MaxQuantity=0;

@@ -6,17 +6,23 @@
 #include "JRPGPrototype.h"
 #include "TGClickNavigationComponent.h"
 #include "TGExplorationCameraComponent.h"
+#include "TGExplorationMapWidget.h"
 #include "TGExplorationMenuHost.h"
 #include "TGHeroStateSubsystem.h"
+#include "TGPlayerController.h"
+#include "TGQuest.h"
 #include "TGRecruiter.h"
 #include "TGRecruitmentShopPresenter.h"
+#include "TGSpell.h"
 #include "TGUnit.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
+#include "Components/InputComponent.h"
 #include "Components/TextBlock.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -90,6 +96,17 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     UTGQuestJournalLibrary::BindOpenWorldJournalButton(OpenWorldHUD);
     if(auto* Button=Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Spellbook"))))
         Button->OnClicked.AddUniqueDynamic(this,&ThisClass::ToggleSpellbook);
+    MapButton = Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Map")));
+    if (MapButton)
+    {
+        MapButton->OnClicked.AddUniqueDynamic(this, &ThisClass::ToggleMap);
+        MapButton->SetToolTipText(NSLOCTEXT("ExplorationMap", "Open", "Карта (M)"));
+        UTGExplorationMapWidget::AttachMinimap(*OpenWorldHUD, *MapButton);
+    }
+    MapInput = NewObject<UInputComponent>(PC);
+    MapInput->RegisterComponent();
+    MapInput->BindKey(EKeys::M, IE_Pressed, this, &ThisClass::ToggleMap);
+    PC->PushInputComponent(MapInput);
     bHUDShown = true;
     DigButton = Cast<UButton>(OpenWorldHUD->WidgetTree->FindWidget(TEXT("Btn_Dig")));
     if (DigButton)
@@ -101,6 +118,12 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     RefreshTreasureIndicators();
     ObservedHeroState=UTGHeroStateLibrary::GetHeroState(PC);
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.AddUniqueDynamic(this,&ThisClass::RefreshHeroStatePresentation);
+    if (auto* GI = PC->GetGameInstance())
+        if (auto* Quests = GI->GetSubsystem<UTGQuestSubsystem>())
+        {
+            ObservedQuests = Quests;
+            Quests->OnQuestsChanged.AddUniqueDynamic(this, &ThisClass::RefreshHeroStatePresentation);
+        }
     RefreshHeroStatePresentation();
     SynchronizePointerMode();
     UE_LOG(LogTGExplorationHUD, Display, TEXT("EXPLORATION_HUD_SHOWN map=%s party_visible=%d"),
@@ -136,11 +159,22 @@ void UTGExplorationHUDSubsystem::HideHUD()
     NextTreasureRefresh = 0;
     if (DigButton) DigButton->OnClicked.RemoveDynamic(this,&ThisClass::HandleDigClicked);
     DigButton = nullptr;
+    if (MapButton) MapButton->OnClicked.RemoveDynamic(this, &ThisClass::ToggleMap);
+    MapButton = nullptr;
+    if (MapInput)
+    {
+        if (auto* PC = OwnerController.Get()) PC->PopInputComponent(MapInput);
+        MapInput->DestroyComponent();
+        MapInput = nullptr;
+    }
     if (auto* PC = OwnerController.Get())
         for (TActorIterator<ATGBuriedTreasure> It(PC->GetWorld()); It; ++It) It->UpdatePresentation(false);
     bTreasureNearby = bCanDigTreasure = false;
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.RemoveDynamic(this,&ThisClass::RefreshHeroStatePresentation);
     ObservedHeroState.Reset();
+    if (auto* Quests = ObservedQuests.Get())
+        Quests->OnQuestsChanged.RemoveDynamic(this, &ThisClass::RefreshHeroStatePresentation);
+    ObservedQuests.Reset();
     CloseMenuForTravel();
     // Finish pending next-tick restoration while the old controller/world still exists.
     if (auto* Journal = GetLocalPlayer()->GetSubsystem<UTGQuestJournalPresenter>()) Journal->CloseForTravel();
@@ -163,19 +197,25 @@ bool UTGExplorationHUDSubsystem::OpenMenu(TSubclassOf<UUserWidget> Class,FName C
     ActiveMenu=CreateWidget<UUserWidget>(PC,Class);
     MenuHost=CreateWidget<UTGExplorationMenuHost>(PC);
     if(!ActiveMenu||!MenuHost){CloseMenuForTravel();return false;}
-    MenuHost->SetMenuContent(ActiveMenu,CloseButton);
+    auto* Map = Cast<UTGExplorationMapWidget>(ActiveMenu);
+    if (Map && !Map->InitializeMap()) { CloseMenuForTravel(); return false; }
+    MenuHost->SetMenuContent(ActiveMenu, CloseButton, Map ? EKeys::M : FKey());
     MenuHost->OnCloseRequested.AddUObject(this,&ThisClass::CloseMenu);
     MenuHost->AddToPlayerScreen(9000);
     // These windows occupy the HUD corner; keep their text and actions unobscured.
-    if ((Class == RecruitmentClass || Class->IsChildOf(UTGDialogueWidget::StaticClass())
+    if ((Class == RecruitmentClass || Class == SpellbookClass || Class->IsChildOf(UTGDialogueWidget::StaticClass())
         || Class->IsChildOf(UTGTreasureFoundWidget::StaticClass())) && OpenWorldHUD)
         OpenWorldHUD->SetVisibility(ESlateVisibility::Collapsed);
-    // There is no learned-spell source on the exploration controller yet. Clear designer cards.
     if(Class==SpellbookClass)
     {
-        if(auto* Spells=FindFProperty<FArrayProperty>(ActiveMenu->GetClass(),TEXT("PlayerSpells")))
-            FScriptArrayHelper(Spells,Spells->ContainerPtrToValuePtr<void>(ActiveMenu)).EmptyValues();
-        if(auto* Refresh=ActiveMenu->FindFunction(TEXT("UpdateBookPages")))ActiveMenu->ProcessEvent(Refresh,nullptr);
+        ActiveMenu->WidgetTree->ForEachWidgetAndDescendants([](UWidget* Widget)
+        {
+            if (auto* Button = Cast<UButton>(Widget); Button && Button->GetFName() == TEXT("Btn_SelectSpell"))
+            {
+                Button->SetIsEnabled(false);
+                Button->SetVisibility(ESlateVisibility::HitTestInvisible);
+            }
+        });
     }
     MenuInput.CaptureAndLock(PC,MenuHost);
     RefreshHeroStatePresentation();
@@ -200,10 +240,11 @@ void UTGExplorationHUDSubsystem::RefreshHeroStatePresentation()
             for(int32 Slot=0;Slot<Army.Num();++Slot)
             {
                 const auto* Row=State->FindUnitData(Army[Slot].UnitId);
+                UTexture2D* EffectivePortrait = Row ? Row->Resolve(ArmyPanel->GetWorld()).Portrait : nullptr;
                 FStructOnScope Params(Set);auto* Memory=Params.GetStructMemory();
                 Index->SetPropertyValue_InContainer(Memory,Slot);
                 // A missing unit portrait must not hide a real stack's count.
-                Portrait->SetObjectPropertyValue_InContainer(Memory,Row&&Row->UnitPortrait?Row->UnitPortrait:EmptyArmyPortrait.Get());
+                Portrait->SetObjectPropertyValue_InContainer(Memory,EffectivePortrait?EffectivePortrait:EmptyArmyPortrait.Get());
                 Count->SetPropertyValue_InContainer(Memory,Army[Slot].Count);
                 Occupied->SetPropertyValue_InContainer(Memory,true);
                 ArmyPanel->ProcessEvent(Set,Memory);
@@ -217,6 +258,17 @@ void UTGExplorationHUDSubsystem::ToggleSpellbook()
 {
     if(ActiveMenu&&ActiveMenu->IsA(SpellbookClass)){CloseMenu();return;}
     OpenMenu(SpellbookClass,TEXT("Btn_CloseBook"));
+}
+
+void UTGExplorationHUDSubsystem::ToggleMap()
+{
+    if (Cast<UTGExplorationMapWidget>(ActiveMenu))
+    {
+        CloseMenu();
+        return;
+    }
+    if (!ActiveMenu && CanUseHUDKeys())
+        OpenMenu(UTGExplorationMapWidget::StaticClass(), TEXT("Btn_CloseMap"));
 }
 
 bool UTGExplorationHUDSubsystem::OpenRecruitment(AActor* Recruiter)
@@ -280,9 +332,9 @@ void UTGExplorationHUDSubsystem::RefreshTreasureIndicators()
     {
         DigButton->SetIsEnabled(bCanDigTreasure);
         DigButton->SetRenderOpacity(bCanDigTreasure ? 1.f : bTreasureNearby ? .75f : .4f);
-        DigButton->SetToolTipText(bCanDigTreasure ? NSLOCTEXT("Treasure","Dig","Выкопать клад рядом с героем")
-            : bTreasureNearby ? NSLOCTEXT("Treasure","Nearby","Клад рядом. Подойдите к золотому огоньку.")
-            : NSLOCTEXT("Treasure","NoTreasure","Поблизости нет кладов"));
+        DigButton->SetToolTipText(bCanDigTreasure ? NSLOCTEXT("Treasure","Dig","Розкопати скарб поруч із героєм")
+            : bTreasureNearby ? NSLOCTEXT("Treasure","Nearby","Скарб поруч. Підійдіть до золотого вогника.")
+            : NSLOCTEXT("Treasure","NoTreasure","Поблизу немає скарбів"));
     }
 }
 
@@ -470,6 +522,16 @@ void UTGExplorationHUDLibrary::ToggleArmyPanel(APlayerController* PC)
 void UTGExplorationHUDLibrary::ResetPointerMode(APlayerController* PC)
 {
     if (auto* Owner = GetPresenter(PC)) Owner->ResetPointerMode(PC);
+}
+
+TMap<FName, TSubclassOf<UTGSpell>> UTGExplorationHUDLibrary::GetSpellbookCatalog(APlayerController* PlayerController)
+{
+    if (const auto* BattleController = Cast<ATGPlayerController>(PlayerController))
+        return BattleController->SpellDatabase;
+
+    const UClass* BattleControllerClass = AJRPGPrototypeBattleGameMode::ResolveBattleControllerClass();
+    const auto* Defaults = BattleControllerClass ? BattleControllerClass->GetDefaultObject<ATGPlayerController>() : nullptr;
+    return Defaults ? Defaults->SpellDatabase : TMap<FName, TSubclassOf<UTGSpell>>();
 }
 
 bool UTGExplorationHUDLibrary::OpenRecruitment(APlayerController* PC,AActor* Recruiter)

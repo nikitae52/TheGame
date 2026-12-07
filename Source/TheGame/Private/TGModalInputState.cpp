@@ -19,6 +19,7 @@ void FTGModalInputState::CaptureAndLock(APlayerController* PC,UUserWidget* Widge
     // Finish a captured RMB drag before saving the input policy to restore after closing.
     if(auto* Camera=PC->FindComponentByClass<UTGExplorationCameraComponent>())
     {Camera->CloseContextMenuForExternalUI(Widget);Camera->EndOrbit();}
+    if(auto* Tactical=Cast<ATGPlayerController>(PC))Tactical->CancelBattleCameraInput();
     Controller=PC;World=PC->GetWorld();
     Focus=FSlateApplication::Get().GetUserFocusedWidget(LP->GetControllerId());
     bCursor=PC->bShowMouseCursor;bClick=PC->bEnableClickEvents;bHover=PC->bEnableMouseOverEvents;

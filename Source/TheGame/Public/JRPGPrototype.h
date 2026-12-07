@@ -49,11 +49,14 @@ public:
     UFUNCTION(BlueprintPure, Category="Prototype")
     bool IsDefeated(FName Id) const { return DefeatedEncounters.Contains(Id); }
     bool IsInBattle() const { return bInBattle; }
+    bool HasCampaignDefeat() const { return bInBattle && LastBattleOutcome==ETGCampaignBattleOutcome::Defeat; }
+    void ShowCampaignDefeat();
     int32 GetVictoryCount() const { return VictoryCount; }
     TArray<FName> GetDefeatedEncounters() const { return DefeatedEncounters.Array(); }
     void PrepareSavedCampaign(const TArray<FName>& Defeated,FName Map,const FTransform& Transform,const FRotator& Rotation,const FTGExplorationViewState& View);
     void ClearCampaignSession(const TArray<FName>& Defeated = {});
     bool HasPendingReturn() const { return bHasReturn; }
+    bool ConsumeCrystalBreak(FName Guardian);
 
 private:
     void ShowOverlay(bool Battle);
@@ -70,6 +73,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UJRPGPrototypeWidget> Overlay;
     UPROPERTY(Transient) TSet<FName> DefeatedEncounters;
     UPROPERTY(Transient) FName ActiveEncounter;
+    FName PendingCrystalBreak;
     UPROPERTY(Transient) FName ReturnMap;
     FTransform ReturnTransform;
     FRotator ReturnCamera;
@@ -108,6 +112,7 @@ class THEGAME_API AJRPGPrototypeBattleGameMode : public ATGGameMode
 {
     GENERATED_BODY()
 public:
+    static TSubclassOf<APlayerController> ResolveBattleControllerClass();
     virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
     virtual void BeginPlay() override;
 };

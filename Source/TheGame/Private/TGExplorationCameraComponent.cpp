@@ -1,9 +1,9 @@
 #include "TGExplorationCameraComponent.h"
 
 #include "TGClickNavigationComponent.h"
+#include "TGDialogue.h"
 #include "TGRecruiter.h"
 #include "TGEnemyHoverComponent.h"
-#include "TGWorldHoverLabel.h"
 #include "TGWorldContextMenu.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -244,31 +244,6 @@ void UTGExplorationCameraComponent::UpdateWorldHover()
         }
         if (EnemyOutline) EnemyOutline->bEnabled = NextEnemy != nullptr;
     }
-    if (Next && !ContextMenu)
-    {
-        auto* PC = GetPlayerController();
-        if (!HoverLabel)
-        {
-            HoverLabel = CreateWidget<UTGWorldHoverLabel>(PC);
-            if (HoverLabel)
-            {
-                HoverLabel->AddToPlayerScreen(11000);
-                HoverLabel->SetDesiredSizeInViewport(FVector2D(220, 62));
-            }
-        }
-        FVector2D Mouse;
-        int32 Width = 0, Height = 0;
-        PC->GetViewportSize(Width, Height);
-        if (HoverLabel && PC->GetMousePosition(Mouse.X, Mouse.Y))
-        {
-            HoverLabel->SetPositionInViewport(FVector2D(
-                FMath::Clamp(Mouse.X + 18, 0.0, FMath::Max(0.0, Width - 250.0)),
-                FMath::Clamp(Mouse.Y + 22, 0.0, FMath::Max(0.0, Height - 85.0))), true);
-            HoverLabel->SetVisibility(ESlateVisibility::HitTestInvisible);
-            HoverLabel->SetSpeakerName(Next->DisplayName);
-        }
-    }
-    else if (HoverLabel) HoverLabel->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UTGExplorationCameraComponent::BeginRightMouseAction()
@@ -293,16 +268,47 @@ void UTGExplorationCameraComponent::EndRightMouseAction()
         && FVector2D::Distance(Mouse, RightMouseStart) < RightMouseDragThreshold
         && Target && Target == GetActorUnderCursor();
     EndOrbit();
-    if (bClick)
+    if (bClick) ShowContextMenuForTarget(Target, Mouse);
+}
+
+void UTGExplorationCameraComponent::ShowContextMenuForTarget(AActor* Target, FVector2D ScreenPosition)
+{
+    if (Cast<ATGInteractionNPC>(Target) && !Cast<ATGRecruiter>(Target))
     {
-        if(Cast<ATGInteractionNPC>(Target) && !Cast<ATGRecruiter>(Target))
-        {
-            auto* Class=DialogueContextMenuClass.LoadSynchronous();
-            if(Class)ActivateContextMenu(Target,CreateWidget<UTGWorldContextMenu>(PC,Class),Mouse);
-        }
-        else if (bUseBlueprintContextMenu && OnContextMenuRequested.IsBound()) OnContextMenuRequested.Broadcast(Target, Mouse);
-        else OpenContextMenu(Target, Mouse);
+        if (auto* Class = DialogueContextMenuClass.LoadSynchronous())
+            ActivateContextMenu(Target, CreateWidget<UTGWorldContextMenu>(GetPlayerController(), Class), ScreenPosition);
     }
+    else if (bUseBlueprintContextMenu && OnContextMenuRequested.IsBound())
+        OnContextMenuRequested.Broadcast(Target, ScreenPosition);
+    else OpenContextMenu(Target, ScreenPosition);
+}
+
+void UTGExplorationCameraComponent::RetargetOrDismissContextMenu()
+{
+    auto* PC = GetPlayerController();
+    FHitResult Hit;
+    FVector2D Mouse;
+    if (!ContextMenu || !PC || !PC->GetMousePosition(Mouse.X, Mouse.Y)
+        || !PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, Hit)
+        || Hit.GetActor() == ContextTarget.Get())
+    {
+        CloseContextMenu();
+        return;
+    }
+    const TWeakObjectPtr<AActor> Target = Hit.GetActor();
+    if (!Target.IsValid() || (!Cast<ATGInteractionNPC>(Target.Get()) && !Target->FindComponentByClass<UTGEnemyHoverComponent>()))
+    {
+        CloseContextMenu();
+        return;
+    }
+    CloseContextMenuForExternalUI();
+    // The removed popup can remain in Slate's hit test grid until the next frame.
+    ContextRestoreTimer = GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,
+        [this, Target, Mouse]()
+        {
+            if (!ContextMenu && Target.IsValid() && CanControlCamera(false))
+                ShowContextMenuForTarget(Target.Get(), Mouse);
+        }));
 }
 
 void UTGExplorationCameraComponent::OpenContextMenu(AActor* Target, FVector2D ScreenPosition)
@@ -313,16 +319,19 @@ void UTGExplorationCameraComponent::OpenContextMenu(AActor* Target, FVector2D Sc
 
 bool UTGExplorationCameraComponent::ActivateContextMenu(AActor* Target, UTGWorldContextMenu* Widget, FVector2D ScreenPosition)
 {
-    if (!IsValid(Target) || !IsValid(Widget) || !CanControlCamera(true)) return false;
+    if (!IsValid(Target) || !IsValid(Widget) || !CanControlCamera(false)) return false;
     const auto* Recruiter = Cast<ATGRecruiter>(Target);
     const auto* NPC = Cast<ATGInteractionNPC>(Target);
     const auto* Enemy = Target->FindComponentByClass<UTGEnemyHoverComponent>();
-    if (!(Recruiter && Recruiter->bTradingEnabled) && !(NPC && NPC->Dialogue) && !(Enemy && Enemy->CanBeAttacked())) return false;
+    const bool bRecruit = Recruiter && Recruiter->bTradingEnabled;
+    const bool bTalk = NPC && NPC->Dialogue && NPC->DialogueWidgetClass;
+    const bool bAttack = Enemy && Enemy->CanBeAttacked();
+    if (!bRecruit && !bTalk && !bAttack) return false;
     CloseContextMenuForExternalUI();
     auto* PC = GetPlayerController();
     ContextMenu = Widget;
     ContextTarget = Target;
-    ContextMenu->Configure(Enemy != nullptr, ScreenPosition);
+    ContextMenu->Configure(Target, ScreenPosition, bAttack, bRecruit, bTalk);
     ContextMenu->OnActionChosen.AddUObject(this, &ThisClass::HandleContextAction);
     ContextMenu->OnCloseRequested.AddUObject(this, &ThisClass::CloseContextMenu);
     ContextMenu->AddToPlayerScreen(12000);
@@ -470,7 +479,6 @@ void UTGExplorationCameraComponent::EndPlay(const EEndPlayReason::Type EndPlayRe
     if (HoveredEnemy.IsValid())
         if (auto* Hover = HoveredEnemy->FindComponentByClass<UTGEnemyHoverComponent>()) Hover->SetHighlighted(false);
     HoveredEnemy.Reset();
-    if (HoverLabel) { HoverLabel->RemoveFromParent(); HoverLabel = nullptr; }
     if (EnemyOutline) { EnemyOutline->DestroyComponent(); EnemyOutline = nullptr; }
     StopOrbit(false);
     if (IsValid(CameraBoom)) CameraBoom->RemoveTickPrerequisiteComponent(this);
