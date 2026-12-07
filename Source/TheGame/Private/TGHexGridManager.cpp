@@ -257,11 +257,7 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 				// Если клетка проходима и мы её еще не посещали
 				if (bIsTileWalkable)
 				{
-					// Замени старую строку на эту (в ShowWalkableHexes и в FindPath)
-					int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil || 
-				  HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil ||
-				  HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil_Fire) ? 2 : 1;
-					int32 NewDist = CurrentDist + MoveCost;
+					const int32 NewDist = CurrentDist + GetTileMoveCost(NeighborIndex);
 
 					// Если нам хватает ОД, И (мы тут еще не были ИЛИ нашли путь дешевле)
 					if (NewDist <= Range && (!Visited.Contains(NeighborIndex) || NewDist < Visited[NeighborIndex]))
@@ -289,7 +285,7 @@ void ATGHexGridManager::ShowWalkableHexes(int32 CenterIndex, int32 Range)
 	if (GEngine) 
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, 
-			FString::Printf(TEXT("Доступні клітинки: %d"), Visited.Num()));
+			FText::Format(NSLOCTEXT("CombatFeedback", "WalkableTiles", "Доступні клітинки: {0}"), Visited.Num()).ToString());
 	}
 }
 
@@ -569,6 +565,24 @@ void ATGHexGridManager::DrawPath(const TArray<int32>& Path, int32 StartIndex)
 	}
 }
 
+int32 ATGHexGridManager::GetSurfaceMoveCost(EHexSurfaceType SurfaceType)
+{
+	switch (SurfaceType)
+	{
+	case EHexSurfaceType::Oil:
+	case EHexSurfaceType::PoisonOil:
+	case EHexSurfaceType::PoisonOil_Fire:
+		return 2;
+	default:
+		return 1;
+	}
+}
+
+int32 ATGHexGridManager::GetTileMoveCost(int32 TileIndex) const
+{
+	return HexGridData.IsValidIndex(TileIndex) ? GetSurfaceMoveCost(HexGridData[TileIndex].SurfaceType) : 0;
+}
+
 TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 {
 	TArray<int32> Path;
@@ -637,9 +651,7 @@ TArray<int32> ATGHexGridManager::FindPath(int32 StartIndex, int32 TargetIndex)
 				bool bWalkable = HexGridData[NeighborIndex].bIsWalkable && (HexGridData[NeighborIndex].OccupyingUnit == nullptr);
 				if (!bWalkable) continue; // Ігноруємо каміння та інших юнітів
 
-				// Замени старую строку на эту (в ShowWalkableHexes и в FindPath)
-				int32 MoveCost = (HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::Oil || HexGridData[NeighborIndex].SurfaceType == EHexSurfaceType::PoisonOil) ? 2 : 1;
-				int32 TentativeGScore = GScore[Current] + MoveCost;
+				const int32 TentativeGScore = GScore[Current] + GetTileMoveCost(NeighborIndex);
 
 				if (!GScore.Contains(NeighborIndex) || TentativeGScore < GScore[NeighborIndex])
 				{

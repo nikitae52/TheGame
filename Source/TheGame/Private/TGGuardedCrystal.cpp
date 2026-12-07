@@ -52,6 +52,13 @@ void ATGGuardedCrystal::BeginPlay()
     SetActorTickEnabled(bAwaitingBreak);
 }
 
+bool ATGGuardedCrystal::IsClearedOnMap() const
+{
+    const auto* Campaign = GetGameInstance<UJRPGPrototypeGameInstance>();
+    // Keep the intact marker during the short return-from-battle shatter sequence.
+    return bShattered || (HasActorBegunPlay() && !bAwaitingBreak && Campaign && Campaign->IsDefeated(GuardianId));
+}
+
 void ATGGuardedCrystal::Shatter(bool bAnimate)
 {
     bAwaitingBreak=false;
@@ -80,6 +87,7 @@ void ATGGuardedCrystal::Shatter(bool bAnimate)
         }
     }
     SetActorTickEnabled(!Fragments.IsEmpty());
+    OnShattered.Broadcast();
 }
 
 void ATGGuardedCrystal::LaunchGrowthChips()

@@ -9,6 +9,8 @@ class UHierarchicalInstancedStaticMeshComponent;
 class UInstancedStaticMeshComponent;
 class UWidgetComponent;
 
+DECLARE_MULTICAST_DELEGATE(FTGCrystalShattered);
+
 /** Exploration landmark that shares its guardian's saved victory state. */
 UCLASS(Blueprintable)
 class THEGAME_API ATGGuardedCrystal : public AStaticMeshActor
@@ -25,6 +27,8 @@ public:
     UPROPERTY(EditAnywhere, Category="Crystal") TObjectPtr<UStaticMesh> FragmentMesh;
     UPROPERTY(EditAnywhere, Category="Crystal", meta=(ClampMin="0")) float HintDistance=2000.f;
     UPROPERTY(BlueprintReadOnly, Transient, Category="Crystal") bool bShattered=false;
+    bool IsClearedOnMap() const;
+    FTGCrystalShattered OnShattered;
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
 private:

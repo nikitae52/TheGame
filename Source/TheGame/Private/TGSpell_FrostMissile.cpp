@@ -53,7 +53,7 @@ void UTGSpell_FrostMissile::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, 
 				TArray<TSubclassOf<UTGEffect>> EmptyEffects;
 				Grid->SetHexSurface(CheckIndex, EHexSurfaceType::Ice, RemainingDuration, EmptyEffects);
 				
-				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Вода замерзла і перетворилася на лід!"));
+				if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, NSLOCTEXT("CombatFeedback", "WaterFroze", "Вода замерзла і перетворилася на лід!").ToString());
 
 				// Если в этой луже стоял юнит
 				if (Tile.OccupyingUnit)
@@ -97,7 +97,7 @@ void UTGSpell_FrostMissile::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, 
 		if (bWasWet)
 		{
 			FrostDuration = 2; // Был мокрый -> обморожение на 2 хода
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, TEXT("Ціль була мокрою! Обмороження на 2 ходи."));
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, NSLOCTEXT("CombatFeedback", "WetTargetFrostbite", "Ціль була мокрою! Обмороження на 2 ходи.").ToString());
 		}
 
 		// Применяем финальное обморожение

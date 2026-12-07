@@ -17,14 +17,14 @@
 | Цели, тексты, награды и реплики селянина | Content Browser → Prototype/MountainTraverse/Quests |
 | Кристаллы и их охрана | BP_ArcaneCrystalCluster в Prototype/MountainTraverse/Blueprints. Guardian Id на экземпляре совпадает с Encounter Id отряда. У третьего кристалла меш SM_MT_CrystalSeal с коллизией на весь проём. Меши Rubble и Fragment Mesh задают вид разрушения. Текст подсказки находится в Prototype/MountainTraverse/UI/WBP_CrystalHint |
 | Пещера и односторонний спуск | Crystal_Grotto и Grotto_OneWayDrop в World Outliner. Верхняя и нижняя точки Nav Link должны лежать на своих полках |
-| Исходная геометрия | [Рельеф и траектории](build_terrain.py), [пещера и кристаллы](build_mountain_sites.py) |
-| Сборка уровня | Сначала выполнить оба генератора геометрии, затем [сборку карты](create_unreal_blockout.py) в Unreal Editor. Она вызывает [расстановку и настройку заданий](place_mountain_sites.py). Для Play все ассеты уже сохранены |
+| Исходная геометрия | Исторические генераторы рельефа, пещеры и кристаллов лежат в локальном архиве `Saved/ScriptAudit/ArchivedPythonNonTests/LevelReferences` |
+| Сборка уровня | Для запуска Play используйте сохранённую карту и ассеты. Редакторские скрипты первоначальной сборки и расстановки находятся в том же архиве |
 
 ## Зимнее оформление перевала
 
 Ели из Stylized Spruce Forest растут от лагеря до верхней тропы. Возле дороги есть кусты, валежник и камни из Stylized Rocks FREE Pack. В долине и на её склонах растут ели с упрощённой геометрией и без динамических теней. Снег и камень смешиваются по наклону поверхности, а утоптанная тропа плавно переходит в снег на обочинах. Вблизи камеры карта `T_MT_SnowSurfaceDetail` добавляет зернистость и мелкий рельеф. На утоптанном снегу рельеф слабее и поверхность чуть менее шероховатая. Снежинки у смотровой движутся за счёт вершинной анимации материала `M_MT_SnowFlurry`.
 
-В Outliner объекты собраны в `MountainTraverse/07 Winter Art`. Положение деревьев и камней задаёт [генератор расстановки](build_winter_layout.py). [Редакторский скрипт](place_winter_look.py) применяет расстановку, снег и свет к уже открытой карте. Для импорта неба с нуля скрипт читает `Saved/MountainTraverse/T_MT_OvercastSky.hdr`. Это [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) от Sergej Majboroda и Jarod Guest, CC0.
+В Outliner объекты собраны в `MountainTraverse/07 Winter Art`. Генератор расстановки деревьев и камней и редакторский скрипт зимнего оформления перенесены в локальный архив. Для импорта неба с нуля в них использовался `Saved/MountainTraverse/T_MT_OvercastSky.hdr`. Это [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) от Sergej Majboroda и Jarod Guest, CC0.
 
 На этой карте `BP_MT_WinterSettings` использует анимацию скелета для одежды героя. Симуляция ткани на одежде здесь отключена по результатам замеров PIE.
 

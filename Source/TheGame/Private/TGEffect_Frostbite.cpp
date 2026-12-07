@@ -16,7 +16,7 @@ void UTGEffect_Frostbite::OnApplied_Implementation(ATGUnit* Target)
 	// Замедление СРАЗУ при попадании
 	if (Target->CurrentMovementPoints > 0) Target->CurrentMovementPoints -= 1;
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, FString::Printf(TEXT("Обмороження! Шкода: %d, -1 ОД"), FrostDamage));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, FText::Format(NSLOCTEXT("CombatFeedback", "FrostbiteImpact", "Обмороження! Шкода: {0}, -1 ОД"), FrostDamage).ToString());
 }
 
 void UTGEffect_Frostbite::OnTurnStart_Implementation(ATGUnit* Target)
@@ -29,5 +29,5 @@ void UTGEffect_Frostbite::OnTurnStart_Implementation(ATGUnit* Target)
 	// Замедление в начале каждого хода, пока висит дебафф
 	if (Target->CurrentMovementPoints > 0) Target->CurrentMovementPoints -= 1;
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, FString::Printf(TEXT("Холод пронизує! Шкода: %d, -1 ОД"), FrostDamage));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Cyan, FText::Format(NSLOCTEXT("CombatFeedback", "FrostbiteTick", "Холод пронизує! Шкода: {0}, -1 ОД"), FrostDamage).ToString());
 }

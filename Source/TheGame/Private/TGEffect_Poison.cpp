@@ -15,7 +15,7 @@ void UTGEffect_Poison::OnApplied_Implementation(ATGUnit* Target)
 	int32 PoisonDamage = FMath::RandRange(MinDamage, MaxDamage);
 	Target->ReceiveDamage(PoisonDamage, EDamageType::Poison, nullptr); // Наносим урон сразу
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Purple, FString::Printf(TEXT("Миттєва шкода від отрути: %d!"), PoisonDamage));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Purple, FText::Format(NSLOCTEXT("CombatFeedback", "PoisonImpact", "Миттєва шкода від отрути: {0}!"), PoisonDamage).ToString());
 }
 
 // 2. Срабатывает КАЖДЫЙ РАЗ в начале хода врага
@@ -26,5 +26,5 @@ void UTGEffect_Poison::OnTurnStart_Implementation(ATGUnit* Target)
 	int32 PoisonDamage = FMath::RandRange(MinDamage, MaxDamage);
 	Target->ReceiveDamage(PoisonDamage, EDamageType::Poison, nullptr); // Наносим периодический урон[cite: 25]
 
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Purple, FString::Printf(TEXT("Періодична шкода від отрути: %d!"), PoisonDamage));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Purple, FText::Format(NSLOCTEXT("CombatFeedback", "PoisonTick", "Періодична шкода від отрути: {0}!"), PoisonDamage).ToString());
 }

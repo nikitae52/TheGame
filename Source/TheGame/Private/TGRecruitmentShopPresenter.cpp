@@ -1,6 +1,7 @@
 #include "TGRecruitmentShopPresenter.h"
 
 #include "TGRecruiter.h"
+#include "TGQuest.h"
 #include "TGUnit.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
@@ -8,6 +9,7 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Engine/Texture2D.h"
+#include "Engine/GameInstance.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/PlayerController.h"
 
@@ -61,6 +63,12 @@ bool UTGRecruitmentShopPresenter::Initialize(UUserWidget* Shop,APlayerController
     RowButton(1)->OnClicked.AddUniqueDynamic(this,&ThisClass::SelectSecond);
     RowButton(2)->OnClicked.AddUniqueDynamic(this,&ThisClass::SelectThird);
     State->OnHeroStateChanged.AddUniqueDynamic(this,&ThisClass::Refresh);
+    if (auto* GI = Buyer->GetGameInstance())
+        if (auto* QuestSystem = GI->GetSubsystem<UTGQuestSubsystem>())
+        {
+            Quests = QuestSystem;
+            QuestSystem->OnQuestsChanged.AddUniqueDynamic(this, &ThisClass::Refresh);
+        }
     SelectedIndex=Recruiter->Offers.IsEmpty()?INDEX_NONE:0;
     RefreshView(true);return true;
 }
@@ -68,6 +76,8 @@ bool UTGRecruitmentShopPresenter::Initialize(UUserWidget* Shop,APlayerController
 void UTGRecruitmentShopPresenter::Shutdown()
 {
     if(auto* Campaign=State.Get())Campaign->OnHeroStateChanged.RemoveDynamic(this,&ThisClass::Refresh);
+    if (auto* QuestSystem = Quests.Get()) QuestSystem->OnQuestsChanged.RemoveDynamic(this, &ThisClass::Refresh);
+    Quests.Reset();
     if(auto* Shop=View.Get())
     {
         if(auto* Button=Find<UButton>(Shop,TEXT("Btn_Increase")))Button->OnClicked.RemoveDynamic(this,&ThisClass::IncreaseQuantity);
@@ -137,7 +147,10 @@ void UTGRecruitmentShopPresenter::RefreshView(bool bResetQuantity)
             if(auto* Material=Image->GetDynamicMaterial())
             {
                 const auto* Mini=Offer?MiniPortraits.Find(Offer->UnitId):nullptr;
-                auto* Portrait=Mini&&Mini->Get()?Mini->Get():Row&&Row->UnitPortrait?Row->UnitPortrait:FallbackPortrait.Get();
+                UTexture2D* Portrait = Row ? Row->Resolve(Shop->GetWorld()).Portrait : nullptr;
+                // The mini material center-crops the source to its frame while preserving its aspect ratio.
+                if (Mini && Mini->Get() && (!Row || Portrait == Row->UnitPortrait)) Portrait = Mini->Get();
+                if (!Portrait) Portrait = FallbackPortrait.Get();
                 Material->SetTextureParameterValue(TEXT("SourceImage"),Portrait);
             }
     }
@@ -155,11 +168,12 @@ void UTGRecruitmentShopPresenter::RefreshView(bool bResetQuantity)
         FText::Format(NSLOCTEXT("Recruitment","BuyTooltip","Найняти {0} · золото: {1}"),Number(Quantity),FText::AsNumber(Quote.UnitPrice*Quantity)):Reason(Quote.Result));
     auto* Profile=Find<UUserWidget>(Shop,TEXT("UnitProfile"));
     const auto* Row=Campaign->FindUnitData(UnitId);
+    const FEffectiveUnitData EffectiveData = Row ? Row->Resolve(Shop->GetWorld()) : FEffectiveUnitData{};
     Text(Profile,TEXT("Text_UnitName"),Row?Row->UnitName:NSLOCTEXT("Recruitment","NoUnits","Немає доступних бійців"));
     const FName Stats[]={TEXT("Text_Leadership"),TEXT("Text_Attack"),TEXT("Text_Defence"),TEXT("Text_Initiative"),TEXT("Text_Speed"),TEXT("Text_Health"),TEXT("Text_Penetration")};
-    const int32 Values[]={Row?Row->Leadership:0,Row?Row->AttackRating:0,Row?Row->DefenseRating:0,Row?Row->Initiative:0,Row?Row->Speed:0,Row?Row->MaxHealth:0,Row?Row->ArmorPenetration:0};
+    const int32 Values[]={Row?Row->Leadership:0,EffectiveData.AttackRating,Row?Row->DefenseRating:0,Row?Row->Initiative:0,Row?Row->Speed:0,Row?Row->MaxHealth:0,Row?Row->ArmorPenetration:0};
     for(int32 Index=0;Index<UE_ARRAY_COUNT(Stats);++Index)Text(Profile,Stats[Index],Row?Number(Values[Index]):FText::FromString(TEXT("—")));
     Text(Profile,TEXT("Text_Damage"),Row?FText::Format(NSLOCTEXT("Recruitment","Damage","{0}–{1}"),Number(Row->MinDamage),Number(Row->MaxDamage)):FText::FromString(TEXT("—")));
     Text(Profile,TEXT("Text_SquadCapacity"),FText::Format(NSLOCTEXT("Recruitment","Capacity","Місткість загону: {0} / {1}"),Number(Quote.OwnedCount),Number(Quote.Capacity)));
-    if(auto* Image=Find<UImage>(Profile,TEXT("Image_UnitPortrait")))Image->SetBrushFromTexture(Row&&Row->UnitPortrait?Row->UnitPortrait:FallbackPortrait.Get());
+    if(auto* Image=Find<UImage>(Profile,TEXT("Image_UnitPortrait")))Image->SetBrushFromTexture(EffectiveData.Portrait?EffectiveData.Portrait:FallbackPortrait.Get());
 }

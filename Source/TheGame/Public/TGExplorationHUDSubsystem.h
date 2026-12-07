@@ -121,6 +121,7 @@ private:
     void RestoreMenuInput();
     UFUNCTION() void RefreshHeroStatePresentation();
     TWeakObjectPtr<class UTGHeroStateSubsystem> ObservedHeroState;
+    TWeakObjectPtr<class UTGQuestSubsystem> ObservedQuests;
 };
 
 UCLASS()

@@ -8,6 +8,7 @@ class UTextBlock;
 class UCanvasPanel;
 class UFont;
 class UTGMainMenuWidget;
+class UTGSettingsWidget;
 
 UCLASS()
 class THEGAME_API UTGFantasyMenuButton : public UUserWidget
@@ -43,14 +44,17 @@ public:
     void Activate(int32 Index);
     bool HandleKey(FKey Key);
     int32 GetSelectedIndex() const { return SelectedIndex; }
-    bool IsDialogOpen() const { return bDialogOpen; }
+    bool IsDialogOpen() const { return bDialogOpen || SettingsMenu != nullptr; }
     void FocusSelection();
 protected:
     virtual void NativeOnInitialized() override;
     virtual void NativeTick(const FGeometry& Geometry,float DeltaTime) override;
+    virtual void NativeDestruct() override;
     virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry,const FKeyEvent& Event) override;
 private:
     UFUNCTION() void CloseDialog();
+    void OpenSettings();
+    void CloseSettings();
     void ShowDialog(int32 Index);
     void UpdateLayout();
     void TickReview(float DeltaTime);
@@ -59,6 +63,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UCanvasPanel> Dialog;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> DialogText;
     UPROPERTY(Transient) TObjectPtr<UButton> BackButton;
+    UPROPERTY(Transient) TObjectPtr<UTGSettingsWidget> SettingsMenu;
     UPROPERTY() TObjectPtr<UFont> MenuFont;
     int32 SelectedIndex=0;
     bool bDialogOpen=false;

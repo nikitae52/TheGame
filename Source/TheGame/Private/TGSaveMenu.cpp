@@ -2,6 +2,8 @@
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "TGCampaignSave.h"
+#include "TGSettingsText.h"
+#include "TGSettingsWidget.h"
 #include "TGExplorationHUDSubsystem.h"
 #include "TGExplorationCameraComponent.h"
 #include "QuestJournal/TGQuestJournalPresenter.h"
@@ -183,6 +185,26 @@ void UTGSaveMenuWidget::ConfigureActionRows()
     auto* Primary=Cast<UHorizontalBox>(GetWidgetFromName(TEXT("Actions")));
     auto* Secondary=Cast<UHorizontalBox>(GetWidgetFromName(TEXT("Footer")));
     if (!Primary || !Secondary) return;
+    if (!bLoadOnly && !SettingsButton)
+    {
+        SettingsButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("Btn_Settings"));
+        SettingsButton->SetStyle(Btn_Close->GetStyle());
+        SettingsButton->SetBackgroundColor(Btn_Close->GetBackgroundColor());
+        auto* Caption = WidgetTree->ConstructWidget<UTextBlock>();
+        Caption->SetText(TGSettingsText::Title());
+        if (const auto* CloseLabel = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Btn_Close"))))
+        {
+            Caption->SetFont(CloseLabel->GetFont());
+            Caption->SetColorAndOpacity(CloseLabel->GetColorAndOpacity());
+        }
+        Caption->SetJustification(ETextJustify::Center);
+        Caption->SetVisibility(ESlateVisibility::HitTestInvisible);
+        SettingsButton->SetContent(Caption);
+        auto* ButtonSlot = Secondary->AddChildToHorizontalBox(SettingsButton);
+        ButtonSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        ButtonSlot->SetPadding(FMargin(8, 0, 0, 0));
+        SettingsButton->OnClicked.AddDynamic(this, &ThisClass::OpenSettings);
+    }
     if (auto* Row=bLoadOnly ? Primary : Secondary; Btn_Close->GetParent()!=Row)
     {
         Btn_Close->RemoveFromParent();
@@ -211,7 +233,9 @@ void UTGSaveMenuWidget::ConfigureActionRows()
 void UTGSaveMenuWidget::Configure(bool bOnlyLoad)
 {
     bLoadOnly=bOnlyLoad;
-    Text_Title->SetText(bLoadOnly?NSLOCTEXT("SaveUI","LoadTitle","Завантаження гри"):NSLOCTEXT("SaveUI","SaveTitle","Збереження"));
+    Text_Title->SetText(bLoadOnly
+        ? NSLOCTEXT("SaveUI", "LoadTitle", "Завантаження гри")
+        : NSLOCTEXT("SaveUI", "SaveLoadTitle", "Збереження та завантаження"));
     Btn_Save->SetVisibility(bLoadOnly?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
     Btn_MainMenu->SetVisibility(bLoadOnly?ESlateVisibility::Collapsed:ESlateVisibility::Visible);
     ConfigureActionRows();
@@ -296,6 +320,25 @@ void UTGSaveMenuWidget::Load()
     else if(auto* System=Saves(this))System->LoadCampaign(SelectedSlot());
 }
 void UTGSaveMenuWidget::Close(){if(auto* Owner=UTGSaveMenuLibrary::GetPresenter(GetOwningPlayer()))Owner->CloseMenu();}
+
+void UTGSaveMenuWidget::OpenSettings()
+{
+    if (!bLoadOnly && Confirmation == EConfirm::None)
+    {
+        if (auto* Owner = UTGSaveMenuLibrary::GetPresenter(GetOwningPlayer()))
+        {
+            Owner->OpenSettings();
+        }
+    }
+}
+
+void UTGSaveMenuWidget::FocusSettingsButton()
+{
+    if (SettingsButton)
+    {
+        SettingsButton->SetUserFocus(GetOwningPlayer());
+    }
+}
 void UTGSaveMenuWidget::MainMenu(){Ask(EConfirm::MainMenu,NSLOCTEXT("SaveUI","ProgressWarning","Незбережений прогрес буде втрачено."));}
 void UTGSaveMenuWidget::Confirm()
 {
@@ -388,6 +431,11 @@ bool UTGSaveMenuPresenter::OpenMenu(bool bOnlyLoad)
 }
 void UTGSaveMenuPresenter::CloseMenu(bool bImmediate)
 {
+    if (SettingsMenu)
+    {
+        SettingsMenu->RemoveFromParent();
+        SettingsMenu = nullptr;
+    }
     if(Menu){Menu->RemoveFromParent();Menu=nullptr;}
     if(auto* World=MenuWorld.Get())
     {
@@ -397,6 +445,35 @@ void UTGSaveMenuPresenter::CloseMenu(bool bImmediate)
         if(!bImmediate){RestoreTimer=World->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this,&ThisClass::RestoreInput));return;}
     }
     RestoreInput();
+}
+
+void UTGSaveMenuPresenter::OpenSettings()
+{
+    const auto* System = Saves(this);
+    if (!Menu || SettingsMenu || IsLoadOnly() || !System || System->IsBusy())
+    {
+        return;
+    }
+    SettingsMenu = CreateWidget<UTGSettingsWidget>(Menu->GetOwningPlayer());
+    if (!SettingsMenu || !SettingsMenu->AddToPlayerScreen(15001))
+    {
+        SettingsMenu = nullptr;
+        return;
+    }
+    SettingsMenu->OnClosed.BindUObject(this, &ThisClass::CloseSettings);
+    Menu->SetVisibility(ESlateVisibility::Collapsed);
+    SettingsMenu->FocusControls();
+}
+
+void UTGSaveMenuPresenter::CloseSettings()
+{
+    if (SettingsMenu)
+    {
+        SettingsMenu->RemoveFromParent();
+        SettingsMenu = nullptr;
+        Menu->SetVisibility(ESlateVisibility::Visible);
+        Menu->FocusSettingsButton();
+    }
 }
 void UTGSaveMenuPresenter::RestoreInput()
 {
@@ -425,6 +502,7 @@ void UTGSaveMenuPresenter::CloseDefeat()
 }
 void UTGSaveMenuPresenter::Escape()
 {
+    if (SettingsMenu) { CloseSettings(); return; }
     if(Menu){CloseMenu();return;}
     OpenMenu(false);
 }

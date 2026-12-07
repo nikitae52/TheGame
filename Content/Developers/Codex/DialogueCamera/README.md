@@ -4,4 +4,4 @@
 
 [Поведение, настройки, проверки и откат](../../../../docs/DIALOGUE_CAMERA.md).
 
-`test_focus.py` — PIE-проверки камеры; `verify_focus.py` — сохранённый результат. `match_dialogue_layout.py` предназначен для первоначальной настройки, повторно поверх готового виджета не запускать. Результаты: `layout.json`, `focus_runtime.json`, `verification.json`.
+`test_focus.py` проверяет камеру в PIE. `verify_focus.py` проверяет сохранённый результат. Скрипт первоначальной настройки `match_dialogue_layout.py` перенесён в локальный архив `Saved/ScriptAudit/ArchivedPythonAuthoring`. Результаты хранятся в `layout.json`, `focus_runtime.json` и `verification.json`.

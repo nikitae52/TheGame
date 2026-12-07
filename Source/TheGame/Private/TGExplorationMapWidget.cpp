@@ -1,8 +1,6 @@
 #include "TGExplorationMapWidget.h"
 
 #include "Blueprint/WidgetTree.h"
-#include "Brushes/SlateRoundedBoxBrush.h"
-#include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
@@ -13,7 +11,9 @@
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
+#include "Engine/Font.h"
 #include "Engine/SceneCapture2D.h"
+#include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -23,475 +23,226 @@
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
-#include "Styling/CoreStyle.h"
+#include "Textures/SlateShaderResource.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Widgets/SLeafWidget.h"
+#include "JRPGPrototype.h"
+#include "TGExplorationHUDSubsystem.h"
 #include "TGGuardedCrystal.h"
 #include "TGRecruiter.h"
-#include "Widgets/SLeafWidget.h"
 
 namespace
 {
-    const FVector2D MapSize(960, 600);
-    const FVector2D WindowSize(1000, 704);
-    const FVector PassCenter(400, -1400, 0);
-    constexpr double PassWidth = 24600;
-    constexpr float HeroMarkerSize = 48.f;
-    const FLinearColor Gold(.82f, .60f, .31f);
-    const FLinearColor TextColor(.84f, .87f, .91f);
-    const FLinearColor WaypointColor(.44f, .69f, .77f);
-    const FLinearColor CaveColor(.61f, .49f, .77f);
-    const FLinearColor HeroColor(1.f, .78f, .34f);
-    const FLinearColor CampColor(.38f, .86f, .76f);
-    const FLinearColor CrystalColor(.8f, .47f, 1.f);
-    const FLinearColor ClearedColor(.58f, .64f, .70f);
-
-    FVector2D ProjectMapPoint(FVector World, FVector Center, double Width)
-    {
-        const FVector Offset = World - Center;
-        return MapSize * .5 + FVector2D(Offset.Y, -Offset.X) * (MapSize.X / Width);
-    }
-
-    FVector2D PassPoint(FVector2D WorldMetres)
-    {
-        return ProjectMapPoint(FVector(WorldMetres.X * 100, WorldMetres.Y * 100, 0), PassCenter, PassWidth);
-    }
-
-    // The open-air trails follow LevelReferences/build_terrain.py, with the cave entrance and drop
-    // aligned to the placed level in build_mountain_sites.py.
-    const FVector2D MainTrail[] = {
-        {-40,-91}, {-43,-75}, {-36,-63}, {-24,-56}, {-9,-51}, {8,-51}, {23,-41}, {35,-32},
-        {47,-26}, {44,-15}, {35,-4}, {18,-5}, {-3,2}, {-27,10}, {-43,12}, {-53,24}, {-62,39},
-        {-60,52}, {-44,67}, {-25,74}, {-7,71}, {15,65}, {30,57}, {41.5,59.2}
-    };
-    const FVector2D CampTrail[] = {{-47,-96}, {-40,-91}, {-25,-94}, {-16,-99}, {-7,-98}, {2,-101}, {9,-106}};
-    const FVector2D CaveTrail[] = {{41.5,59.2}, {50,62}, {63,67}, {69,63}, {72,57}, {73,50.7}};
-    const FVector2D ReturnTrail[] = {{73,50.7}, {73,46.3}, {68,38}, {65,30}, {54,23}, {48,13}, {46,4}, {35,-4}};
-    const FVector2D ForestStands[] = {
-        {-56,-78}, {-30,-75}, {-43,-45}, {20,-57}, {33,-21}, {-19,-2}, {-43,22},
-        {-69,30}, {-56,85}, {-12,88}, {14,80}, {22,35}, {66,27}
-    };
-
-#include "TGMountainPassContours.inl"
-
-    TArray<FVector2f> TraceTrail(TConstArrayView<FVector2D> Waypoints)
-    {
-        TArray<FVector2f> Path;
-        for (int32 Index = 0; Index < Waypoints.Num() - 1; ++Index)
-        {
-            const FVector2D Start = Waypoints[Index];
-            const FVector2D End = Waypoints[Index + 1];
-            const FVector2D Before = Waypoints[FMath::Max(0, Index - 1)];
-            const FVector2D After = Waypoints[FMath::Min(Index + 2, Waypoints.Num() - 1)];
-            for (int32 Step = 0; Step < 8; ++Step)
-                Path.Emplace(PassPoint(FMath::CubicInterp(Start, (End - Before) * .5,
-                    End, (After - Start) * .5, Step / 8.0)));
-        }
-        Path.Emplace(PassPoint(Waypoints.Last()));
-        return Path;
-    }
-
-    struct FPassMapGeometry
-    {
-        const TArray<FVector2f> Main = TraceTrail(MainTrail);
-        const TArray<FVector2f> Camp = TraceTrail(CampTrail);
-        const TArray<FVector2f> Cave = TraceTrail(CaveTrail);
-        const TArray<FVector2f> Return = TraceTrail(ReturnTrail);
-        TArray<TArray<FVector2f>> Contours;
-
-        FPassMapGeometry()
-        {
-            Contours.Reserve(ReliefContours.Num());
-            for (const auto& Contour : ReliefContours)
-            {
-                auto& Projected = Contours.AddDefaulted_GetRef();
-                Projected.Reserve(Contour.Num());
-                for (const FVector2D Point : Contour)
-                    Projected.Emplace(PassPoint(Point));
-            }
-        }
-    };
-
-    const FPassMapGeometry& PassGeometry()
-    {
-        static const FPassMapGeometry Paths;
-        return Paths;
-    }
-
-    FVector2D NearestPointOnMainTrail(FVector2D Position)
-    {
-        const auto& Path = PassGeometry().Main;
-        const FVector2f Point(Position);
-        FVector2f Nearest = Path[0];
-        float DistanceSquared = FVector2f::DistSquared(Point, Nearest);
-        for (int32 Index = 1; Index < Path.Num(); ++Index)
-        {
-            const FVector2f Candidate = FMath::ClosestPointOnSegment2D(Point, Path[Index - 1], Path[Index]);
-            const float CandidateDistance = FVector2f::DistSquared(Point, Candidate);
-            if (CandidateDistance < DistanceSquared)
-            {
-                Nearest = Candidate;
-                DistanceSquared = CandidateDistance;
-            }
-        }
-        return FVector2D(Nearest);
-    }
+    const FVector2D MapSize(960.0, 600.0);
+    constexpr double MinimapDiameterCm = 8500.0;
+    constexpr double NorthUVPerCm = .000055;
+    constexpr double FrameScale = 960.0 / 1465.0;
+    constexpr double FrameSourceWidth = 1534.0;
+    constexpr double FrameSourceHeight = 960.0;
+    constexpr double FrameTopSlice = 195.0;
+    constexpr double FrameBottomSlice = 875.0;
+    constexpr double FrameExtraHeight = 600.0 / FrameScale - 773.0;
+    const FVector2D WindowSize(FrameSourceWidth * FrameScale, (FrameSourceHeight + FrameExtraHeight) * FrameScale);
+    const FVector2D MapOffset(35.0 * FrameScale, 147.0 * FrameScale);
+    const FName CaveGuardian(TEXT("MT_Patrol_C"));
 
     bool IsMountainPass(const UWorld& World)
     {
         return UWorld::RemovePIEPrefix(World.GetMapName()) == TEXT("L_MountainTraverse_Blockout");
     }
 
-    FVector2D GetCrystalMapPosition(const ATGGuardedCrystal& Crystal, FVector2D WorldPosition, bool bMountainPass)
+    struct FPassLandmark
     {
-        static const FName FirstPatrol(TEXT("MT_Patrol_A"));
-        static const FName SecondPatrol(TEXT("MT_Patrol_B"));
-        if (bMountainPass && (Crystal.GuardianId == FirstPatrol || Crystal.GuardianId == SecondPatrol))
-            return NearestPointOnMainTrail(WorldPosition);
-        return WorldPosition;
+        double East;
+        double North;
+        double U;
+        double V;
+    };
+
+    // World centimetres and matching road positions in the supplied artwork, ordered by easting.
+    constexpr FPassLandmark PassLandmarks[] = {
+        {-9600.0, -4700.0, .170, .724}, // Camp_RecruitingOfficer
+        { 1370.0, -2700.0, .515, .660}, // MT_Patrol_A
+        { 5920.0,  4150.0, .684, .255}, // MT_Patrol_C, cave entrance
+        { 7050.0, -4550.0, .726, .672}, // MT_Patrol_B
+    };
+
+    FVector2D ProjectPassUV(const FVector& World)
+    {
+        int32 Segment = 0;
+        while (Segment < UE_ARRAY_COUNT(PassLandmarks) - 2 && World.Y > PassLandmarks[Segment + 1].East)
+            ++Segment;
+        const FPassLandmark& A = PassLandmarks[Segment];
+        const FPassLandmark& B = PassLandmarks[Segment + 1];
+        const double T = (World.Y - A.East) / (B.East - A.East);
+        // Interpolate the vertical correction, with north always at the top.
+        const double Correction = FMath::Lerp(A.V + A.North * NorthUVPerCm, B.V + B.North * NorthUVPerCm, T);
+        return FVector2D(FMath::Lerp(A.U, B.U, T), Correction - World.X * NorthUVPerCm);
     }
 
-    FVector2f HeroMapHeading(const APawn& Hero)
+    double HeroMapHeading(const APawn& Hero)
     {
         const FVector Velocity = Hero.GetVelocity();
         const FVector Heading = Velocity.SizeSquared2D() > FMath::Square(8.0)
             ? Velocity : Hero.GetActorForwardVector();
-        const FVector2f Direction = FVector2f(Heading.Y, -Heading.X).GetSafeNormal();
-        return Direction.IsNearlyZero() ? FVector2f(0, -1) : Direction;
+        return FMath::RadiansToDegrees(FMath::Atan2(Heading.Y, Heading.X));
     }
 
-    class SMountainPassSchematic final : public SLeafWidget
+    UCanvasPanelSlot* Place(UCanvasPanel& Canvas, UWidget& Widget, FVector2D Position, FVector2D Size)
     {
-    public:
-        SLATE_BEGIN_ARGS(SMountainPassSchematic) {}
-        SLATE_END_ARGS()
-
-        void Construct(const FArguments&) {}
-
-        virtual FVector2D ComputeDesiredSize(float) const override { return MapSize; }
-
-        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
-        {
-            const auto Paint = Geometry.ToPaintGeometry();
-            FSlateDrawElement::MakeBox(Out, Layer, Paint, FCoreStyle::Get().GetBrush("WhiteBrush"),
-                ESlateDrawEffect::None, FLinearColor(.010f, .023f, .034f));
-            auto Line = [&](TArray<FVector2f> Points, FLinearColor Color, float Width, int32 Offset)
-            {
-                FSlateDrawElement::MakeLines(Out, Layer + Offset, Paint, MoveTemp(Points),
-                    ESlateDrawEffect::None, Color, true, Width);
-            };
-            const FLinearColor GridColor(.022f, .041f, .054f);
-            for (float X = 0; X <= MapSize.X; X += 48)
-                Line({{X, 0}, {X, float(MapSize.Y)}}, GridColor, 1.f, 1);
-            for (float Y = 12; Y < MapSize.Y; Y += 48)
-                Line({{0, Y}, {float(MapSize.X), Y}}, GridColor, 1.f, 1);
-
-            const FLinearColor ReliefColor(.049f, .083f, .098f);
-            const auto& Paths = PassGeometry();
-            for (const auto& Contour : Paths.Contours)
-                Line(Contour, ReliefColor, 1.f, 2);
-            const FLinearColor ForestColor(.065f, .16f, .15f);
-            for (const FVector2D Stand : ForestStands)
-            {
-                const FVector2f Center(PassPoint(Stand));
-                const FVector2f Trees[] = {Center, Center + FVector2f(-10, 6), Center + FVector2f(10, 4)};
-                for (const FVector2f Tree : Trees)
-                {
-                    Line({Tree + FVector2f(-5, 4), Tree + FVector2f(0, -6), Tree + FVector2f(5, 4)},
-                        ForestColor, 1.5f, 2);
-                    Line({Tree + FVector2f(-5, 4), Tree + FVector2f(5, 4)}, ForestColor, 1.f, 2);
-                    Line({Tree + FVector2f(0, 4), Tree + FVector2f(0, 8)}, ForestColor, 1.5f, 2);
-                }
-            }
-
-            const FLinearColor TrailOutline(.039f, .031f, .026f);
-            Line(Paths.Main, TrailOutline, 9.f, 3);
-            Line(Paths.Main, Gold, 4.f, 4);
-            Line(Paths.Camp, WaypointColor, 2.5f, 4);
-            Line(Paths.Return, WaypointColor, 2.5f, 4);
-            FSlateDrawElement::MakeDashedLines(Out, Layer + 4, Paint, TArray<FVector2f>(Paths.Cave),
-                ESlateDrawEffect::None, CaveColor, 3.5f, 7.f);
-
-            const FVector2f Drop(PassPoint({73,46.3}));
-            Line({Drop + FVector2f(8,-4), Drop, Drop + FVector2f(8,4)}, WaypointColor, 2.f, 5);
-            const FVector2f ScaleStart(28, 563);
-            const FVector2f ScaleEnd = ScaleStart + FVector2f(2500.f * MapSize.X / PassWidth, 0);
-            Line({ScaleStart - FVector2f(0,4), ScaleStart, ScaleEnd, ScaleEnd - FVector2f(0,4)},
-                FLinearColor(.24f, .37f, .46f), 1.5f, 3);
-            return Layer + 5;
-        }
-
-    };
-
-    void FillIcon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
-        TConstArrayView<FVector2f> Points, const TArray<SlateIndex>& Triangles, FLinearColor Color)
-    {
-        TArray<FSlateVertex> Vertices;
-        Vertices.Reserve(Points.Num());
-        for (const FVector2f Point : Points)
-            Vertices.Add(FSlateVertex::Make(Geometry.GetAccumulatedRenderTransform(), Point,
-                FVector2f(.5f, .5f), Color.ToFColor(true)));
-        const auto Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush("WhiteBrush"));
-        FSlateDrawElement::MakeCustomVerts(Out, Layer, Handle, Vertices, Triangles, nullptr, 0, 0);
-    }
-
-    // Slate clips rectangular regions. Clip each route against the round map interior before painting.
-    bool ClipMinimapSegment(FVector2f& A, FVector2f& B, float RadiusSquared)
-    {
-        if (A.SizeSquared() <= RadiusSquared && B.SizeSquared() <= RadiusSquared) return true;
-        const FVector2f Segment = B - A;
-        const float LengthSquared = Segment.SizeSquared();
-        if (LengthSquared <= UE_SMALL_NUMBER) return false;
-        const float Midpoint = -FVector2f::DotProduct(A, Segment) / LengthSquared;
-        const float Available = RadiusSquared - (A + Segment * Midpoint).SizeSquared();
-        if (Available <= 0.f) return false;
-        const float HalfSpan = FMath::Sqrt(Available / LengthSquared);
-        const float Enter = FMath::Max(0.f, Midpoint - HalfSpan);
-        const float Exit = FMath::Min(1.f, Midpoint + HalfSpan);
-        if (Enter >= Exit) return false;
-        B = A + Segment * Exit;
-        A += Segment * Enter;
-        return true;
-    }
-
-    class SMountainMinimap final : public SLeafWidget
-    {
-    public:
-        SLATE_BEGIN_ARGS(SMountainMinimap) : _Player(nullptr) {}
-            SLATE_ARGUMENT(APlayerController*, Player)
-        SLATE_END_ARGS()
-
-        void Construct(const FArguments& Args)
-        {
-            Player = Args._Player;
-            UWorld* World = Args._Player->GetWorld();
-            for (TActorIterator<ATGRecruiter> It(World); It; ++It)
-                Camps.Emplace(ProjectMapPoint(It->GetActorLocation(), PassCenter, PassWidth));
-            for (TActorIterator<ATGGuardedCrystal> It(World); It; ++It)
-            {
-                const FVector2D Position = ProjectMapPoint(It->GetActorLocation(), PassCenter, PassWidth);
-                Crystals.Add({*It, FVector2f(GetCrystalMapPosition(**It, Position, true))});
-            }
-        }
-
-        virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(253, 253); }
-        virtual bool ComputeVolatility() const override { return true; }
-
-        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
-        {
-            const FVector2f Size(Geometry.GetLocalSize());
-            const FVector2f Center = Size * .5f;
-            const float Radius = FMath::Min(Center.X, Center.Y) - 3.f;
-            if (Radius <= 0.f) return Layer;
-
-            static const FSlateRoundedBoxBrush Background(FLinearColor(.013f, .032f, .046f));
-            const auto Paint = Geometry.ToPaintGeometry();
-            FSlateDrawElement::MakeBox(Out, Layer, Paint, &Background, ESlateDrawEffect::None, Background.GetTint(Style));
-            const APawn* Hero = Player.IsValid() ? Player->GetPawn() : nullptr;
-            if (!Hero) return Layer;
-
-            constexpr float ViewDiameter = 8500.f; // World centimetres.
-            const float Zoom = Radius * 2.f / ViewDiameter * PassWidth / MapSize.X;
-            const FVector2f Origin(ProjectMapPoint(Hero->GetActorLocation(), PassCenter, PassWidth));
-            auto DrawPath = [&](const TArray<FVector2f>& Path, FLinearColor Color, float Width, int32 PathLayer, bool bDashed = false)
-            {
-                const float ClipRadiusSquared = FMath::Square(Radius - Width * .5f);
-                TArray<FVector2f> Visible;
-                auto Flush = [&]()
-                {
-                    if (Visible.Num() < 2) return;
-                    if (bDashed)
-                        FSlateDrawElement::MakeDashedLines(Out, PathLayer, Paint, MoveTemp(Visible), ESlateDrawEffect::None, Color, Width, 5.f);
-                    else
-                        FSlateDrawElement::MakeLines(Out, PathLayer, Paint, MoveTemp(Visible), ESlateDrawEffect::None, Color, true, Width);
-                    Visible.Reset();
-                };
-                FVector2f Previous = (Path[0] - Origin) * Zoom;
-                for (int32 Index = 1; Index < Path.Num(); ++Index)
-                {
-                    FVector2f A = Previous;
-                    Previous = (Path[Index] - Origin) * Zoom;
-                    FVector2f B = Previous;
-                    if (!ClipMinimapSegment(A, B, ClipRadiusSquared))
-                    {
-                        Flush();
-                        continue;
-                    }
-                    A += Center;
-                    if (!Visible.IsEmpty() && !Visible.Last().Equals(A, .05f)) Flush();
-                    if (Visible.IsEmpty()) Visible.Add(A);
-                    Visible.Add(B + Center);
-                }
-                Flush();
-            };
-
-            const auto& Paths = PassGeometry();
-            for (const auto& Contour : Paths.Contours)
-                DrawPath(Contour, FLinearColor(.046f, .078f, .094f), .8f, Layer + 1);
-            DrawPath(Paths.Main, Gold, 3.1f, Layer + 2);
-            DrawPath(Paths.Camp, WaypointColor, 2.f, Layer + 2);
-            DrawPath(Paths.Return, WaypointColor, 2.f, Layer + 2);
-            DrawPath(Paths.Cave, CaveColor, 2.5f, Layer + 2, true);
-
-            auto Marker = [&](FVector2f Position, FLinearColor Color, bool bDiamond)
-            {
-                const FVector2f Offset = (Position - Origin) * Zoom;
-                if (Offset.SizeSquared() > FMath::Square(FMath::Max(0.f, Radius - 9.f))) return;
-                const FVector2f P = Center + Offset;
-                const float Extent = bDiamond ? 7.f : 5.f;
-                FVector2f Shape[] = {P + FVector2f(-Extent,-Extent), P + FVector2f(Extent,-Extent),
-                    P + FVector2f(Extent,Extent), P + FVector2f(-Extent,Extent)};
-                if (bDiamond)
-                {
-                    Shape[0] = P + FVector2f(0,-Extent);
-                    Shape[1] = P + FVector2f(Extent,0);
-                    Shape[2] = P + FVector2f(0,Extent);
-                    Shape[3] = P + FVector2f(-Extent,0);
-                }
-                FillIcon(Out, Layer + 3, Geometry, Shape, {0,1,2,0,2,3}, Color);
-                FSlateDrawElement::MakeLines(Out, Layer + 4, Paint, TArray<FVector2f>{Shape[0],Shape[1],Shape[2],Shape[3],Shape[0]},
-                    ESlateDrawEffect::None, FLinearColor(.019f, .024f, .037f), true, 1.5f);
-            };
-            for (const FVector2f Position : Camps)
-                Marker(Position, CampColor, false);
-            for (const FCrystal& Crystal : Crystals)
-                if (const auto* Actor = Crystal.Actor.Get())
-                    Marker(Crystal.Position, Actor->bShattered ? ClearedColor : CrystalColor, true);
-
-            static const FSlateRoundedBoxBrush HeroPlate(FLinearColor(.017f, .030f, .039f, .94f),
-                FLinearColor(.41f,.33f,.20f), 1.2f);
-            const auto Plate = Geometry.ToPaintGeometry(FVector2f(29,29), FSlateLayoutTransform(Center - FVector2f(14.5f)));
-            FSlateDrawElement::MakeBox(Out, Layer + 5, Plate, &HeroPlate, ESlateDrawEffect::None, HeroPlate.GetTint(Style));
-            const FVector2f Forward = HeroMapHeading(*Hero);
-            const FVector2f Right(-Forward.Y, Forward.X);
-            const FVector2f Arrow[] = {Center + Forward * 11.f, Center - Forward * 8.f + Right * 8.f,
-                Center - Forward * 4.f, Center - Forward * 8.f - Right * 8.f};
-            FillIcon(Out, Layer + 6, Geometry, Arrow, {0,1,2,0,2,3}, HeroColor);
-            FSlateDrawElement::MakeLines(Out, Layer + 7, Paint, TArray<FVector2f>{Arrow[0],Arrow[1],Arrow[2],Arrow[3],Arrow[0]},
-                ESlateDrawEffect::None, FLinearColor(1.f,.93f,.70f), true, 1.2f);
-            return Layer + 7;
-        }
-
-    private:
-        struct FCrystal
-        {
-            TWeakObjectPtr<ATGGuardedCrystal> Actor;
-            FVector2f Position;
-        };
-        TWeakObjectPtr<APlayerController> Player;
-        TArray<FVector2f> Camps;
-        TArray<FCrystal> Crystals;
-    };
-
-    class SMapHeroArrow final : public SLeafWidget
-    {
-    public:
-        SLATE_BEGIN_ARGS(SMapHeroArrow) {}
-        SLATE_END_ARGS()
-        void Construct(const FArguments&) {}
-        virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(HeroMarkerSize); }
-
-        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
-        {
-            static const FSlateRoundedBoxBrush Backplate(FLinearColor(.018f, .031f, .043f, .94f),
-                FLinearColor(.45f, .36f, .20f), 1.4f);
-            const auto Inset = Geometry.ToPaintGeometry(FVector2f(39, 39), FSlateLayoutTransform(FVector2f(4.5f, 4.5f)));
-            FSlateDrawElement::MakeBox(Out, Layer, Inset, &Backplate, ESlateDrawEffect::None, Backplate.GetTint(Style));
-
-            // Rotating the widget around (24,24) keeps the indicator centred on the pawn.
-            const FVector2f Arrow[] = {{24,7}, {37,37}, {24,30}, {11,37}};
-            FillIcon(Out, Layer + 1, Geometry, Arrow, {0,1,2, 0,2,3}, HeroColor);
-            FSlateDrawElement::MakeLines(Out, Layer + 2, Geometry.ToPaintGeometry(),
-                TArray<FVector2f>{Arrow[0], Arrow[1], Arrow[2], Arrow[3], Arrow[0]},
-                ESlateDrawEffect::None, FLinearColor(1.f, .93f, .70f), true, 1.6f);
-            return Layer + 2;
-        }
-    };
-
-    class SMapCrystalIcon final : public SLeafWidget
-    {
-    public:
-        SLATE_BEGIN_ARGS(SMapCrystalIcon) : _Shattered(false) {}
-            SLATE_ARGUMENT(bool, Shattered)
-        SLATE_END_ARGS()
-
-        void Construct(const FArguments& Args) { bShattered = Args._Shattered; }
-        virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(46, 46); }
-
-        virtual void OnMouseEnter(const FGeometry& Geometry, const FPointerEvent& Event) override
-        {
-            SLeafWidget::OnMouseEnter(Geometry, Event);
-            Invalidate(EInvalidateWidgetReason::Paint);
-        }
-
-        virtual void OnMouseLeave(const FPointerEvent& Event) override
-        {
-            SLeafWidget::OnMouseLeave(Event);
-            Invalidate(EInvalidateWidgetReason::Paint);
-        }
-
-        virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
-            FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
-        {
-            static const FSlateRoundedBoxBrush Backplate(FLinearColor(.030f, .018f, .054f, .93f),
-                FLinearColor(.29f, .18f, .42f), 1.25f);
-            const FLinearColor Fill = bShattered ? ClearedColor * .50f : CrystalColor * .66f;
-            const FLinearColor Highlight = bShattered ? ClearedColor : FLinearColor(.91f, .69f, 1.f);
-            const FLinearColor Edge = IsHovered() ? FLinearColor::White : Highlight;
-            const auto Inset = Geometry.ToPaintGeometry(FVector2f(38, 38), FSlateLayoutTransform(FVector2f(4.f, 4.f)));
-            FSlateDrawElement::MakeBox(Out, Layer, Inset, &Backplate, ESlateDrawEffect::None, Backplate.GetTint(Style));
-            const FVector2f Gem[] = {{23,6}, {34,17}, {32,28}, {23,40}, {14,28}, {12,17}};
-            FillIcon(Out, Layer + 1, Geometry, Gem, {0,1,2, 0,2,3, 0,3,4, 0,4,5}, Fill.CopyWithNewOpacity(1.f));
-            const auto Paint = Geometry.ToPaintGeometry();
-            FSlateDrawElement::MakeLines(Out, Layer + 2, Paint,
-                TArray<FVector2f>{Gem[0], Gem[1], Gem[2], Gem[3], Gem[4], Gem[5], Gem[0]},
-                ESlateDrawEffect::None, Edge, true, IsHovered() ? 2.6f : 1.6f);
-            FSlateDrawElement::MakeLines(Out, Layer + 2, Paint,
-                TArray<FVector2f>{Gem[0], {20,19}, Gem[3]}, ESlateDrawEffect::None, Highlight, true, 1.3f);
-            FSlateDrawElement::MakeLines(Out, Layer + 2, Paint,
-                TArray<FVector2f>{Gem[5], {20,19}, Gem[1]}, ESlateDrawEffect::None, Highlight, true, 1.3f);
-            return Layer + 2;
-        }
-
-    private:
-        bool bShattered = false;
-    };
-
-    UCanvasPanelSlot* Place(UCanvasPanel* Canvas, UWidget* Widget, FVector2D Position, FVector2D Size)
-    {
-        auto* Slot = Canvas->AddChildToCanvas(Widget);
+        auto* Slot = Canvas.AddChildToCanvas(&Widget);
         Slot->SetPosition(Position);
         Slot->SetSize(Size);
         return Slot;
     }
 
-    UTextBlock* MakeText(UWidgetTree* Tree, FText Text, int32 Size, FLinearColor Color, bool bOutlined = false)
+    void Fill(UCanvasPanel& Canvas, UWidget& Widget)
     {
-        auto* Label = Tree->ConstructWidget<UTextBlock>();
-        Label->SetText(Text);
-        Label->SetColorAndOpacity(FSlateColor(Color));
-        Label->SetVisibility(ESlateVisibility::HitTestInvisible);
-        FSlateFontInfo Font = Label->GetFont();
-        Font.Size = Size;
-        if (bOutlined)
-        {
-            Font.OutlineSettings.OutlineSize = 2;
-            Font.OutlineSettings.OutlineColor = FLinearColor(.012f, .018f, .028f);
-        }
-        Label->SetFont(Font);
-        return Label;
+        auto* Slot = Canvas.AddChildToCanvas(&Widget);
+        Slot->SetAnchors(FAnchors(0, 0, 1, 1));
+        Slot->SetOffsets(FMargin(0));
     }
 
-    UCanvasPanelSlot* AddMarker(UWidgetTree* Tree, UCanvasPanel* Canvas, FText Symbol, FLinearColor Color,
-        FVector2D Position)
+    FSlateBrush TextureBrush(UTexture* Texture, FVector2D Size)
     {
-        auto* Marker = MakeText(Tree, Symbol, 23, Color, true);
-        Marker->SetJustification(ETextJustify::Center);
-        auto* Slot = Place(Canvas, Marker, Position, FVector2D(36, 30));
-        Slot->SetAlignment(FVector2D(.5, .5));
-        return Slot;
+        FSlateBrush Brush;
+        Brush.DrawAs = ESlateBrushDrawType::Image;
+        Brush.ImageSize = Size;
+        Brush.SetResourceObject(Texture);
+        return Brush;
     }
+
+    void AddFrame(UWidgetTree& Tree, UCanvasPanel& Window, UTexture2D* Texture)
+    {
+        // The opening is 1465 x 773 px in the original frame. Keep both end slices at the same
+        // uniform scale as the width, and stretch only the straight side rails in between.
+        const double SourceY[] = {0.0, FrameTopSlice, FrameBottomSlice, FrameSourceHeight};
+        double Y = 0.0;
+        for (int32 Slice = 0; Slice < 3; ++Slice)
+        {
+            const double Extra = Slice == 1 ? FrameExtraHeight : 0.0;
+            const double Height = (SourceY[Slice + 1] - SourceY[Slice] + Extra) * FrameScale;
+            auto* Image = Tree.ConstructWidget<UImage>();
+            FSlateBrush Brush = TextureBrush(Texture, FVector2D(WindowSize.X, Height));
+            Brush.SetUVRegion(FBox2D(FVector2D(0.0, SourceY[Slice] / FrameSourceHeight),
+                FVector2D(1.0, SourceY[Slice + 1] / FrameSourceHeight)));
+            Image->SetBrush(Brush);
+            Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+            Place(Window, *Image, FVector2D(0.0, Y), FVector2D(WindowSize.X, Height));
+            Y += Height;
+        }
+    }
+
+    FVector2D IconSize(const UTexture2D* Texture, double Height)
+    {
+        const FIntPoint Source = Texture->GetImportedSize();
+        const double Aspect = Source.X > 0 && Source.Y > 0
+            ? static_cast<double>(Source.X) / Source.Y
+            : static_cast<double>(Texture->GetSizeX()) / FMath::Max(1, Texture->GetSizeY());
+        return FVector2D(Height * Aspect, Height);
+    }
+}
+
+/** The background is sampled inside a circle, so Slate's rectangular clip never exposes its corners. */
+class SMountainMinimap final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SMountainMinimap) {}
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments&) {}
+
+    void SetView(UTexture2D* Texture, FVector2D InCenter, FVector2D InSpan)
+    {
+        if (Brush.GetResourceObject() == Texture && Center.Equals(InCenter, UE_SMALL_NUMBER)
+            && Span.Equals(InSpan, UE_SMALL_NUMBER)) return;
+        Brush = TextureBrush(Texture, FVector2D(253.0));
+        Center = InCenter;
+        Span = InSpan;
+        Invalidate(EInvalidateWidgetReason::Paint);
+    }
+
+    void SetTerrain(UTexture2D* Texture)
+    {
+        SetView(Texture, Center, Span);
+    }
+
+    virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(253.0); }
+
+    virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
+        FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+    {
+        const FVector2D Mid = Geometry.GetLocalSize() * .5;
+        const double Radius = FMath::Min(Mid.X, Mid.Y) - 3.0;
+        if (Radius <= 0.0 || !Brush.GetResourceObject()) return Layer;
+
+        const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(Brush);
+        const FSlateShaderResourceProxy* Resource = Handle.GetResourceProxy();
+        if (!Resource) return Layer;
+
+        constexpr int32 Segments = 96;
+        TArray<FSlateVertex> Vertices;
+        TArray<SlateIndex> Indices;
+        Vertices.Reserve(Segments + 1);
+        Indices.Reserve(Segments * 3);
+        const auto& Transform = Geometry.GetAccumulatedRenderTransform();
+        const FColor Tint = Style.GetColorAndOpacityTint().ToFColor(true);
+        auto Vertex = [&](FVector2D Direction)
+        {
+            const FVector2D UV = Center + Direction * (Span * .5);
+            const FVector2f TextureUV = FVector2f(Resource->StartUV) + FVector2f(UV) * FVector2f(Resource->SizeUV);
+            return FSlateVertex::Make<ESlateVertexRounding::Disabled>(
+                Transform, FVector2f(Mid + Direction * Radius), TextureUV, Tint);
+        };
+        Vertices.Add(Vertex(FVector2D::ZeroVector));
+        for (int32 Index = 0; Index < Segments; ++Index)
+        {
+            const double Angle = 2.0 * UE_DOUBLE_PI * Index / Segments;
+            Vertices.Add(Vertex(FVector2D(FMath::Cos(Angle), FMath::Sin(Angle))));
+            Indices.Append({0, static_cast<SlateIndex>(Index + 1), static_cast<SlateIndex>((Index + 1) % Segments + 1)});
+        }
+        FSlateDrawElement::MakeCustomVerts(Out, Layer, Handle, Vertices, Indices, nullptr, 0, 0);
+        return Layer;
+    }
+
+private:
+    FSlateBrush Brush;
+    FVector2D Center = FVector2D::ZeroVector;
+    FVector2D Span = FVector2D::UnitVector;
+};
+
+UTGExplorationMapWidget::UTGExplorationMapWidget(const FObjectInitializer& Initializer)
+    : Super(Initializer)
+{
+    static const struct FMapAssets
+    {
+        ConstructorHelpers::FObjectFinder<UTexture2D> Glowing{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_PassGlowing")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Dark{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_PassDark")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Frame{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_BaroqueFrame")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Close{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_CloseSeal")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Camp{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_Camp")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Hero{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_HeroArrow")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Crystal{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_CrystalIntact")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> Broken{TEXT("/Game/UI/OpenWorld/Textures/T_OWMap_CrystalBroken")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> MiniCamp{TEXT("/Game/UI/OpenWorld/Textures/Minimap/T_OWMap_Camp")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> MiniHero{TEXT("/Game/UI/OpenWorld/Textures/Minimap/T_OWMap_HeroArrow")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> MiniCrystal{TEXT("/Game/UI/OpenWorld/Textures/Minimap/T_OWMap_CrystalIntact")};
+        ConstructorHelpers::FObjectFinder<UTexture2D> MiniBroken{TEXT("/Game/UI/OpenWorld/Textures/Minimap/T_OWMap_CrystalBroken")};
+        ConstructorHelpers::FObjectFinder<UFont> Font{TEXT("/Game/UI/QuestJournal/Fonts/F_QuestSerif")};
+    } Assets;
+    PassGlowing = Assets.Glowing.Object;
+    PassDark = Assets.Dark.Object;
+    FrameTexture = Assets.Frame.Object;
+    CloseTexture = Assets.Close.Object;
+    CampTexture = Assets.Camp.Object;
+    HeroTexture = Assets.Hero.Object;
+    CrystalIntact = Assets.Crystal.Object;
+    CrystalBroken = Assets.Broken.Object;
+    MiniCampTexture = Assets.MiniCamp.Succeeded() ? Assets.MiniCamp.Object : CampTexture;
+    MiniHeroTexture = Assets.MiniHero.Succeeded() ? Assets.MiniHero.Object : HeroTexture;
+    MiniCrystalIntact = Assets.MiniCrystal.Succeeded() ? Assets.MiniCrystal.Object : CrystalIntact;
+    MiniCrystalBroken = Assets.MiniBroken.Succeeded() ? Assets.MiniBroken.Object : CrystalBroken;
+    TitleFont = Assets.Font.Object;
 }
 
 void UTGExplorationMapWidget::AttachMinimap(UUserWidget& HUD, UButton& MapButton)
@@ -503,8 +254,9 @@ void UTGExplorationMapWidget::AttachMinimap(UUserWidget& HUD, UButton& MapButton
     const auto* BackdropSlot = Backdrop ? Cast<UCanvasPanelSlot>(Backdrop->Slot) : nullptr;
     if (!Canvas || !BackdropSlot || Backdrop->GetParent() != Canvas) return;
 
-    auto* Map = HUD.WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), TEXT("MountainMinimap"));
-    Map->SetContent(SNew(SMountainMinimap).Player(HUD.GetOwningPlayer()));
+    auto* Map = CreateWidget<UTGExplorationMapWidget>(&HUD, StaticClass(), TEXT("MountainMinimap"));
+    if (!Map || !Map->PassGlowing) return;
+    Map->InitializeMinimap();
     Map->SetVisibility(ESlateVisibility::HitTestInvisible);
     Map->SetRenderTransform(Backdrop->GetRenderTransform());
     Map->SetRenderTransformPivot(Backdrop->GetRenderTransformPivot());
@@ -514,50 +266,53 @@ void UTGExplorationMapWidget::AttachMinimap(UUserWidget& HUD, UButton& MapButton
     Backdrop->SetVisibility(ESlateVisibility::Hidden);
 }
 
+void UTGExplorationMapWidget::InitializeMinimap()
+{
+    bMountainPass = true;
+    auto* Root = WidgetTree->ConstructWidget<UCanvasPanel>();
+    WidgetTree->RootWidget = Root;
+    auto* Terrain = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    MinimapArtwork = SNew(SMountainMinimap);
+    Terrain->SetContent(MinimapArtwork.ToSharedRef());
+    Fill(*Root, *Terrain);
+    AddMarkers(*Root);
+    RefreshMapState();
+}
+
 bool UTGExplorationMapWidget::InitializeMap()
 {
     UWorld* World = GetWorld();
     APawn* Hero = GetOwningPlayerPawn();
-    if (!World || !Hero || !WidgetTree) return false;
-    const bool bMountainPass = IsMountainPass(*World);
-
-    TArray<ATGRecruiter*> Camps;
-    TArray<ATGGuardedCrystal*> Crystals;
-    FBox Bounds(ForceInit);
-    for (TActorIterator<ATGRecruiter> It(World); It; ++It)
-    {
-        Camps.Add(*It);
-        Bounds += It->GetActorLocation();
-    }
-    for (TActorIterator<ATGGuardedCrystal> It(World); It; ++It)
-    {
-        Crystals.Add(*It);
-        Bounds += It->GetActorLocation();
-    }
-
+    if (!World || !Hero || !WidgetTree || !FrameTexture || !CloseTexture || !HeroTexture) return false;
+    bMountainPass = IsMountainPass(*World);
     if (bMountainPass)
     {
-        MapCenter = PassCenter;
-        MapWidth = PassWidth;
+        if (!PassGlowing || !PassDark) return false;
     }
-    else if (!CaptureTerrain(*World, *Hero, Bounds))
-        return false;
+    else
+    {
+        FBox Bounds(ForceInit);
+        for (TActorIterator<ATGRecruiter> It(World); It; ++It) Bounds += It->GetActorLocation();
+        for (TActorIterator<ATGGuardedCrystal> It(World); It; ++It) Bounds += It->GetActorLocation();
+        if (!CaptureTerrain(*World, *Hero, Bounds)) return false;
+    }
 
     auto* Root = WidgetTree->ConstructWidget<UCanvasPanel>();
     WidgetTree->RootWidget = Root;
-    auto* Backdrop = WidgetTree->ConstructWidget<UBorder>();
-    Backdrop->SetBrushColor(FLinearColor(.008f, .012f, .02f, .78f));
-    Backdrop->SetVisibility(ESlateVisibility::HitTestInvisible);
-    auto* BackdropSlot = Root->AddChildToCanvas(Backdrop);
-    BackdropSlot->SetAnchors(FAnchors(0, 0, 1, 1));
-    BackdropSlot->SetOffsets(FMargin(0));
 
     auto* Scale = WidgetTree->ConstructWidget<UScaleBox>();
     Scale->SetStretch(EStretch::ScaleToFit);
-    Scale->SetStretchDirection(EStretchDirection::DownOnly);
-    auto* ScaleSlot = Root->AddChildToCanvas(Scale);
-    ScaleSlot->SetAnchors(FAnchors(.055f, .04f, .945f, .96f));
-    ScaleSlot->SetOffsets(FMargin(0));
+    Scale->SetStretchDirection(EStretchDirection::Both);
+    FullMapScaleSlot = Root->AddChildToCanvas(Scale);
+    FullMapScaleSlot->SetAnchors(FAnchors(.016f, .025f, .760f, .975f));
+    FullMapScaleSlot->SetOffsets(FMargin(0));
+    if (const auto* Presenter = UTGExplorationHUDLibrary::GetPresenter(GetOwningPlayer()))
+        if (const UUserWidget* HUD = Presenter->GetOpenWorldHUD())
+        {
+            const FName Controls[] = {TEXT("Btn_Spellbook"), TEXT("Btn_Quests"), TEXT("Btn_Map"), TEXT("Btn_Dig"), TEXT("MountainMinimap")};
+            for (FName Control : Controls)
+                if (UWidget* Widget = HUD->GetWidgetFromName(Control)) HudRailWidgets.Add(Widget);
+        }
     auto* Frame = WidgetTree->ConstructWidget<USizeBox>();
     Frame->SetWidthOverride(WindowSize.X);
     Frame->SetHeightOverride(WindowSize.Y);
@@ -566,95 +321,204 @@ bool UTGExplorationMapWidget::InitializeMap()
     CenteredFrame->SetVerticalAlignment(VAlign_Center);
     auto* Window = WidgetTree->ConstructWidget<UCanvasPanel>();
     Frame->AddChild(Window);
-    auto* FrameEdge = WidgetTree->ConstructWidget<UBorder>();
-    FrameEdge->SetBrushColor(Gold);
-    Place(Window, FrameEdge, FVector2D::ZeroVector, WindowSize);
-    auto* FrameFill = WidgetTree->ConstructWidget<UBorder>();
-    FrameFill->SetBrushColor(FLinearColor(.020f, .028f, .045f));
-    Place(Window, FrameFill, FVector2D(1, 1), WindowSize - FVector2D(2, 2));
-
-    const FText Title = bMountainPass ? NSLOCTEXT("ExplorationMap", "MountainPass", "Гірський перевал")
-        : NSLOCTEXT("ExplorationMap", "LocalMap", "Карта місцевості");
-    Place(Window, MakeText(WidgetTree, Title, 25, TextColor), FVector2D(20, 13), FVector2D(600, 38));
-
-    auto* Close = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("Btn_CloseMap"));
-    Close->SetToolTipText(NSLOCTEXT("ExplorationMap", "Close", "Закрити карту (Esc)"));
-    Close->SetBackgroundColor(FLinearColor(.19f, .24f, .33f));
-    Close->AddChild(MakeText(WidgetTree, FText::FromString(TEXT("×")), 20, TextColor));
-    Place(Window, Close, FVector2D(940, 11), FVector2D(40, 34));
 
     auto* MapCanvas = WidgetTree->ConstructWidget<UCanvasPanel>();
     MapCanvas->SetClipping(EWidgetClipping::ClipToBounds);
-    Place(Window, MapCanvas, FVector2D(20, 54), MapSize);
-    if (bMountainPass)
-    {
-        auto* Schematic = WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), TEXT("MountainPassSchematic"));
-        Schematic->SetContent(SNew(SMountainPassSchematic));
-        Schematic->SetVisibility(ESlateVisibility::HitTestInvisible);
-        Place(MapCanvas, Schematic, FVector2D::ZeroVector, MapSize);
-        auto Label = [this, MapCanvas](FText Text, FVector2D Position, float Width, int32 Size, FLinearColor Color)
-        {
-            Place(MapCanvas, MakeText(WidgetTree, Text, Size, Color, true), Position, FVector2D(Width, 26));
-        };
-        Label(NSLOCTEXT("ExplorationMap", "Cave", "Печера"), PassPoint({63,67}) + FVector2D(18,-15), 90, 14, CaveColor);
-        Label(NSLOCTEXT("ExplorationMap", "Camp", "Табір"), PassPoint({-47,-96}) + FVector2D(-20,16), 100, 14, CampColor);
-        Label(NSLOCTEXT("ExplorationMap", "Scale25M", "25 м"), FVector2D(28, 567), 65, 12, TextColor);
-    }
-    else
-    {
-        auto* Image = WidgetTree->ConstructWidget<UImage>();
-        FSlateBrush Brush;
-        Brush.DrawAs = ESlateBrushDrawType::Image;
-        Brush.ImageSize = MapSize;
-        Brush.SetResourceObject(MapTexture);
-        Image->SetBrush(Brush);
-        Place(MapCanvas, Image, FVector2D::ZeroVector, MapSize);
-    }
+    Place(*Window, *MapCanvas, MapOffset, MapSize);
+    MapImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("MapTerrain"));
+    MapImage->SetVisibility(ESlateVisibility::HitTestInvisible);
+    if (!bMountainPass) MapImage->SetBrush(TextureBrush(MapTexture, MapSize));
+    Fill(*MapCanvas, *MapImage);
+    AddMarkers(*MapCanvas);
+    AddFrame(*WidgetTree, *Window, FrameTexture);
 
-    const FText HeroSymbol = FText::FromString(TEXT("↑"));
-    const FText CampSymbol = FText::FromString(TEXT("■"));
-    const FText CrystalSymbol = FText::FromString(TEXT("◆"));
-    bool bIntact = false;
-    bool bCleared = false;
-    for (const auto* Camp : Camps)
-        AddMarker(WidgetTree, MapCanvas, CampSymbol, CampColor, ProjectToMap(Camp->GetActorLocation()));
-    for (int32 Index = 0; Index < Crystals.Num(); ++Index)
+    auto* Title = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("MapTitle"));
+    Title->SetText(bMountainPass ? NSLOCTEXT("ExplorationMap", "MountainPass", "Гірський перевал")
+        : NSLOCTEXT("ExplorationMap", "LocalMap", "Карта місцевості"));
+    FSlateFontInfo Font = Title->GetFont();
+    if (TitleFont) Font = FSlateFontInfo(TitleFont, 38.0f);
+    else Font.Size = 38.0f;
+    Title->SetFont(Font);
+    Title->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, .89f, .66f)));
+    Title->SetShadowOffset(FVector2D(1.5, 2.5));
+    Title->SetShadowColorAndOpacity(FLinearColor(.025f, .011f, .004f, .98f));
+    Title->SetVisibility(ESlateVisibility::HitTestInvisible);
+    Place(*Window, *Title, FVector2D(49.0, 30.0), FVector2D(665.0, 57.0));
+
+    auto* Close = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("Btn_CloseMap"));
+    Close->SetToolTipText(NSLOCTEXT("ExplorationMap", "Close", "Закрити карту (Esc)"));
+    const FVector2D CloseSize = IconSize(CloseTexture, 64.0);
+    FSlateBrush Normal = TextureBrush(CloseTexture, CloseSize);
+    FSlateBrush Highlight = Normal;
+    Highlight.TintColor = FSlateColor(FLinearColor(1.24f, 1.14f, 1.05f));
+    FSlateBrush Pressed = Normal;
+    Pressed.TintColor = FSlateColor(FLinearColor(.75f, .67f, .61f));
+    FButtonStyle CloseStyle = Close->GetStyle();
+    CloseStyle.SetNormal(Normal).SetHovered(Highlight).SetPressed(Pressed);
+    CloseStyle.SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0));
+    Close->SetStyle(CloseStyle);
+    Place(*Window, *Close, FVector2D(WindowSize.X - CloseSize.X - 4.0, 9.0), CloseSize);
+
+    RefreshMapState();
+    UpdateMapView(MapSize);
+    return true;
+}
+
+void UTGExplorationMapWidget::AddMarkers(UCanvasPanel& Canvas)
+{
+    const bool bMini = MinimapArtwork.IsValid();
+    auto Add = [&](AActor& Actor, UTexture2D* Texture, const TCHAR* Prefix, int32 Index, double Height)
     {
-        const auto* Crystal = Crystals[Index];
-        bIntact |= !Crystal->bShattered;
-        bCleared |= Crystal->bShattered;
-        const FName MarkerName(*FString::Printf(TEXT("MapCrystal_%d"), Index + 1));
-        auto* Marker = WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), MarkerName);
-        Marker->SetContent(SNew(SMapCrystalIcon).Shattered(Crystal->bShattered));
-        Marker->SetVisibility(ESlateVisibility::Visible);
-        Marker->SetToolTipText(Crystal->bShattered
+        auto& Marker = Markers.AddDefaulted_GetRef();
+        Marker.Landmark = &Actor;
+        const FName Name(*FString::Printf(TEXT("%s_%d"), Prefix, Index));
+        Marker.Image = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), Name);
+        Marker.Image->SetBrushFromTexture(Texture);
+        Marker.Image->SetVisibility(bMini ? ESlateVisibility::Hidden : ESlateVisibility::Visible);
+        Marker.Slot = Place(Canvas, *Marker.Image, ProjectToMap(Actor.GetActorLocation()), IconSize(Texture, Height));
+        Marker.Slot->SetAlignment(FVector2D(.5));
+        return &Marker;
+    };
+
+    UTexture2D* CampArt = bMini ? MiniCampTexture.Get() : CampTexture.Get();
+    UTexture2D* HeroArt = bMini ? MiniHeroTexture.Get() : HeroTexture.Get();
+    UTexture2D* CrystalArt = bMini ? MiniCrystalIntact.Get() : CrystalIntact.Get();
+    int32 CampIndex = 0;
+    for (TActorIterator<ATGRecruiter> It(GetWorld()); It; ++It)
+        if (CampArt)
+            Add(**It, CampArt, TEXT("MapCamp"), ++CampIndex, bMini ? 44.0 : 50.0)
+                ->Image->SetToolTipText(NSLOCTEXT("ExplorationMap", "Camp", "Табір"));
+
+    TArray<ATGGuardedCrystal*> Crystals;
+    for (TActorIterator<ATGGuardedCrystal> It(GetWorld()); It; ++It) Crystals.Add(*It);
+    Crystals.Sort([](const ATGGuardedCrystal& A, const ATGGuardedCrystal& B) { return A.GuardianId.LexicalLess(B.GuardianId); });
+    if (CrystalArt && CrystalBroken)
+        for (int32 Index = 0; Index < Crystals.Num(); ++Index)
+        {
+            auto* Crystal = Crystals[Index];
+            auto* Marker = Add(*Crystal, CrystalArt, TEXT("MapCrystal"), Index + 1, bMini ? 47.0 : 60.0);
+            Marker->bCrystal = true;
+            Marker->GuardianId = Crystal->GuardianId;
+            Marker->Image->SetToolTipText(NSLOCTEXT("ExplorationMap", "CrystalObjectiveHint",
+                "Кристал\nЗнищіть кристал, перемігши його охорону."));
+            Crystal->OnShattered.AddUObject(this, &ThisClass::RefreshMapState);
+        }
+
+    if (!HeroArt) return;
+    auto* Arrow = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("MapHeroArrow"));
+    Arrow->SetBrushFromTexture(HeroArt);
+    Arrow->SetVisibility(ESlateVisibility::HitTestInvisible);
+    Arrow->SetRenderTransformPivot(FVector2D(.5, .5));
+    HeroMarker = Place(Canvas, *Arrow, FVector2D::ZeroVector, IconSize(HeroArt, bMini ? 48.0 : 55.0));
+    HeroMarker->SetAlignment(FVector2D(.5, .5));
+}
+
+void UTGExplorationMapWidget::RefreshMapState()
+{
+    const auto* Campaign = GetGameInstance<UJRPGPrototypeGameInstance>();
+    bool bDark = Campaign && Campaign->IsDefeated(CaveGuardian);
+    for (auto& Marker : Markers)
+    {
+        if (!Marker.bCrystal) continue;
+        const auto* Crystal = Cast<ATGGuardedCrystal>(Marker.Landmark.Get());
+        const bool bCleared = Crystal ? Crystal->IsClearedOnMap() : Campaign && Campaign->IsDefeated(Marker.GuardianId);
+        if (Marker.GuardianId == CaveGuardian) bDark = bCleared;
+        if (bCleared == Marker.bCleared) continue;
+        Marker.bCleared = bCleared;
+        UTexture2D* Texture = MinimapArtwork
+            ? (bCleared ? MiniCrystalBroken.Get() : MiniCrystalIntact.Get())
+            : (bCleared ? CrystalBroken.Get() : CrystalIntact.Get());
+        Marker.Image->SetBrushResourceObject(Texture);
+        Marker.Image->SetToolTipText(bCleared
             ? NSLOCTEXT("ExplorationMap", "ClearedCrystalHint", "Кристал зруйновано.")
             : NSLOCTEXT("ExplorationMap", "CrystalObjectiveHint", "Кристал\nЗнищіть кристал, перемігши його охорону."));
-        const FVector2D MarkerPosition = GetCrystalMapPosition(*Crystal, ProjectToMap(Crystal->GetActorLocation()), bMountainPass);
-        auto* CrystalSlot = Place(MapCanvas, Marker, MarkerPosition, FVector2D(46, 46));
-        CrystalSlot->SetAlignment(FVector2D(.5, .5));
     }
-    auto* HeroArrow = WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), TEXT("MapHeroArrow"));
-    HeroArrow->SetContent(SNew(SMapHeroArrow));
-    HeroArrow->SetVisibility(ESlateVisibility::HitTestInvisible);
-    HeroArrow->SetRenderTransformPivot(FVector2D(.5, .5));
-    HeroMarker = Place(MapCanvas, HeroArrow, FVector2D::ZeroVector, FVector2D(HeroMarkerSize));
-    HeroMarker->SetAlignment(FVector2D(.5, .5));
-    UpdateHeroPosition();
 
-    double LegendX = 20;
-    auto LegendEntry = [&](FText Symbol, FText Label, FLinearColor Color, double Width)
+    if (!bMountainPass) return;
+    UTexture2D* Background = bDark ? PassDark.Get() : PassGlowing.Get();
+    if (DisplayedPassTexture == Background) return;
+    DisplayedPassTexture = Background;
+    if (MapImage) MapImage->SetBrushFromTexture(Background);
+    if (MinimapArtwork) MinimapArtwork->SetTerrain(Background);
+}
+
+FVector2D UTGExplorationMapWidget::ProjectToMap(const FVector& WorldLocation) const
+{
+    if (bMountainPass) return ProjectPassUV(WorldLocation) * MapSize;
+    const FVector Offset = WorldLocation - MapCenter;
+    return MapSize * .5 + FVector2D(Offset.Y, -Offset.X) * (MapSize.X / MapWidth);
+}
+
+void UTGExplorationMapWidget::UpdateFullMapLayout(const FGeometry& ViewportGeometry)
+{
+    if (!FullMapScaleSlot) return;
+    const double Width = ViewportGeometry.GetLocalSize().X;
+    if (Width <= 0.0) return;
+
+    double HudStart = Width;
+    for (const auto& Control : HudRailWidgets)
     {
-        Place(Window, MakeText(WidgetTree, Symbol, 16, Color), FVector2D(LegendX, 673), FVector2D(22, 22));
-        Place(Window, MakeText(WidgetTree, Label, 14, TextColor), FVector2D(LegendX + 25, 674), FVector2D(Width - 25, 22));
-        LegendX += Width;
-    };
-    LegendEntry(HeroSymbol, NSLOCTEXT("ExplorationMap", "Hero", "Ви"), HeroColor, 80);
-    if (!Camps.IsEmpty()) LegendEntry(CampSymbol, NSLOCTEXT("ExplorationMap", "Camp", "Табір"), CampColor, 108);
-    if (bIntact) LegendEntry(CrystalSymbol, NSLOCTEXT("ExplorationMap", "Crystal", "Кристал"), CrystalColor, 132);
-    if (bCleared) LegendEntry(CrystalSymbol, NSLOCTEXT("ExplorationMap", "Cleared", "Зруйнований кристал"), ClearedColor, 225);
+        const UWidget* Widget = Control.Get();
+        if (!Widget || !Widget->IsVisible()) continue;
+        const FGeometry& Geometry = Widget->GetCachedGeometry();
+        if (Geometry.GetLocalSize().X <= 0.0) continue;
+        const double Left = ViewportGeometry.AbsoluteToLocal(Geometry.GetRenderBoundingRect().GetTopLeft()).X;
+        if (Left > Width * .5 && Left < HudStart) HudStart = Left;
+    }
+    if (HudStart == Width) return;
 
-    return true;
+    FAnchors Anchors = FullMapScaleSlot->GetAnchors();
+    const double Right = HudStart / Width - Anchors.Minimum.X;
+    if (!FMath::IsNearlyEqual(Anchors.Maximum.X, Right, .0005))
+    {
+        // The same minimum inset on either side lets ScaleToFit split all spare width evenly.
+        Anchors.Maximum.X = Right;
+        FullMapScaleSlot->SetAnchors(Anchors);
+    }
+}
+
+void UTGExplorationMapWidget::UpdateMapView(FVector2D ViewSize)
+{
+    const auto* Hero = GetOwningPlayerPawn();
+    if (!Hero || !HeroMarker) return;
+    HeroMarker->GetContent()->SetRenderTransformAngle(HeroMapHeading(*Hero));
+    const FVector World = Hero->GetActorLocation();
+    if (!MinimapArtwork)
+    {
+        const FVector2D Position = ProjectToMap(World);
+        const FVector2D Inset = HeroMarker->GetSize() * .5;
+        HeroMarker->SetPosition(FVector2D(FMath::Clamp(Position.X, Inset.X, MapSize.X - Inset.X),
+            FMath::Clamp(Position.Y, Inset.Y, MapSize.Y - Inset.Y)));
+        return;
+    }
+
+    const FVector2D Center = ViewSize * .5;
+    const double Radius = FMath::Min(Center.X, Center.Y) - 3.0;
+    if (Radius <= 0.0) return;
+    const FVector2D UV = ProjectPassUV(World);
+    const FVector EastHalf(0.0, MinimapDiameterCm * .5, 0.0);
+    const FVector2D Span(ProjectPassUV(World + EastHalf).X - ProjectPassUV(World - EastHalf).X,
+        MinimapDiameterCm * NorthUVPerCm);
+    MinimapArtwork->SetView(DisplayedPassTexture, UV, Span);
+    HeroMarker->SetPosition(Center);
+    for (const auto& Marker : Markers)
+    {
+        const auto* Actor = Marker.Landmark.Get();
+        if (!Actor)
+        {
+            Marker.Image->SetVisibility(ESlateVisibility::Hidden);
+            continue;
+        }
+        const FVector2D Offset = (ProjectPassUV(Actor->GetActorLocation()) - UV) / Span * (2.0 * Radius);
+        const double Available = FMath::Max(0.0, Radius - Marker.Slot->GetSize().Size() * .5);
+        if (Offset.SizeSquared() > FMath::Square(Available))
+        {
+            Marker.Image->SetVisibility(ESlateVisibility::Hidden);
+            continue;
+        }
+        Marker.Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+        Marker.Slot->SetPosition(Center + Offset);
+    }
 }
 
 bool UTGExplorationMapWidget::CaptureTerrain(UWorld& World, APawn& Hero, FBox Bounds)
@@ -705,33 +569,19 @@ bool UTGExplorationMapWidget::CaptureTerrain(UWorld& World, APawn& Hero, FBox Bo
     return true;
 }
 
-FVector2D UTGExplorationMapWidget::ProjectToMap(const FVector& WorldLocation) const
-{
-    return ProjectMapPoint(WorldLocation, MapCenter, MapWidth);
-}
-
-void UTGExplorationMapWidget::UpdateHeroPosition()
-{
-    if (const auto* Hero = GetOwningPlayerPawn(); Hero && HeroMarker)
-    {
-        const FVector2D Position = ProjectToMap(Hero->GetActorLocation());
-        const double MarkerRadius = HeroMarkerSize * .5;
-        HeroMarker->SetPosition(FVector2D(FMath::Clamp(Position.X, MarkerRadius, MapSize.X - MarkerRadius),
-            FMath::Clamp(Position.Y, MarkerRadius, MapSize.Y - MarkerRadius)));
-        // The map projects +X upward and +Y to the right, just like clockwise arrow rotation.
-        const FVector2f Heading = HeroMapHeading(*Hero);
-        HeroMarker->GetContent()->SetRenderTransformAngle(FMath::RadiansToDegrees(FMath::Atan2(Heading.X, -Heading.Y)));
-    }
-}
-
 void UTGExplorationMapWidget::NativeTick(const FGeometry& MyGeometry, float DeltaTime)
 {
     Super::NativeTick(MyGeometry, DeltaTime);
-    UpdateHeroPosition();
+    RefreshMapState();
+    UpdateFullMapLayout(MyGeometry);
+    UpdateMapView(MyGeometry.GetLocalSize());
 }
 
 void UTGExplorationMapWidget::NativeDestruct()
 {
+    for (const auto& Marker : Markers)
+        if (auto* Crystal = Cast<ATGGuardedCrystal>(Marker.Landmark.Get()))
+            Crystal->OnShattered.RemoveAll(this);
     if (IsValid(MapCapture)) MapCapture->Destroy();
     MapCapture = nullptr;
     Super::NativeDestruct();

@@ -24,7 +24,7 @@ public class TheGame : ModuleRules
 			"SlateCore"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { });
+		PrivateDependencyModuleNames.Add("ApplicationCore");
 
 		if (Target.bBuildEditor)
 		{

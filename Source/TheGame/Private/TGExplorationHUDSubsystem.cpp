@@ -10,6 +10,7 @@
 #include "TGExplorationMenuHost.h"
 #include "TGHeroStateSubsystem.h"
 #include "TGPlayerController.h"
+#include "TGQuest.h"
 #include "TGRecruiter.h"
 #include "TGRecruitmentShopPresenter.h"
 #include "TGSpell.h"
@@ -21,6 +22,7 @@
 #include "Components/InputComponent.h"
 #include "Components/TextBlock.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -116,6 +118,12 @@ bool UTGExplorationHUDSubsystem::ShowHUD(APlayerController* PC)
     RefreshTreasureIndicators();
     ObservedHeroState=UTGHeroStateLibrary::GetHeroState(PC);
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.AddUniqueDynamic(this,&ThisClass::RefreshHeroStatePresentation);
+    if (auto* GI = PC->GetGameInstance())
+        if (auto* Quests = GI->GetSubsystem<UTGQuestSubsystem>())
+        {
+            ObservedQuests = Quests;
+            Quests->OnQuestsChanged.AddUniqueDynamic(this, &ThisClass::RefreshHeroStatePresentation);
+        }
     RefreshHeroStatePresentation();
     SynchronizePointerMode();
     UE_LOG(LogTGExplorationHUD, Display, TEXT("EXPLORATION_HUD_SHOWN map=%s party_visible=%d"),
@@ -164,6 +172,9 @@ void UTGExplorationHUDSubsystem::HideHUD()
     bTreasureNearby = bCanDigTreasure = false;
     if(auto* State=ObservedHeroState.Get())State->OnHeroStateChanged.RemoveDynamic(this,&ThisClass::RefreshHeroStatePresentation);
     ObservedHeroState.Reset();
+    if (auto* Quests = ObservedQuests.Get())
+        Quests->OnQuestsChanged.RemoveDynamic(this, &ThisClass::RefreshHeroStatePresentation);
+    ObservedQuests.Reset();
     CloseMenuForTravel();
     // Finish pending next-tick restoration while the old controller/world still exists.
     if (auto* Journal = GetLocalPlayer()->GetSubsystem<UTGQuestJournalPresenter>()) Journal->CloseForTravel();
@@ -229,10 +240,11 @@ void UTGExplorationHUDSubsystem::RefreshHeroStatePresentation()
             for(int32 Slot=0;Slot<Army.Num();++Slot)
             {
                 const auto* Row=State->FindUnitData(Army[Slot].UnitId);
+                UTexture2D* EffectivePortrait = Row ? Row->Resolve(ArmyPanel->GetWorld()).Portrait : nullptr;
                 FStructOnScope Params(Set);auto* Memory=Params.GetStructMemory();
                 Index->SetPropertyValue_InContainer(Memory,Slot);
                 // A missing unit portrait must not hide a real stack's count.
-                Portrait->SetObjectPropertyValue_InContainer(Memory,Row&&Row->UnitPortrait?Row->UnitPortrait:EmptyArmyPortrait.Get());
+                Portrait->SetObjectPropertyValue_InContainer(Memory,EffectivePortrait?EffectivePortrait:EmptyArmyPortrait.Get());
                 Count->SetPropertyValue_InContainer(Memory,Army[Slot].Count);
                 Occupied->SetPropertyValue_InContainer(Memory,true);
                 ArmyPanel->ProcessEvent(Set,Memory);

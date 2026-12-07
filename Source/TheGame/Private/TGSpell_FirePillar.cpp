@@ -24,7 +24,7 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 		// ВОДА: Испарение (передаем пустой массив эффектов)
 		TArray<TSubclassOf<UTGEffect>> EmptyEffects;
 		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Normal, 0, EmptyEffects);
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::White, TEXT("ПШШШ… Вогонь випарував воду!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::White, NSLOCTEXT("CombatFeedback", "WaterEvaporated", "ПШШШ… Вогонь випарував воду!").ToString());
 		return; 
 	}
 	else if (TargetTile.SurfaceType == EHexSurfaceType::Oil)
@@ -40,7 +40,7 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 
 		Grid->SetHexSurface(TargetHexIndex, EHexSurfaceType::Fire, 2, FireEffects);
 		
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Orange, TEXT("ВИБУХ! Олія спалахнула!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Orange, NSLOCTEXT("CombatFeedback", "OilIgnited", "ВИБУХ! Олія спалахнула!").ToString());
 	}
 	else if (TargetTile.SurfaceType == EHexSurfaceType::Poison)
 	{
@@ -70,7 +70,7 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 			}
 		}
 		
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Green, TEXT("ХІМІЧНА РЕАКЦІЯ! Отрута спалахнула зеленою хмарою!"));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Green, NSLOCTEXT("CombatFeedback", "PoisonIgnited", "ХІМІЧНА РЕАКЦІЯ! Отрута спалахнула зеленою хмарою!").ToString());
 		return; 
 	}
 	else if (TargetTile.SurfaceType == EHexSurfaceType::PoisonOil)
@@ -123,6 +123,6 @@ void UTGSpell_FirePillar::ExecuteSpell(ATGUnit* Caster, int32 TargetHexIndex, AT
 	if (TargetUnit && BurningEffectToApply)
 	{
 		TargetUnit->ApplyEffect(BurningEffectToApply);
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, FString::Printf(TEXT("%s підпалює %s!"), *Caster->GetName(), *TargetUnit->GetName()));
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Red, FText::Format(NSLOCTEXT("CombatFeedback", "UnitIgnited", "{0} підпалює {1}!"), FText::AsCultureInvariant(Caster->GetName()), FText::AsCultureInvariant(TargetUnit->GetName())).ToString());
 	}
 }

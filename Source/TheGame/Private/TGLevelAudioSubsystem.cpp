@@ -8,6 +8,7 @@
 #include "Sound/SoundNodeWavePlayer.h"
 #include "Sound/SoundWave.h"
 #include "TGAudioProfile.h"
+#include "TGGameUserSettings.h"
 
 bool UTGLevelAudioSubsystem::DoesSupportWorldType(EWorldType::Type WorldType) const
 {
@@ -20,6 +21,11 @@ void UTGLevelAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
     if (!InWorld.bAllowAudioPlayback || InWorld.GetNetMode() == NM_DedicatedServer)
     {
         return;
+    }
+
+    if (const auto* Settings = UTGGameUserSettings::Get())
+    {
+        Settings->ApplyMasterVolume(InWorld);
     }
 
     const UTGAudioProfile* Audio = Profile.LoadSynchronous();

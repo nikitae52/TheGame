@@ -30,7 +30,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\RunValidation.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\RunValidation.ps1 -Capture
 ```
 
-Для подготовки карт используется `docs/build_worlds.py` в Python commandlet Unreal. Он проверяет, что запущен именно в JRPGPrototype, и сохраняет только карты интеграционной копии.
+Исторический скрипт подготовки карт для JRPGPrototype перенесён в локальный архив `Saved/ScriptAudit/ArchivedPythonNonTests/docs`. Для проверок используется сохранённая карта. Сценарии Python и условия запуска описаны в [заметке о тестах](tools/README.md).
 
 Локальный `tools/WorkspaceBuild` запускает штатный UnrealBuildTool через публичный UBA trace API, направляя обязательный trace в `Saved/WorkspaceBuild`. Установленные файлы движка и системные пользовательские настройки не меняются. Конфигурация сборки проекта использует один процесс компиляции из-за доступной памяти.
 

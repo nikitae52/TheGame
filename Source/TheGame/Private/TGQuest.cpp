@@ -316,6 +316,8 @@ TArray<FQuestJournalEntryViewData> UTGQuestSubsystem::GetJournalEntries(bool bSh
             Entry.Description=FText::Format(NSLOCTEXT("Quest","TurnIn","{0}\n\nЦілі виконано. Поверніться до того, хто дав завдання."),Entry.Description);
         Entry.RewardText=FText::Format(Entry.bCompleted ? NSLOCTEXT("Quest","RewardClaimed","Отримано золота: {0}")
             : NSLOCTEXT("Quest","Reward","Золото: {0}"),FText::AsNumber(Quest->GoldReward));
+        if (!Quest->ExtraRewardText.IsEmpty())
+            Entry.RewardText = FText::Format(INVTEXT("{0}\n{1}"), Entry.RewardText, Quest->ExtraRewardText);
         for(int32 I=0;I<Quest->Objectives.Num();++I)
         {
             const auto& Objective=Quest->Objectives[I];

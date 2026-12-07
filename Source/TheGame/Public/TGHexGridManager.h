@@ -176,6 +176,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Pathfinding")
 	TArray<int32> FindPath(int32 StartIndex, int32 TargetIndex);
 
+	static int32 GetSurfaceMoveCost(EHexSurfaceType SurfaceType);
+	// Returns zero for an invalid tile index.
+	int32 GetTileMoveCost(int32 TileIndex) const;
+
 	// Візуалізація шляху
 	void DrawPath(const TArray<int32>& Path, int32 StartIndex);
 	void ClearPath();

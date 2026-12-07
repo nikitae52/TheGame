@@ -50,6 +50,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quest", meta=(EditCondition="bAutoStart")) TSoftObjectPtr<UWorld> AutoStartMap;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quest") bool bAutoComplete = false;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quest", meta=(ClampMin="0")) int64 GoldReward = 0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quest", meta=(MultiLine=true)) FText ExtraRewardText;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Quest") TArray<FTGQuestObjective> Objectives;
     UFUNCTION(BlueprintPure, Category="Quest") bool ValidateQuest(FString& Error) const;
 };

@@ -12,6 +12,7 @@ class UTextBlock;
 class UBorder;
 class UInputComponent;
 class UImage;
+class UTGSettingsWidget;
 
 UCLASS()
 class THEGAME_API UTGDefeatMenuWidget : public UUserWidget
@@ -43,6 +44,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Save Menu") void SelectSlot(int32 Index);
     UFUNCTION(BlueprintCallable, Category="Save Menu") void RefreshSlots();
     void SetMessage(FText Message);
+    void FocusSettingsButton();
     UPROPERTY(BlueprintReadOnly) int32 SelectedIndex=0;
     UPROPERTY(BlueprintReadOnly) bool bLoadOnly=false;
     UPROPERTY(BlueprintReadOnly,meta=(BindWidget)) TObjectPtr<UTextBlock> Text_Title;
@@ -76,6 +78,7 @@ private:
     FVector2D ConfirmPaperSize=FVector2D::ZeroVector;
     UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> Paper_Main;
     UPROPERTY(meta=(BindWidgetOptional)) TObjectPtr<UImage> Paper_Confirm;
+    UPROPERTY(Transient) TObjectPtr<UButton> SettingsButton;
     void UpdateWindowFit(float ViewportWidth);
     void ConfigureActionRows();
     FName SelectedSlot() const;
@@ -88,6 +91,7 @@ private:
     UFUNCTION() void Load();
     UFUNCTION() void Close();
     UFUNCTION() void MainMenu();
+    UFUNCTION() void OpenSettings();
     UFUNCTION() void Confirm();
     UFUNCTION() void Cancel();
 };
@@ -113,6 +117,7 @@ public:
     UFUNCTION(BlueprintCallable,Category="Save Menu") void CloseMenu(bool bImmediate=false);
     UFUNCTION(BlueprintPure,Category="Save Menu") bool IsMenuOpen() const {return Menu!=nullptr;}
     bool IsLoadOnly() const;
+    void OpenSettings();
     UFUNCTION(BlueprintPure,Category="Save Menu") UTGSaveMenuWidget* GetMenu() const {return Menu;}
     void ShowDefeat();
     void ReturnToMainMenu();
@@ -127,6 +132,7 @@ private:
     UPROPERTY() TSoftClassPtr<UTGSaveMenuWidget> MenuClass;
     UPROPERTY() TSoftClassPtr<UTGSaveStatusWidget> StatusClass;
     UPROPERTY(Transient) TObjectPtr<UTGSaveMenuWidget> Menu;
+    UPROPERTY(Transient) TObjectPtr<UTGSettingsWidget> SettingsMenu;
     UPROPERTY(Transient) TObjectPtr<UTGDefeatMenuWidget> DefeatMenu;
     UPROPERTY(Transient) TObjectPtr<UTGSaveStatusWidget> Status;
     UPROPERTY(Transient) TObjectPtr<UInputComponent> ShortcutInput;
@@ -140,6 +146,7 @@ private:
     void AttachShortcuts(APlayerController* Controller);
     void DetachShortcuts();
     void RestoreInput();
+    void CloseSettings();
     void CloseDefeat();
     void WorldTearDown(UWorld* World);
     void Escape();

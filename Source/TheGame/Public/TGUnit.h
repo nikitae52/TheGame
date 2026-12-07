@@ -7,6 +7,13 @@
 #include "GameFramework/Actor.h"
 #include "TGUnit.generated.h"
 
+struct FEffectiveUnitData
+{
+	int32 AttackRating;
+	UStaticMesh* MainWeapon;
+	UTexture2D* Portrait;
+	TOptional<FTransform> WeaponCorrection;
+};
 
 USTRUCT(BlueprintType)
 struct FAttachmentData
@@ -134,6 +141,24 @@ struct FUnitDataRow : public FTableRowBase
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment")
 	UStaticMesh* MainWeapon; // Меш главного оружия
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment|Quest Upgrade")
+	TArray<FName> UpgradeWeaponQuestIds;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment|Quest Upgrade")
+	TObjectPtr<UStaticMesh> UpgradedMainWeapon = nullptr;
+
+	/** Mesh-space correction applied before the existing socket transform. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment|Quest Upgrade")
+	FTransform UpgradedWeaponRelativeTransform = FTransform::Identity;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment|Quest Upgrade", meta = (ClampMin = "0"))
+	int32 UpgradedAttackBonus = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment|Quest Upgrade")
+	TObjectPtr<UTexture2D> UpgradedProfilePortrait = nullptr;
+
+	FEffectiveUnitData Resolve(const UWorld* World) const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Equipment")
 	UStaticMesh* OffhandWeapon; // Меш щита или ничего
@@ -325,6 +350,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Data")
 	void InitializeUnitFromData();
 
+	UFUNCTION(BlueprintPure, Category = "Unit|Profile")
+	UTexture2D* GetProfilePortrait() const;
+
 	// Applied after table/Blueprint initialization so an explicit count of 1 is preserved.
 	UFUNCTION(BlueprintCallable, Category = "Combat|Battle Setup")
 	void ApplyBattleInitialState(int32 InitialCount, int32 WoundedHealth, float FacingYaw);
@@ -456,7 +484,11 @@ public:
 	
 	// НОВА ФУНКЦІЯ: Нанесення урону цілі з розрахунком усієї математики
 	// Добавили параметр DistanceToTarget
-	bool AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType DamageType = EDamageType::Physical);
+	bool AttackTarget(ATGUnit* Target, int32 DistanceToTarget, EDamageType DamageType = EDamageType::Physical,
+		bool bIsRetaliation = false);
+	bool IsCombatAlive() const { return Health > 0 && UnitCount > 0; }
+	bool UsesMeleeAttack(int32 DistanceToTarget) const;
+	bool CanRetaliate(int32 DistanceToAttacker) const;
 
 	// Оновлена функція отримання урону (тепер приймає тип урону)
 	bool ReceiveDamage(int32 FinalDamage, EDamageType DamageType, ATGUnit* Attacker);
@@ -482,6 +514,7 @@ public:
 
 	// Эту функцию будет вызывать стрела при попадании (или сам юнит при мили-атаке)
 	void CompleteAction();
+	void CompleteMeleeAttack(ATGUnit* Target);
 	void CheckSurfaceEffect();
 	
 	
@@ -546,6 +579,9 @@ public:
 	FVector MeshWorldOffset = FVector(0.0f, 0.0f, 0.0f);
 
 private:
+	void EquipMainWeapon(const FEffectiveUnitData& Data);
+	TOptional<FTransform> MainWeaponTransformBeforeUpgrade;
+
 	// Массив координат (в мире), по которым пойдет юнит
 	TArray<FVector> CurrentPath;
 	int32 CurrentPointIndex = 0;
@@ -565,4 +601,9 @@ private:
 	float RotationSpeed = 10.0f;
 	UPROPERTY()
 	bool bIsActionInProgress = false;
+	bool bRetaliationAttack = false;
+	bool bAttackDamageDispatched = false;
+	bool bAwaitingAttackMontage = false;
+	bool bAttackActionComplete = false;
+	bool IsAttackMontageActive() const;
 };

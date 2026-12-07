@@ -23,6 +23,9 @@ public:
     ATGPlayerController();
     
     virtual void Tick(float DeltaTime) override;
+    bool InputKey(const FInputKeyEventArgs& Params) override;
+    void FlushPressedKeys() override;
+    void CancelBattleCameraInput();
     
     // Добавь это в секцию UPROPERTY, где у тебя лежат другие переменные контроллера
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Spells")
@@ -38,6 +41,9 @@ protected:
     virtual void BeginPlay() override;
 
 private:
+    UPROPERTY(VisibleAnywhere, Category = "Battle Camera")
+    TObjectPtr<class UTGBattleCameraComponent> BattleCamera;
+
     int32 LastHoveredHexIndex = -1;
     class ATGHexGridManager* CurrentGrid = nullptr;
 
@@ -45,6 +51,11 @@ private:
     bool bBattleStarted = false;
     int32 FrameDelayCounter = 0;
     bool bWasMoving = false;
+    TWeakObjectPtr<class ATGUnit> Retaliator;
+    bool bRetaliationStarted = false;
+    bool ProcessRetaliation();
+    bool IsTurnActionPending() const;
+    bool FinishBattleIfDecided();
 
 public:
     
@@ -81,6 +92,8 @@ public:
     void ProcessNextUnitInQueue();
     void UpdateInitiativeUI();
     void ExecuteAITurn();
+    void QueueRetaliation(ATGUnit* Attacker, ATGUnit* Defender);
+    void OnUnitDefeated(ATGUnit* Unit);
     
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Magic")
     FName SelectedSpellName;
