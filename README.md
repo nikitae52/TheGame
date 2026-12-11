@@ -57,7 +57,3 @@ git lfs pull
 powershell.exe -NoProfile -File .\RunValidation.ps1
 
 Сценарії Unreal Python та умови їх запуску описано в документації до перевірок (tools/README.md).
-
-## Документація
-
-Матеріали курсової роботи (docs/coursework_docs/) містять завдання, технічне завдання, пояснювальну записку та текст програми.
